@@ -29,7 +29,10 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm dev",
-    url: "http://localhost:3000",
+    // A static file: Playwright starts the server before global setup has
+    // built the test database, so a readiness URL that queries tables (like
+    // "/") fails on a fresh database and the run times out.
+    url: "http://localhost:3000/offline.html",
     reuseExistingServer: true,
     timeout: 60_000,
   },
