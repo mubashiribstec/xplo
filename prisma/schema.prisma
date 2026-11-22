@@ -48,6 +48,7 @@ enum EscrowStatus {
   RELEASED
   REFUNDED
   DISPUTED
+  EXPIRED
 }
 
 enum AgentTier {
@@ -340,6 +341,14 @@ model User {
   bannedMarketplaceCategories String[]           @default([])
   bannedJobCategories         String[]           @default([])
   username                    String?            @unique
+  // Admin two-factor sign-in (src/lib/totp.ts). The secret is AES-GCM
+  // encrypted; enabledAt is null while enrolment is pending.
+  totpSecretEnc               String?
+  totpEnabledAt               DateTime?
+  totpLastCounter             Int?
+  // The session (JWT sid) that last passed the second factor, and when.
+  mfaSessionId                String?
+  mfaVerifiedAt               DateTime?
   passwordHash                String?
   lastSeenAt                  DateTime?
   defaultRegionId             String?
@@ -576,6 +585,8 @@ model EscrowTransaction {
   currency   String       @default("PKR")
   status     EscrowStatus @default(HELD)
   createdAt  DateTime     @default(now())
+  // A HELD reservation blocks every other buyer, so it lapses on its own.
+  expiresAt  DateTime?
   releasedAt DateTime?
   refundedAt DateTime?
 
@@ -583,6 +594,7 @@ model EscrowTransaction {
   buyer   User    @relation("EscrowBuyer", fields: [buyerId], references: [id])
   seller  User    @relation("EscrowSeller", fields: [sellerId], references: [id])
 
+  @@index([status, expiresAt])
   @@index([buyerId, listingId])
   @@index([sellerId])
   @@index([listingId])

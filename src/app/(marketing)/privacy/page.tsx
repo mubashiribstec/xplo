@@ -87,7 +87,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold mb-2">5. Data sharing</h2>
           <p>
             We do not sell your personal data. We share information only with: cloud infrastructure
-            providers (hosting, storage), payment processors (for escrow transactions), and law
+            providers (hosting, storage), payment processors (for subscriptions), and law
             enforcement when legally required.
           </p>
         </div>

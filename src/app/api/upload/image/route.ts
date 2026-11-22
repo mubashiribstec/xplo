@@ -5,6 +5,7 @@ import { requireSession, getUserId } from '@/core/auth/session';
 import { putObject, getPublicUrl } from '@/core/adapters/storage';
 import { detectMimeType, processImage, MAX_IMAGE_SIZE } from '@/core/media/pipeline';
 import { prisma } from '@/lib/prisma';
+import { rateLimit } from '@/lib/rate-limit';
 
 const purposeSchema = z.enum(['profile_photo', 'banner', 'listing_image']);
 const listingIdSchema = z.string().cuid();
@@ -21,6 +22,10 @@ export async function POST(req: NextRequest) {
     if (!session) return err('Unauthorized', 401);
     const userId = getUserId(session);
     const isAdmin = (session.user as { role?: string }).role === 'ADMIN';
+
+    // Resizing is CPU-heavy: cap it per user.
+    const limited = await rateLimit(`upload:image:${userId}`, 60, 3600);
+    if (!limited.allowed) return err('Too many uploads. Please try again later.', 429);
 
     const { searchParams } = new URL(req.url);
     const purposeResult = purposeSchema.safeParse(searchParams.get('purpose'));

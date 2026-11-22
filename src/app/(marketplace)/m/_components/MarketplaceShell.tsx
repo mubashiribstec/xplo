@@ -150,7 +150,7 @@ export default function MarketplaceShell({
               margin: "0 0 24px",
             }}
           >
-            Millions of listings across Pakistan — verified sellers, secure escrow.
+            Millions of listings across Pakistan — verified sellers, reservations and dispute support.
           </p>
 
           {/* Search bar */}

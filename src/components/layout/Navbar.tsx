@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
+import { signOutAndClear } from "@/lib/sw-client";
 import { NotificationBell } from "@/components/shared/NotificationBell";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import ThemeToggle from "@/components/shared/ThemeToggle";
@@ -154,7 +155,7 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
           )}
           <button
             type="button"
-            onClick={() => { setOpen(false); void signOut({ callbackUrl: "/" }); }}
+            onClick={() => { setOpen(false); void signOutAndClear(signOut); }}
             style={{
               display: "block",
               width: "100%",
@@ -344,7 +345,7 @@ export default function Navbar() {
                 {user.role === "ADMIN" && (
                   <Link href="/admin" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay)" }}>Admin Panel</Link>
                 )}
-                <button type="button" onClick={() => { setMobileOpen(false); void signOut({ callbackUrl: "/" }); }}
+                <button type="button" onClick={() => { setMobileOpen(false); void signOutAndClear(signOut); }}
                   style={{ ...drawerLink, background: "none", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "var(--body)", width: "100%" }}>
                   Sign out
                 </button>

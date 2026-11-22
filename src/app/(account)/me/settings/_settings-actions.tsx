@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { signOut } from "next-auth/react";
+import { signOutAndClear } from "@/lib/sw-client";
 
 const LANGUAGES: { code: string; label: string }[] = [
   { code: "en", label: "English" },
@@ -59,7 +60,7 @@ export default function SettingsActions({ initialLocale }: { initialLocale: stri
         setDeleteError(json.error ?? "Could not delete your account.");
         return;
       }
-      await signOut({ callbackUrl: "/" });
+      await signOutAndClear(signOut);
     } catch {
       setDeleteError("Network error. Please try again.");
     } finally {
@@ -99,7 +100,7 @@ export default function SettingsActions({ initialLocale }: { initialLocale: stri
         <p style={{ fontSize: 13, color: "var(--ink-faint)", margin: "0 0 14px" }}>Sign out of your account on this device.</p>
         <button
           type="button"
-          onClick={() => void signOut({ callbackUrl: "/" })}
+          onClick={() => void signOutAndClear(signOut)}
           style={{
             padding: "10px 22px", background: "var(--ink)", color: "var(--white)", border: "none",
             borderRadius: 10, fontSize: 14, fontWeight: 600, fontFamily: "var(--body)", cursor: "pointer",

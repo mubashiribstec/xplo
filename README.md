@@ -8,21 +8,23 @@ Xplosale is a multi-vertical platform built around verified, trustworthy
 transactions:
 
 - **Marketplace** (`/m`) — property, vehicle, and goods listings with
-  escrow-protected payments and FBR valuation guidance.
+  48-hour reservations, dispute mediation and FBR valuation guidance.
+  Xplosale does not hold buyers' money: there is no licensed payment partner
+  yet, so nothing in the product may call this escrow.
 - **Jobs** (`/jobs`) — job postings, an ATS-style application/hiring
   pipeline, and company profiles for employers.
 - **Shops** (`/shops`) — storefronts for partners and sellers to list
   products and manage orders.
 
 Trust and safety features run across all verticals: CNIC-based identity
-verification, an escrow flow for marketplace transactions, a partner
+verification, listing reservations with dispute mediation, a partner
 program for verified businesses, and an admin moderation suite (listing
 review queue, user/partner management, audit log, reports, and bulk
 actions).
 
 ## Verticals
 
-- **Marketplace** `/m` — property listings with FBR valuation, offer flow, escrow
+- **Marketplace** `/m` — property listings with FBR valuation, offer flow, reservations
 - **Jobs** `/jobs` — job postings, applications, company profiles
 - **Shops** `/shops` — partner/seller storefronts, products, and orders
 
@@ -33,8 +35,9 @@ actions).
 - Prisma 7 + PostgreSQL via the `@prisma/adapter-pg` driver adapter
   (`src/lib/prisma.ts`) — `DATABASE_URL`/`DIRECT_URL` must be standard
   `postgresql://` connection strings
-- NextAuth v5 (phone OTP)
-- Upstash Redis (rate limiting, pub/sub)
+- NextAuth v5 (Google sign-in; admin username/password plus TOTP two-factor)
+- Upstash Redis, optional (rate limiting, pub/sub) — on Cloudflare Workers use
+  its REST API (`UPSTASH_REDIS_REST_URL`/`_TOKEN`)
 - Supabase S3 (object storage) or local filesystem
 - `sharp` for image processing → WebP
 - `next-intl` v4 (English + Urdu, RTL)
@@ -116,7 +119,31 @@ Key vars:
 | `DATABASE_URL` | ✓ | PostgreSQL connection (pooler for runtime) |
 | `DIRECT_URL` | ✓ | PostgreSQL direct connection (for migrations) |
 | `NEXTAUTH_SECRET` | ✓ | ≥32 char secret for NextAuth JWT |
-| `UPSTASH_REDIS_URL` | ✓ | Redis URL (`redis://` local or `rediss://` Upstash) |
+| `UPSTASH_REDIS_URL` | — | Redis URL (`redis://` local or `rediss://` Upstash); not usable on Workers |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Workers | Shared rate-limit store on Cloudflare |
+| `CRON_SECRET` | ✓ | ≥16 chars, sent by the daily maintenance cron as `x-cron-secret` |
+| `ADMIN_TOTP_KEY` | ✓ | ≥32 chars, encrypts admin two-factor secrets |
+| `PAYMENT_MOCK` | — | `true` only for local development; ignored in production |
 | `CNIC_HASH_SALT` | ✓ | ≥32 char salt for CNIC hashing |
 | `STORAGE_MODE` | — | `local` (default dev) or `s3` (production) |
 | `SUPABASE_S3_*` | S3 only | S3 credentials for Supabase storage |
+
+## Admin two-factor sign-in
+
+Every admin passes a TOTP code (any authenticator app) after signing in, and
+again every 12 hours. Until they do, their session counts as an ordinary user
+everywhere in the app (`src/core/auth/session-user.ts`), and `/admin/*` sends
+them to `/admin/2fa`, which enrols them on first use.
+
+An admin who loses their authenticator is reset by the super admin:
+`PATCH /api/admin/users/<id>` with `{ "resetTwoFactor": true }`. That clears
+the enrolment and ends their sessions; they enrol again at next sign-in.
+Only the super admin can change roles.
+
+## Deploying schema changes
+
+Production was built with `prisma db push`, so it has no migration history:
+keep using `pnpm db:deploy`. The files in `prisma/migrations/` record each
+change; switching production to `prisma migrate deploy` needs a one-off
+baseline first.
+

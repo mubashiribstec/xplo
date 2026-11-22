@@ -31,7 +31,7 @@ export async function POST(
 
     await createNotification(escrow.sellerId, "OFFER", {
       escrowId: id,
-      body: "Buyer confirmed receipt — funds released",
+      body: "The buyer confirmed they received the item — reservation complete",
     });
 
     return ok({ ok: true });

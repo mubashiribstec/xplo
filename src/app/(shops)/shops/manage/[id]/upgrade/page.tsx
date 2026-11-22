@@ -7,6 +7,7 @@ import CheckoutButton from "@/components/shared/shops/CheckoutButton";
 import CancelSubscriptionButton from "@/components/shared/shops/CancelSubscriptionButton";
 import BillingModeSwitch from "@/components/shared/shops/BillingModeSwitch";
 import { env } from "@/lib/env";
+import { checkoutAvailable } from "@/core/adapters/payment";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -171,7 +172,13 @@ export default async function UpgradePage({ params }: PageProps) {
                   PKR {priceMonthly.toLocaleString()} / month for Premium · PKR {promotionPrice.toLocaleString()} / month for Promotion.
                   {" "}Cancel anytime. Payment is simulated in this environment.
                 </p>
-                <CheckoutButton shopId={shopId} />
+                {checkoutAvailable() ? (
+                  <CheckoutButton shopId={shopId} />
+                ) : (
+                  <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: 0 }}>
+                    Online payment for Premium is not available yet. We&apos;ll let you know as soon as it is.
+                  </p>
+                )}
               </div>
             )}
           </div>

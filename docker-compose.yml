@@ -63,6 +63,9 @@ services:
     expose:
       - "3000"
     env_file: .env
+    environment:
+      # nginx (./nginx) writes X-Real-IP from the connecting address.
+      TRUSTED_IP_HEADER: x-real-ip
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs

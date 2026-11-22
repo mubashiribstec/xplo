@@ -58,7 +58,7 @@ export default async function MarketingHome() {
       href: "/m",
       color: "var(--blue)",
       title: "Buy & sell anything.",
-      desc: "Post listings, negotiate, and pay through escrow — every counterparty is identity-verified, so no scams and no time-wasters.",
+      desc: "Post listings, negotiate, and reserve items while you pay — every counterparty is identity-verified, so no scams and no time-wasters.",
       stat: activeListings > 0 ? `${activeListings.toLocaleString()} active listings` : "Post the first listing",
       cta: "Browse marketplace",
     },
@@ -102,8 +102,8 @@ export default async function MarketingHome() {
     },
     {
       color: "var(--green)",
-      title: "Safer payments with escrow",
-      desc: "Marketplace payments are held in escrow and released only when both sides are happy — your money is protected end to end.",
+      title: "Reserve, then pay with confidence",
+      desc: "Reserve a listing for 48 hours while you meet the seller and pay. If something goes wrong, raise a dispute and our team steps in.",
       icon: (
         <path d="M2.5 5.5h11v7h-11z M2.5 8h11 M5 10.5h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
       ),
@@ -363,7 +363,7 @@ export default async function MarketingHome() {
               {[
                 "Government ID checked by a human reviewer",
                 "Trust score visible on every transaction",
-                "Escrow protection on marketplace payments",
+                "Reservations and dispute support on marketplace deals",
               ].map((point) => (
                 <div key={point} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ marginTop: 2, flexShrink: 0, color: "var(--green-bright)" }}>

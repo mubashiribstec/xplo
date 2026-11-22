@@ -42,11 +42,11 @@ export async function POST(
 
       await createNotification(escrow.buyerId, "ADMIN", {
         escrowId: id,
-        body: "Admin resolved the dispute — funds released to seller",
+        body: "Our team resolved the reservation dispute in the seller's favour",
       });
       await createNotification(escrow.sellerId, "ADMIN", {
         escrowId: id,
-        body: "Admin resolved the dispute — funds released to you",
+        body: "Our team resolved the reservation dispute in your favour",
       });
     } else {
       const result = await prisma.escrowTransaction.updateMany({
@@ -57,11 +57,11 @@ export async function POST(
 
       await createNotification(escrow.buyerId, "ADMIN", {
         escrowId: id,
-        body: "Admin resolved the dispute — funds refunded to you",
+        body: "Our team resolved the reservation dispute in your favour",
       });
       await createNotification(escrow.sellerId, "ADMIN", {
         escrowId: id,
-        body: "Admin resolved the dispute — funds refunded to buyer",
+        body: "Our team resolved the reservation dispute in the buyer's favour",
       });
     }
 

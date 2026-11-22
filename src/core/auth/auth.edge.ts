@@ -7,12 +7,21 @@
  */
 import NextAuth from "next-auth";
 import type { NextAuthConfig } from "next-auth";
+import { sessionUserFromToken } from "./session-user";
 
 const edgeAuthConfig: NextAuthConfig = {
   providers: [],
   session: { strategy: "jwt" },
   trustHost: true,
   pages: { signIn: "/login" },
+  callbacks: {
+    // Without this the default callback keeps only name/email/image, and the
+    // proxy's ban, partner and admin checks read undefined.
+    session({ session, token }) {
+      if (session.user) Object.assign(session.user, sessionUserFromToken(token));
+      return session;
+    },
+  },
 };
 
 export const { auth } = NextAuth(edgeAuthConfig);

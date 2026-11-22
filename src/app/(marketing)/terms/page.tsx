@@ -39,7 +39,7 @@ export default function TermsPage() {
 
           <section>
             <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>4. Listings and Transactions</h2>
-            <p>Sellers are responsible for the accuracy of their listings. Xplosale provides escrow services as a convenience; we do not guarantee the condition or delivery of any goods. All sales are between the buyer and seller.</p>
+            <p>Sellers are responsible for the accuracy of their listings. Xplosale lets a buyer reserve a listing for a limited time and offers dispute mediation as a convenience. Xplosale does not hold, process or guarantee payments between buyers and sellers, and does not guarantee the condition or delivery of any goods. All sales are between the buyer and seller.</p>
           </section>
 
           <section>

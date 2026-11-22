@@ -35,6 +35,9 @@ const navLinks = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session) redirect("/admin/login");
+  // An admin who has not passed the second factor finishes it first (the
+  // proxy does this too; this holds if the proxy matcher ever changes).
+  if ((session.user as { pendingRole?: string | null }).pendingRole === "ADMIN") redirect("/admin/2fa");
 
   // Always verify role from DB (bypasses stale JWT cache)
   const userId = getUserId(session);

@@ -1,4 +1,8 @@
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+
+/** A transaction client or the global one, so callers can make these atomic. */
+type Tx = Prisma.TransactionClient | PrismaClient;
 
 const PERIOD_DAYS = 30;
 
@@ -8,10 +12,11 @@ export async function activateSubscription(
   externalRef: string,
   provider: string,
   periodEnd?: Date,
+  client: Tx = prisma,
 ): Promise<void> {
   const end = periodEnd ?? new Date(Date.now() + PERIOD_DAYS * 24 * 60 * 60 * 1000);
 
-  await prisma.subscription.upsert({
+  await client.subscription.upsert({
     where: { shopId },
     update: {
       planKey: "PREMIUM",
@@ -43,16 +48,17 @@ export async function activateSubscription(
 export async function deactivateSubscription(
   shopId: string,
   newStatus: "CANCELLED" | "EXPIRED",
+  client: Tx = prisma,
 ): Promise<void> {
-  await prisma.subscription.updateMany({
+  await client.subscription.updateMany({
     where: { shopId },
     data: { status: newStatus },
   });
 
-  const freePlan = await prisma.plan.findUnique({ where: { key: "FREE" } });
+  const freePlan = await client.plan.findUnique({ where: { key: "FREE" } });
   const limit = freePlan?.maxProducts ?? 4;
 
-  const visible = await prisma.shopProduct.findMany({
+  const visible = await client.shopProduct.findMany({
     where: { shopId, isHidden: false },
     orderBy: { order: "asc" },
     select: { id: true },
@@ -61,7 +67,7 @@ export async function deactivateSubscription(
 
   if (visible.length > limit) {
     const overflowIds = visible.slice(limit).map((p) => p.id);
-    await prisma.shopProduct.updateMany({
+    await client.shopProduct.updateMany({
       where: { id: { in: overflowIds } },
       data: { isHidden: true },
     });

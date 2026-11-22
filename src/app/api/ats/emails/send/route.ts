@@ -6,6 +6,12 @@ import { prisma } from "@/lib/prisma";
 import { canAccessJobApplications } from "@/verticals/jobs/ats/permissions";
 import { getEmailClient } from "@/core/adapters/email";
 import { renderTemplate, renderTemplateHtml } from "@/verticals/jobs/ats/template-vars";
+import { rateLimit } from "@/lib/rate-limit";
+
+// Mail goes out from the platform's address, so volume is capped per sender
+// and per company. Every send is still recorded in EmailSendLog.
+const PER_USER_HOURLY = 30;
+const PER_COMPANY_DAILY = 200;
 
 const sendSchema = z.object({
   applicationId: z.string(),
@@ -39,6 +45,14 @@ export async function POST(req: NextRequest) {
     const allowed = await canAccessJobApplications(userId, application.jobPostingId, userRole);
     if (!allowed) return err("Forbidden", 403);
 
+    const [byUser, byCompany] = await Promise.all([
+      rateLimit(`ats-email:user:${userId}`, PER_USER_HOURLY, 3600, { failClosed: true }),
+      rateLimit(`ats-email:company:${application.jobPosting.companyId}`, PER_COMPANY_DAILY, 86400, { failClosed: true }),
+    ]);
+    if (!byUser.allowed || !byCompany.allowed) {
+      return err("Email sending limit reached. Please try again later.", 429);
+    }
+
     const toEmail = application.jobSeeker.user.email;
     if (!toEmail) return err("Candidate has no email address on file", 422);
 
@@ -55,7 +69,7 @@ export async function POST(req: NextRequest) {
     const renderedSubject = renderTemplate(subject, vars);
     const renderedBody = renderTemplate(body, vars);
     const htmlBody = renderTemplateHtml(body, vars);
-    const html = `<div style="font-family:sans-serif;max-width:600px">${htmlBody.replace(/\n/g, "<br>")}</div>`;
+    const html = `<div style="font-family:sans-serif;max-width:600px">${htmlBody}</div>`;
 
     const emailClient = getEmailClient();
     const result = await emailClient.send({ to: toEmail, subject: renderedSubject, html });

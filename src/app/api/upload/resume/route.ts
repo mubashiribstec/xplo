@@ -4,6 +4,7 @@ import { requireSession, getUserId } from '@/core/auth/session';
 import { putObject } from '@/core/adapters/storage';
 import { detectMimeType, MAX_PDF_SIZE } from '@/core/media/pipeline';
 import { prisma } from '@/lib/prisma';
+import { rateLimit } from '@/lib/rate-limit';
 import { parseResumePdf } from '@/verticals/jobs/ats/resume-parser';
 import { recomputeMatchForApplication } from '@/verticals/jobs/ats/recompute-match';
 
@@ -12,6 +13,10 @@ export async function POST(req: NextRequest) {
     const session = await requireSession().catch(() => null);
     if (!session) return err('Unauthorized', 401);
     const userId = getUserId(session);
+
+    // Each upload is parsed and re-scores every application: cap it per user.
+    const limited = await rateLimit(`upload:resume:${userId}`, 10, 3600);
+    if (!limited.allowed) return err('Too many résumé uploads. Please try again later.', 429);
 
     const form = await req.formData();
     const file = form.get('file') as File | null;

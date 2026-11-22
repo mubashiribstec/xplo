@@ -1,15 +1,15 @@
 import { type NextRequest } from "next/server";
 import { ok, err, parseError } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
+import { isAuthorizedCron } from "@/lib/cron-auth";
 
 /** GET /api/cron/listing-expiry-notify
  * Notify sellers when their listing expires in ≤7 days.
- * Run daily via cron with Authorization: Bearer <RECOMMENDATION_CRON_SECRET>.
+ * Run daily via cron with the `x-cron-secret` header (see src/lib/cron-auth.ts).
  */
 export async function GET(req: NextRequest) {
   try {
-    const secret = req.headers.get("x-cron-secret");
-    if (!secret || secret !== process.env.RECOMMENDATION_CRON_SECRET) {
+    if (!isAuthorizedCron(req)) {
       return err("Forbidden", 403);
     }
 

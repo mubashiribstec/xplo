@@ -9,8 +9,9 @@ import { ok, err, parseError } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateRoom, publishMessage } from "@/core/messaging/rooms";
+import { rateLimit } from "@/lib/rate-limit";
 import { publish } from "@/core/realtime/bus";
-import { shopOrdersChannel } from "@/verticals/shops/orders";
+import { priceOrder, shopOrdersChannel } from "@/verticals/shops/orders";
 
 const itemSchema = z.object({
   productId: z.string().cuid(),
@@ -32,6 +33,10 @@ export async function POST(req: NextRequest, { params }: Params) {
     const session = await getSession();
     if (!session) return err("Unauthorized", 401);
     const customerId = getUserId(session);
+
+    // Each order pings the shopkeeper live and in chat: cap it per customer.
+    const limited = await rateLimit(`shop-order:${customerId}`, 20, 3600);
+    if (!limited.allowed) return err("Too many orders. Please try again later.", 429);
 
     const { id: shopId } = await params;
     const shop = await prisma.shop.findUnique({
@@ -68,28 +73,17 @@ export async function POST(req: NextRequest, { params }: Params) {
     if (paymentMethod === "EASYPAISA" && !shop.easipaisaNumber)
       return err("This shop has not set up EasyPaisa details", 422);
 
-    // Fetch products and compute total
-    const productIds = items.map((i) => i.productId);
+    // Price the order from the stored products (Decimal, duplicates merged).
+    const productIds = [...new Set(items.map((i) => i.productId))];
     const products = await prisma.shopProduct.findMany({
       where: { id: { in: productIds }, shopId, isHidden: false, inStock: true },
       select: { id: true, name: true, priceMin: true },
     });
 
-    if (products.length !== productIds.length)
-      return err("One or more products are unavailable", 422);
-
-    let totalAmount = 0;
-    const orderItems = items.map((item) => {
-      const product = products.find((p) => p.id === item.productId)!;
-      const price = Number(product.priceMin ?? 0);
-      totalAmount += price * item.quantity;
-      return {
-        productId: item.productId,
-        name:          product.name,
-        priceSnapshot: product.priceMin ?? 0,
-        quantity:      item.quantity,
-      };
-    });
+    const priced = priceOrder(items, products);
+    if (!priced.ok) return err(priced.error, 422);
+    const orderItems = priced.lines;
+    const totalAmount = priced.total;
 
     const order = await prisma.shopOrder.create({
       data: {
@@ -110,7 +104,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     publish(shopOrdersChannel(shopId), JSON.stringify({
       t: "order",
       orderId: order.id,
-      total: totalAmount,
+      total: totalAmount.toNumber(),
       items: orderItems.length,
       at: order.createdAt.toISOString(),
     }));
@@ -122,8 +116,8 @@ export async function POST(req: NextRequest, { params }: Params) {
         const room = await getOrCreateRoom("SHOP_INQUIRY", shopId, pA, pB);
         const PM: Record<string, string> = { CASH: "Cash", BANK_TRANSFER: "Bank Transfer", JAZZCASH: "JazzCash", EASYPAISA: "EasyPaisa" };
         const DT: Record<string, string> = { PICKUP: "Pickup", DELIVERY: "Delivery" };
-        const lines = orderItems.map((i) => `• ${i.quantity}× ${i.name} — PKR ${(Number(i.priceSnapshot) * i.quantity).toLocaleString()}`).join("\n");
-        const body = `🛒 New order placed!\n${lines}\nDelivery: ${DT[deliveryType] ?? deliveryType} · Payment: ${PM[paymentMethod] ?? paymentMethod}\nTotal: PKR ${totalAmount.toLocaleString()}\nOrder ID: ${order.id}`;
+        const lines = orderItems.map((i) => `• ${i.quantity}× ${i.name} — PKR ${i.priceSnapshot.times(i.quantity).toNumber().toLocaleString()}`).join("\n");
+        const body = `🛒 New order placed!\n${lines}\nDelivery: ${DT[deliveryType] ?? deliveryType} · Payment: ${PM[paymentMethod] ?? paymentMethod}\nTotal: PKR ${totalAmount.toNumber().toLocaleString()}\nOrder ID: ${order.id}`;
         const msg = await prisma.message.create({
           data: { roomId: room.id, senderId: customerId, body, kind: "SYSTEM" },
           include: { sender: { select: { id: true, name: true } } },

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canTransitionEscrow, ESCROW_TRANSITIONS } from "@/verticals/marketplace/escrow";
+import { canTransitionEscrow, ESCROW_TRANSITIONS, RESERVATION_HOLD_HOURS, reservationExpiry } from "@/verticals/marketplace/escrow";
 
 describe("escrow state machine", () => {
   it("allows the buyer-release and dispute paths from HELD", () => {
@@ -26,5 +26,17 @@ describe("escrow state machine", () => {
   it("rejects no-op self transitions", () => {
     expect(canTransitionEscrow("HELD", "HELD")).toBe(false);
     expect(canTransitionEscrow("DISPUTED", "DISPUTED")).toBe(false);
+  });
+
+  it("lets an unattended reservation expire, and only from HELD", () => {
+    expect(canTransitionEscrow("HELD", "EXPIRED")).toBe(true);
+    expect(canTransitionEscrow("DISPUTED", "EXPIRED")).toBe(false);
+    expect(ESCROW_TRANSITIONS.EXPIRED).toEqual([]);
+  });
+
+  it("holds a reservation for 48 hours", () => {
+    const from = new Date("2026-11-22T00:00:00Z");
+    expect(RESERVATION_HOLD_HOURS).toBe(48);
+    expect(reservationExpiry(from).toISOString()).toBe("2026-11-24T00:00:00.000Z");
   });
 });

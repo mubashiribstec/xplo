@@ -1,11 +1,11 @@
 import { type NextRequest } from "next/server";
 import { ok, err, parseError } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
+import { isAuthorizedCron } from "@/lib/cron-auth";
 
 export async function GET(req: NextRequest) {
   try {
-    const secret = req.headers.get("x-cron-secret");
-    if (!secret || secret !== process.env.RECOMMENDATION_CRON_SECRET) {
+    if (!isAuthorizedCron(req)) {
       return err("Forbidden", 403);
     }
 

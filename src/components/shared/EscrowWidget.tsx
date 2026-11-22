@@ -16,8 +16,15 @@ interface EscrowWidgetProps {
     amount: string;
     buyerId: string;
     sellerId: string;
+    expiresAt: string | null;
   } | null;
 }
+
+/**
+ * The listing reservation box. Xplosale does not hold the buyer's money, so
+ * nothing here may say it does: a reservation keeps the item for one buyer for
+ * 48 hours while they pay the seller directly, and gives a dispute path.
+ */
 
 export default function EscrowWidget({
   listingId,
@@ -34,6 +41,9 @@ export default function EscrowWidget({
   const [disputeReason, setDisputeReason] = useState("");
 
   const isSeller = currentUserId === sellerId;
+  const until = existingEscrow?.expiresAt
+    ? ` until ${new Date(existingEscrow.expiresAt).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}`
+    : "";
 
   async function handleBuyWithEscrow() {
     setLoading(true);
@@ -46,7 +56,7 @@ export default function EscrowWidget({
       });
       const json = await res.json() as { ok: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        setError((json as { error?: string }).error ?? "Failed to create escrow");
+        setError((json as { error?: string }).error ?? "Could not reserve this listing");
         return;
       }
       router.refresh();
@@ -185,23 +195,23 @@ export default function EscrowWidget({
   if (isSeller) {
     return (
       <div style={containerStyle}>
-        <span style={labelStyle}>Escrow</span>
+        <span style={labelStyle}>Reservation</span>
         {!existingEscrow && (
           <p style={{ fontSize: 13, color: "var(--ink-soft, #555)", margin: 0 }}>
-            No active escrow for this listing.
+            Not reserved by anyone.
           </p>
         )}
         {existingEscrow?.status === "HELD" && (
-          <span style={statusBadgeStyle("green")}>{shieldIcon} Payment held in escrow</span>
+          <span style={statusBadgeStyle("green")}>{shieldIcon} Reserved by a buyer{until}</span>
         )}
         {existingEscrow?.status === "DISPUTED" && (
           <span style={statusBadgeStyle("clay")}>{shieldIcon} Dispute in progress</span>
         )}
         {existingEscrow?.status === "RELEASED" && (
-          <span style={statusBadgeStyle("green")}>{shieldIcon} Complete — funds released</span>
+          <span style={statusBadgeStyle("green")}>{shieldIcon} Complete — buyer confirmed receipt</span>
         )}
         {existingEscrow?.status === "REFUNDED" && (
-          <span style={statusBadgeStyle("neutral")}>{shieldIcon} Refunded to buyer</span>
+          <span style={statusBadgeStyle("neutral")}>{shieldIcon} Dispute resolved for the buyer</span>
         )}
       </div>
     );
@@ -211,12 +221,12 @@ export default function EscrowWidget({
   if (!currentUserId) {
     return (
       <div style={containerStyle}>
-        <span style={labelStyle}>Escrow Protection</span>
+        <span style={labelStyle}>Reserve this item</span>
         <p style={{ fontSize: 13, color: "var(--ink-soft, #555)", margin: "0 0 12px" }}>
-          Pay safely — funds are held until you confirm receipt.
+          Hold it for 48 hours while you arrange payment with the seller.
         </p>
         <Link href="/login" style={primaryBtnStyle}>
-          Sign in to buy with escrow
+          Sign in to reserve
         </Link>
       </div>
     );
@@ -226,12 +236,12 @@ export default function EscrowWidget({
   if (!existingEscrow) {
     return (
       <div style={containerStyle}>
-        <span style={labelStyle}>Escrow Protection</span>
+        <span style={labelStyle}>Reserve this item</span>
         <p style={{ fontSize: 13, color: "var(--ink-soft, #555)", margin: "0 0 4px" }}>
           {currency} {listingPrice}
         </p>
         <p style={{ fontSize: 12, color: "var(--ink-faint, #aaa)", margin: "0 0 12px" }}>
-          Funds held securely until you confirm receipt.
+          Held for you for 48 hours. You pay the seller directly — Xplosale does not hold your money. If something goes wrong, raise a dispute and our team will step in.
         </p>
         {error && <p style={{ fontSize: 13, color: "var(--clay, #c2785a)", margin: "0 0 8px" }}>{error}</p>}
         <button
@@ -240,8 +250,18 @@ export default function EscrowWidget({
           disabled={loading}
           style={{ ...primaryBtnStyle, opacity: loading ? 0.6 : 1 }}
         >
-          {loading ? "Processing…" : "Buy with Escrow"}
+          {loading ? "Processing…" : "Reserve for 48 hours"}
         </button>
+      </div>
+    );
+  }
+
+  // Someone else's reservation: nothing to act on.
+  if (existingEscrow.buyerId !== currentUserId) {
+    return (
+      <div style={containerStyle}>
+        <span style={labelStyle}>Reservation</span>
+        <span style={statusBadgeStyle("neutral")}>{shieldIcon} Reserved by another buyer{until}</span>
       </div>
     );
   }
@@ -250,8 +270,11 @@ export default function EscrowWidget({
   if (existingEscrow.status === "HELD") {
     return (
       <div style={containerStyle}>
-        <span style={labelStyle}>Escrow Protection</span>
-        <span style={statusBadgeStyle("green")}>{shieldIcon} Funds held in escrow</span>
+        <span style={labelStyle}>Your reservation</span>
+        <span style={statusBadgeStyle("green")}>{shieldIcon} Reserved for you{until}</span>
+        <p style={{ fontSize: 12, color: "var(--ink-faint, #aaa)", margin: "8px 0 12px" }}>
+          Confirm once you have the item. Xplosale does not hold your payment.
+        </p>
         {error && <p style={{ fontSize: 13, color: "var(--clay, #c2785a)", margin: "0 0 8px" }}>{error}</p>}
         <button
           type="button"
@@ -319,8 +342,8 @@ export default function EscrowWidget({
   if (existingEscrow.status === "RELEASED") {
     return (
       <div style={containerStyle}>
-        <span style={labelStyle}>Escrow</span>
-        <span style={statusBadgeStyle("green")}>{shieldIcon} Complete — payment released to seller</span>
+        <span style={labelStyle}>Your reservation</span>
+        <span style={statusBadgeStyle("green")}>{shieldIcon} Complete — you confirmed receipt</span>
       </div>
     );
   }
@@ -329,8 +352,8 @@ export default function EscrowWidget({
   if (existingEscrow.status === "REFUNDED") {
     return (
       <div style={containerStyle}>
-        <span style={labelStyle}>Escrow</span>
-        <span style={statusBadgeStyle("neutral")}>{shieldIcon} Refunded to buyer</span>
+        <span style={labelStyle}>Your reservation</span>
+        <span style={statusBadgeStyle("neutral")}>{shieldIcon} Dispute resolved in your favour</span>
       </div>
     );
   }
@@ -338,8 +361,8 @@ export default function EscrowWidget({
   // Buyer view — DISPUTED
   return (
     <div style={containerStyle}>
-      <span style={labelStyle}>Escrow</span>
-      <span style={statusBadgeStyle("clay")}>{shieldIcon} Dispute in progress — awaiting admin resolution</span>
+      <span style={labelStyle}>Your reservation</span>
+      <span style={statusBadgeStyle("clay")}>{shieldIcon} Dispute in progress — awaiting our team</span>
     </div>
   );
 }

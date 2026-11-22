@@ -6,7 +6,7 @@
  * - Apply flow: already-progressed application blocked (409)
  */
 import { test, expect } from "@playwright/test";
-import { BASIC_AUTH, VERIFIED_AUTH } from "./helpers/auth";
+import { VERIFIED_AUTH } from "./helpers/auth";
 
 test.describe("Jobs page", () => {
   test("renders job list", async ({ page }) => {

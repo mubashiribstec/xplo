@@ -176,7 +176,7 @@ export default function ListingCard({ listing }: ListingCardProps) {
           {/* Top-right badges */}
           <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-end" }}>
             {isVerified && <VerifiedBadge size="sm" />}
-            {/* Escrow badge */}
+            {/* Reservable badge: any active listing can be reserved for 48 h */}
             <span
               style={{
                 display: "inline-flex",
@@ -202,7 +202,7 @@ export default function ListingCard({ listing }: ListingCardProps) {
                   fill="rgba(22,197,136,.2)"
                 />
               </svg>
-              Escrow
+              Reservable
             </span>
           </div>
         </div>

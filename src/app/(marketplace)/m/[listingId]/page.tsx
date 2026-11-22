@@ -101,7 +101,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
         escrowTransactions: {
           where: { status: { in: ["HELD", "DISPUTED"] } },
           take: 1,
-          select: { id: true, status: true, amount: true, buyerId: true, sellerId: true },
+          select: { id: true, status: true, amount: true, buyerId: true, sellerId: true, expiresAt: true },
         },
         questions: {
           orderBy: { createdAt: "asc" },
@@ -140,6 +140,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
         amount: activeEscrow.amount.toString(),
         buyerId: activeEscrow.buyerId,
         sellerId: activeEscrow.sellerId,
+        expiresAt: activeEscrow.expiresAt?.toISOString() ?? null,
       }
     : null;
 

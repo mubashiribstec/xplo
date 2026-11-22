@@ -36,8 +36,8 @@ const SECTIONS = [
     accent: "#3b82f6",
   },
   {
-    title: "Escrow",
-    desc: "Monitor and resolve escrow disputes.",
+    title: "Reservation disputes",
+    desc: "Monitor and resolve disputes on listing reservations.",
     href: "/admin/escrow",
     accent: "#8b5cf6",
   },

@@ -43,7 +43,7 @@ export default function AdminEscrowResolve({ escrowId }: AdminEscrowResolveProps
         disabled={loading}
         className="px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
       >
-        Release to Seller
+        Decide for seller
       </button>
       <button
         type="button"
@@ -51,7 +51,7 @@ export default function AdminEscrowResolve({ escrowId }: AdminEscrowResolveProps
         disabled={loading}
         className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
       >
-        Refund to Buyer
+        Decide for buyer
       </button>
     </div>
   );

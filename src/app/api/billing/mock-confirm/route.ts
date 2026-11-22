@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { mockPaymentsEnabled } from "@/core/adapters/payment";
 import { activateSubscription } from "@/verticals/shops/subscription";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -7,11 +8,12 @@ import { safeInternalPath } from "@/lib/safe-redirect";
 
 /**
  * GET /api/billing/mock-confirm?session=...&shopId=...&success=...
- * Only active when PAYMENT_MOCK=true. Simulates payment confirmation by
+ * Only active when PAYMENT_MOCK=true outside production (mockPaymentsEnabled).
+ * Simulates payment confirmation by
  * activating the subscription directly, then redirecting to the success URL.
  */
 export async function GET(req: NextRequest) {
-  if (!env.PAYMENT_MOCK) {
+  if (!mockPaymentsEnabled()) {
     return NextResponse.json({ error: "Not available" }, { status: 404 });
   }
 

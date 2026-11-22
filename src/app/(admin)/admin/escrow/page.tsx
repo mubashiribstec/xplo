@@ -14,12 +14,12 @@ export default async function AdminEscrowPage() {
 
   return (
     <main>
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Disputed Escrows</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-2">Disputed reservations</h1>
       <p className="text-sm text-gray-500 mb-6">{disputes.length} dispute{disputes.length !== 1 ? "s" : ""} awaiting resolution</p>
 
       {disputes.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-200 p-8 text-center text-gray-500 text-sm">
-          No disputed escrows at this time.
+          No disputed reservations at this time.
         </div>
       ) : (
         <div className="space-y-4">

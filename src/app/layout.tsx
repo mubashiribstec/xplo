@@ -40,11 +40,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://app.xplosale.com"),
   title: "Xplosale — Sell. Hire. Connect. Verified.",
   description:
-    "Xplosale is Pakistan's verified marketplace and jobs platform. Buy and sell property, vehicles, and goods with escrow protection. Find verified jobs and hire trusted talent.",
+    "Xplosale is Pakistan's verified marketplace and jobs platform. Buy and sell property, vehicles, and goods from identity-verified sellers. Find verified jobs and hire trusted talent.",
   openGraph: {
     title: "Xplosale — Sell. Hire. Connect. Verified.",
     description:
-      "Pakistan's verified marketplace and jobs platform. Escrow-protected transactions, identity-verified sellers, and trusted hiring.",
+      "Pakistan's verified marketplace and jobs platform. Identity-verified sellers, dispute support, and trusted hiring.",
     type: "website",
     siteName: "Xplosale",
   },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Xplosale — Sell. Hire. Connect. Verified.",
     description:
-      "Pakistan's verified marketplace and jobs platform. Escrow-protected transactions, identity-verified sellers, and trusted hiring.",
+      "Pakistan's verified marketplace and jobs platform. Identity-verified sellers, dispute support, and trusted hiring.",
   },
 };
 

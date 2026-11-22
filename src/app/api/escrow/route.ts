@@ -4,6 +4,7 @@ import { ok, err, parseError } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { reservationExpiry } from "@/verticals/marketplace/escrow";
 
 const schema = z.object({
   listingId: z.string().min(1).max(64),
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     if (!session) return err("Unauthorized", 401);
     const buyerId = getUserId(session);
 
-    // Escrows lock a listing, so cap how many a user can open.
+    // A reservation locks a listing, so cap how many a user can open.
     const limited = await rateLimit(`escrow:create:${buyerId}`, 5, 3600);
     if (!limited.allowed) return err("Too many requests", 429);
 
@@ -38,12 +39,12 @@ export async function POST(req: NextRequest) {
     if (listing.status !== "ACTIVE") return err("Listing is not active", 422);
 
     const sellerId = listing.sellerProfile.user.id;
-    if (buyerId === sellerId) return err("Cannot escrow your own listing", 422);
+    if (buyerId === sellerId) return err("You cannot reserve your own listing", 422);
 
     const existing = await prisma.escrowTransaction.findFirst({
       where: { listingId, status: { in: ["HELD", "DISPUTED"] } },
     });
-    if (existing) return err("An active escrow already exists for this listing", 422);
+    if (existing) return err("This listing is already reserved", 422);
 
     let escrow;
     try {
@@ -54,6 +55,7 @@ export async function POST(req: NextRequest) {
           sellerId,
           amount: listing.price,
           currency: listing.currency,
+          expiresAt: reservationExpiry(),
         },
         select: { id: true, status: true, amount: true, currency: true },
       });
@@ -61,7 +63,7 @@ export async function POST(req: NextRequest) {
       // Partial unique index (listingId WHERE status='HELD') backstops the
       // findFirst check above against concurrent creates.
       if (e && typeof e === "object" && (e as { code?: string }).code === "P2002") {
-        return err("An active escrow already exists for this listing", 422);
+        return err("This listing is already reserved", 422);
       }
       throw e;
     }

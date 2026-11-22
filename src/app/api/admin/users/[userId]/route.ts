@@ -19,6 +19,8 @@ const bodySchema = z.object({
   bannedMarketplaceCategories: z.array(z.string()).optional(),
   bannedJobCategories: z.array(z.string()).optional(),
   forceLogout: z.boolean().optional(),
+  // Super admin only: clear an admin's authenticator so they enrol again.
+  resetTwoFactor: z.boolean().optional(),
   reason: z.string().max(1000).optional(),
 });
 
@@ -39,6 +41,19 @@ export async function PATCH(
 
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) return err("User not found", 404);
+
+    if (body.resetTwoFactor) {
+      const actor = await prisma.user.findUnique({ where: { id: adminId }, select: { isSuperAdmin: true } });
+      if (!actor?.isSuperAdmin) return err("Only the super admin can reset two-factor sign-in", 403);
+    }
+
+    // Granting or removing admin is the super admin's decision alone: any
+    // admin promoting an account would otherwise mint a new admin whose
+    // second factor nobody has seen set up.
+    if (body.role !== undefined && body.role !== user.role) {
+      const actor = await prisma.user.findUnique({ where: { id: adminId }, select: { isSuperAdmin: true } });
+      if (!actor?.isSuperAdmin) return err("Only the super admin can change roles", 403);
+    }
 
     // Guard against self-lockout
     if (body.role !== undefined && body.role !== "ADMIN" && user.role === "ADMIN") {
@@ -87,10 +102,22 @@ export async function PATCH(
     if (body.bannedMarketplaceCategories !== undefined) data.bannedMarketplaceCategories = body.bannedMarketplaceCategories;
     if (body.bannedJobCategories !== undefined) data.bannedJobCategories = body.bannedJobCategories;
     if (body.forceLogout) data.tokenVersion = { increment: 1 };
+    if (body.resetTwoFactor) {
+      Object.assign(data, {
+        totpSecretEnc: null,
+        totpEnabledAt: null,
+        totpLastCounter: null,
+        mfaSessionId: null,
+        mfaVerifiedAt: null,
+        // Their current sessions end; the next sign-in enrols afresh.
+        tokenVersion: { increment: 1 },
+      });
+    }
 
     const actions: string[] = [];
     if (body.ban !== undefined) actions.push(body.ban ? "BAN_USER" : "UNBAN_USER");
     if (body.forceLogout) actions.push("FORCE_LOGOUT");
+    if (body.resetTwoFactor) actions.push("RESET_2FA");
     if (body.role !== undefined) actions.push("CHANGE_ROLE");
     if (body.hasVerifiedBadge !== undefined) actions.push(body.hasVerifiedBadge ? "GRANT_BADGE" : "REVOKE_BADGE");
     if (body.canCreateShop !== undefined) actions.push(body.canCreateShop ? "GRANT_SHOPKEEPER" : "REVOKE_SHOPKEEPER");

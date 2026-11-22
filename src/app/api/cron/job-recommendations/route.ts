@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { isAuthorizedCron } from "@/lib/cron-auth";
 import { computeRecommendations } from "@/verticals/jobs/recommendations/engine";
 import type { User } from "@prisma/client";
 
 const BATCH_SIZE = parseInt(process.env.RECOMMENDATION_BATCH_SIZE ?? "200", 10);
 
 export async function GET(req: NextRequest) {
-  const secret = req.headers.get("x-cron-secret");
-  if (!secret || secret !== process.env.RECOMMENDATION_CRON_SECRET) {
+  if (!isAuthorizedCron(req)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 

@@ -55,8 +55,10 @@ Copy the configuration **ID** and put it in `wrangler.jsonc` in place of
 | `NEXTAUTH_SECRET` | random string, 32+ characters |
 | `CNIC_HASH_SALT` | random string, 32+ characters |
 | `ADMIN_BOOTSTRAP_TOKEN` | random string (remove after the first admin exists) |
-| `RECOMMENDATION_CRON_SECRET` | random string (used by the daily cron) |
-| `BILLING_WEBHOOK_SECRET` | random string, 16+ characters |
+| `CRON_SECRET` | random string, 16+ characters (used by the daily cron; `RECOMMENDATION_CRON_SECRET` still works) |
+| `ADMIN_TOTP_KEY` | random string, 32+ characters (encrypts admin 2FA secrets) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Upstash REST endpoint — **needed on Workers** for rate limits that hold across isolates |
+| `BILLING_WEBHOOK_SECRET` | random string, 32+ characters (only once a real payment provider is configured) |
 | `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL` | the Worker URL, e.g. `https://xplosale.<your-subdomain>.workers.dev` |
 
 Non-secret settings (`STORAGE_MODE`, `PAYMENT_PROVIDER`, …) are in

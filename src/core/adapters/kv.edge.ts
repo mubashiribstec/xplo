@@ -8,11 +8,23 @@
  *   UPSTASH_REDIS_REST_TOKEN xxxxxxxx
  */
 
-const REST_URL = process.env.UPSTASH_REDIS_REST_URL;
-const REST_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+// Read per call, not at module load: on Workers the environment is only
+// populated once a request is being handled.
+function restConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
+/** Whether the Upstash REST store is configured at all. */
+export function edgeKvConfigured(): boolean {
+  return restConfig() !== null;
+}
 
 async function upstashRest(args: (string | number)[]): Promise<unknown> {
-  if (!REST_URL || !REST_TOKEN) return null;
+  const config = restConfig();
+  if (!config) return null;
+  const { url: REST_URL, token: REST_TOKEN } = config;
   try {
     const res = await fetch(REST_URL, {
       method: "POST",

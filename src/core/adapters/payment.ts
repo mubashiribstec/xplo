@@ -92,6 +92,30 @@ export function verifyWebhookSignature(rawBody: string, signature: string): bool
   return crypto.timingSafeEqual(expected, Buffer.from(signature, "hex"));
 }
 
+/** Providers with a working integration. None yet: see the audit, P-01. */
+const IMPLEMENTED_PROVIDERS = new Set<string>();
+
+/**
+ * Whether the mock provider may complete a checkout. It activates Premium
+ * without taking money, so it needs PAYMENT_MOCK=true and is refused in
+ * production whatever the flag says.
+ */
+export function mockPaymentsEnabled(
+  env: { PAYMENT_MOCK?: string; NODE_ENV?: string } = process.env,
+): boolean {
+  const flag = (env.PAYMENT_MOCK ?? "").trim().toLowerCase();
+  return ["true", "1", "yes", "on"].includes(flag) && env.NODE_ENV !== "production";
+}
+
+/** Whether a shop owner can start a paid checkout on this deployment. */
+export function checkoutAvailable(
+  env: { PAYMENT_PROVIDER?: string; PAYMENT_MOCK?: string; NODE_ENV?: string } = process.env,
+): boolean {
+  const provider = env.PAYMENT_PROVIDER ?? "mock";
+  if (provider === "mock") return mockPaymentsEnabled(env);
+  return IMPLEMENTED_PROVIDERS.has(provider);
+}
+
 export function getPaymentProvider(): PaymentProvider {
   const provider = process.env.PAYMENT_PROVIDER ?? "mock";
   if (provider === "mock") return new MockPaymentProvider();

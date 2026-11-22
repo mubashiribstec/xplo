@@ -16,13 +16,16 @@ const SECRET = process.env.NEXTAUTH_SECRET ?? "0zxW7RvOoIwsaNqdYLk8aJfs6DBT5RH42
 const COOKIE_NAME = "authjs.session-token";
 const STATE_DIR = path.join(__dirname, ".auth");
 
-async function mintSession(userId: string, role: string) {
+async function mintSession(userId: string, role: string, opts: { mfa?: boolean } = {}) {
   const now = Math.floor(Date.now() / 1000);
   const token = await encode({
     token: {
       sub: userId,
       id: userId,
       role,
+      sid: `test-sid-${userId}`,
+      // Admins must have passed the second factor (session-user.ts).
+      ...(opts.mfa ? { mfaAt: now } : {}),
       phone: null,
       bannedAt: null,
       tokenVersion: 0,
@@ -88,6 +91,8 @@ async function setup() {
   await prisma.listing.deleteMany();
   await prisma.session.deleteMany().catch(() => {});
   await prisma.account.deleteMany().catch(() => {});
+  // Audit rows reference their admin (e.g. ENABLE_2FA), so they go first.
+  await prisma.adminActionLog.deleteMany();
   await prisma.user.deleteMany();
 
   // Seed users
@@ -136,7 +141,9 @@ async function setup() {
   // Mint JWT cookies
   const basicJwt = await mintSession(basicUser.id, "USER");
   const verifiedJwt = await mintSession(verifiedUser.id, "USER");
-  const adminJwt = await mintSession(adminUser.id, "ADMIN");
+  const adminJwt = await mintSession(adminUser.id, "ADMIN", { mfa: true });
+  // The same admin before the second factor, for the 2FA gate tests.
+  const adminPendingJwt = await mintSession(adminUser.id, "ADMIN");
 
   fs.writeFileSync(
     path.join(STATE_DIR, "basic.json"),
@@ -149,6 +156,10 @@ async function setup() {
   fs.writeFileSync(
     path.join(STATE_DIR, "admin.json"),
     JSON.stringify(storageState(adminJwt))
+  );
+  fs.writeFileSync(
+    path.join(STATE_DIR, "admin-pending-2fa.json"),
+    JSON.stringify(storageState(adminPendingJwt))
   );
 
   console.log("[setup] Test users seeded and session cookies written to e2e/.auth/");

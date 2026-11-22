@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { ok, err, parseError } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
-import { getPaymentProvider } from "@/core/adapters/payment";
+import { checkoutAvailable, getPaymentProvider } from "@/core/adapters/payment";
 import { env } from "@/lib/env";
 
 type Params = { params: Promise<{ id: string }> };
@@ -13,6 +13,11 @@ export async function POST(_req: NextRequest, { params }: Params) {
     const session = await getSession();
     if (!session) return err("Unauthorized", 401);
     const userId = getUserId(session);
+
+    // No provider can take payment on this deployment (see checkoutAvailable).
+    if (!checkoutAvailable()) {
+      return err("Premium upgrades are not available yet. Please check back soon.", 503);
+    }
 
     const { id: shopId } = await params;
     const shop = await prisma.shop.findUnique({

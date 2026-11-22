@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { canAccessJobApplications } from "@/verticals/jobs/ats/permissions";
 import { getEmailClient } from "@/core/adapters/email";
 import { renderTemplate, renderTemplateHtml } from "@/verticals/jobs/ats/template-vars";
+import { rateLimit } from "@/lib/rate-limit";
 import { logAdminAction } from "@/core/audit";
 import { ApplicationStatus } from "@prisma/client";
 
@@ -124,6 +125,10 @@ export async function POST(req: NextRequest) {
         const toEmail = app.jobSeeker.user.email;
         if (!toEmail) { results.push({ applicationId: app.id, ok: false }); continue; }
 
+        // The same per-company daily cap as single sends, one unit per email.
+        const quota = await rateLimit(`ats-email:company:${companyId}`, 200, 86400, { failClosed: true });
+        if (!quota.allowed) { results.push({ applicationId: app.id, ok: false }); continue; }
+
         const vars = {
           "candidate.name": app.jobSeeker.user.name ?? "",
           "candidate.email": toEmail,
@@ -135,7 +140,7 @@ export async function POST(req: NextRequest) {
         const subject = renderTemplate(template.subject, vars);
         const body = renderTemplate(template.body, vars);
         const htmlBody = renderTemplateHtml(template.body, vars);
-        const html = `<div style="font-family:sans-serif;max-width:600px">${htmlBody.replace(/\n/g, "<br>")}</div>`;
+        const html = `<div style="font-family:sans-serif;max-width:600px">${htmlBody}</div>`;
 
         const result = await emailClient.send({ to: toEmail, subject, html });
 

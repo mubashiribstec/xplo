@@ -13,10 +13,10 @@ import { MARKETPLACE_CATEGORIES, toMarketplaceCategory } from "@/lib/marketplace
 export const metadata: Metadata = {
   title: "Marketplace — Xplosale",
   description:
-    "Browse thousands of verified listings across Pakistan. Buy and sell with confidence — identity-verified sellers, escrow-protected transactions.",
+    "Browse thousands of verified listings across Pakistan. Buy and sell with confidence — identity-verified sellers and dispute support.",
   openGraph: {
     title: "Marketplace — Xplosale",
-    description: "Verified listings across Pakistan. Escrow-protected transactions.",
+    description: "Verified listings across Pakistan. Identity-verified sellers and dispute support.",
     type: "website",
   },
   alternates: { canonical: "/m" },

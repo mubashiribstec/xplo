@@ -6,6 +6,10 @@ import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/client-ip";
+import { sessionUserFromToken } from "./session-user";
+
+/** How long after passing /admin/2fa the session may pick the result up. */
+const MFA_HANDOFF_SECS = 120;
 
 // Map legacy EMPLOYER* roles to PARTNER so old JWT tokens upgrade transparently.
 const LEGACY_EMPLOYER_ROLES = new Set([
@@ -50,8 +54,8 @@ providers.push(
       // accounts. Limit per-username and per-IP; on either limit, fail closed.
       const ip = request?.headers ? clientIp(request as { headers: Headers }) : "unknown";
       const [byUser, byIp] = await Promise.all([
-        rateLimit(`admin-login:user:${username}`, 8, 600),
-        rateLimit(`admin-login:ip:${ip}`, 20, 600),
+        rateLimit(`admin-login:user:${username}`, 8, 600, { failClosed: true }),
+        rateLimit(`admin-login:ip:${ip}`, 20, 600, { failClosed: true }),
       ]);
       if (!byUser.allowed || !byIp.allowed) return null;
 
@@ -74,6 +78,9 @@ providers.push(
     },
   })
 );
+
+const REFRESH_SECS = 300;
+const ADMIN_REFRESH_SECS = 30;
 
 const SESSION_MAX_AGE_SECS =
   parseInt(process.env.SESSION_MAX_AGE_DAYS ?? "30") * 24 * 60 * 60;
@@ -111,6 +118,13 @@ export const authConfig: NextAuthConfig = {
     },
 
     async jwt({ token, user, account, trigger }) {
+      // A fresh sign-in gets a new session id and has not passed 2FA yet.
+      if (user) {
+        token.sid = crypto.randomUUID();
+        delete token.mfaAt;
+      }
+      if (!token.sid) token.sid = crypto.randomUUID();
+
       if (user) {
         token.id = user.id;
         token.role = normalizeRole((user as { role?: string }).role ?? "USER");
@@ -154,9 +168,22 @@ export const authConfig: NextAuthConfig = {
       if (trigger === "update" && token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { role: true, name: true, image: true, phone: true },
+          select: { role: true, name: true, image: true, phone: true, mfaSessionId: true, mfaVerifiedAt: true },
         });
         if (dbUser) {
+          // The client cannot mark its own session as two-factor verified:
+          // only /api/admin/2fa/verify writes mfaSessionId/mfaVerifiedAt, for
+          // this session's sid, moments before the client asks for an update.
+          const verifiedAt = dbUser.mfaVerifiedAt ? Math.floor(dbUser.mfaVerifiedAt.getTime() / 1000) : 0;
+          const nowSecs = Math.floor(Date.now() / 1000);
+          if (
+            dbUser.role === "ADMIN" &&
+            dbUser.mfaSessionId === token.sid &&
+            verifiedAt > 0 &&
+            nowSecs - verifiedAt <= MFA_HANDOFF_SECS
+          ) {
+            token.mfaAt = verifiedAt;
+          }
           token.role = normalizeRole(dbUser.role);
           token.name = dbUser.name;
           token.picture = dbUser.image;
@@ -165,23 +192,25 @@ export const authConfig: NextAuthConfig = {
         }
       }
 
-      // Re-fetch role/ban status every 5 minutes so changes take effect promptly
+      // Re-fetch role/ban status so changes take effect promptly: every 30 s
+      // for an admin, whose token can do the most damage, every 5 min otherwise.
       if (!user && token.id && trigger !== "update") {
         const now = Math.floor(Date.now() / 1000);
         const lastRefresh = (token.roleRefreshedAt as number | undefined) ?? 0;
-        if (now - lastRefresh > 300) {
+        const refreshEvery = token.role === "ADMIN" ? ADMIN_REFRESH_SECS : REFRESH_SECS;
+        if (now - lastRefresh > refreshEvery) {
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
             select: { role: true, bannedAt: true, tokenVersion: true },
           });
-          if (dbUser) {
-            if (token.tokenVersion !== undefined && dbUser.tokenVersion !== token.tokenVersion) {
-              return null as unknown as typeof token;
-            }
-            token.role = normalizeRole(dbUser.role);
-            token.bannedAt = dbUser.bannedAt?.toISOString() ?? null;
-            token.roleRefreshedAt = now;
+          // A deleted account must not keep a working session until expiry.
+          if (!dbUser) return null as unknown as typeof token;
+          if (token.tokenVersion !== undefined && dbUser.tokenVersion !== token.tokenVersion) {
+            return null as unknown as typeof token;
           }
+          token.role = normalizeRole(dbUser.role);
+          token.bannedAt = dbUser.bannedAt?.toISOString() ?? null;
+          token.roleRefreshedAt = now;
         }
       }
 
@@ -189,18 +218,9 @@ export const authConfig: NextAuthConfig = {
     },
 
     async session({ session, token }) {
-      if (token && session.user) {
-        const u = session.user as unknown as {
-          id: string;
-          phone: string | null;
-          role: string;
-          bannedAt: string | null;
-        };
-        u.id = token.id as string;
-        u.phone = (token.phone as string | null) ?? null;
-        u.role = token.role as string;
-        u.bannedAt = (token.bannedAt as string | null) ?? null;
-      }
+      // Shared with the proxy (auth.edge.ts): id, role (held back for an admin
+      // without a fresh second factor), pendingRole, ban state, sid.
+      if (token && session.user) Object.assign(session.user, sessionUserFromToken(token));
       return session;
     },
   },

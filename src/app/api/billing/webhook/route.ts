@@ -5,8 +5,8 @@ import { prisma } from "@/lib/prisma";
 
 /**
  * POST /api/billing/webhook — receive payment provider webhook events.
- * For real providers: verify signature before processing.
- * For mock mode: body is plain JSON (no signature).
+ * The provider verifies the signature before anything is parsed; the event
+ * record and the plan change commit in one transaction.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -37,16 +37,16 @@ export async function POST(req: NextRequest) {
 
       switch (event.type) {
         case "subscription.activated":
-          await activateSubscription(event.shopId, event.externalRef, "webhook", event.periodEnd);
+          await activateSubscription(event.shopId, event.externalRef, "webhook", event.periodEnd, tx);
           break;
 
         case "subscription.cancelled":
-          await deactivateSubscription(event.shopId, "CANCELLED");
+          await deactivateSubscription(event.shopId, "CANCELLED", tx);
           break;
 
         case "subscription.expired":
         case "subscription.past_due":
-          await deactivateSubscription(event.shopId, "EXPIRED");
+          await deactivateSubscription(event.shopId, "EXPIRED", tx);
           break;
       }
     });

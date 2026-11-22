@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     if (!bootstrapToken) {
       return err("Bootstrap is disabled. Set ADMIN_BOOTSTRAP_TOKEN in environment to enable.", 403);
     }
-    const limited = await rateLimit(`admin-bootstrap:${clientIp(req)}`, 5, 3600);
+    const limited = await rateLimit(`admin-bootstrap:${clientIp(req)}`, 5, 3600, { failClosed: true });
     if (!limited.allowed) return err("Too many attempts", 429);
 
     // Constant-time comparison (hash both sides so lengths always match).

@@ -9,13 +9,15 @@ const JOBS = [
   "/api/cron/expire-invites",
   "/api/cron/listing-expiry-notify",
   "/api/cron/search-digest",
+  "/api/cron/expire-reservations",
 ];
 
 async function dailyMaintenance(): Promise<void> {
   const base = Netlify.env.get("URL");
-  const secret = Netlify.env.get("RECOMMENDATION_CRON_SECRET");
+  // CRON_SECRET is the current name; the old one is still honoured.
+  const secret = Netlify.env.get("CRON_SECRET") || Netlify.env.get("RECOMMENDATION_CRON_SECRET");
   if (!base || !secret) {
-    console.warn("[daily-maintenance] URL or RECOMMENDATION_CRON_SECRET is not set — skipping");
+    console.warn("[daily-maintenance] URL or CRON_SECRET is not set — skipping");
     return;
   }
   for (const path of JOBS) {

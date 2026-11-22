@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!region) return { title: "City | Xplosale" };
 
   const title = `Buy & Sell in ${region.city} | Xplosale Marketplace`;
-  const description = `Browse verified listings in ${region.city}. Cars, mobiles, property, electronics and more — from identity-verified sellers with escrow protection.`;
+  const description = `Browse verified listings in ${region.city}. Cars, mobiles, property, electronics and more — from identity-verified sellers, with dispute support.`;
 
   return {
     title,

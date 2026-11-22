@@ -10,8 +10,8 @@ const TILES = [
   },
   {
     icon: ShieldCheck,
-    title: "Escrow-protected payments",
-    desc: "Funds are held securely until both sides confirm a transaction is complete.",
+    title: "Reservations and disputes",
+    desc: "Reserve a listing while you arrange payment, and get our team's help if a deal goes wrong.",
   },
   {
     icon: BadgeCheck,

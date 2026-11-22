@@ -2,6 +2,7 @@ import { auth } from "@/core/auth/auth.edge";
 import { NextResponse } from "next/server";
 import { edgeKvGet, edgeKvSetNx, edgeKvIncr } from "@/core/adapters/kv.edge";
 import { clientIp } from "@/lib/client-ip";
+import { contentSecurityPolicy, newNonce } from "@/lib/csp";
 
 const BANNED_PAGE = "/banned";
 const OPEN_PATHS = [BANNED_PAGE, "/login"];
@@ -35,6 +36,9 @@ function isUploadPath(pathname: string): boolean {
     (pathname.startsWith("/api/shops") && pathname.includes("/products") && pathname.endsWith("/images"))
   );
 }
+
+/** Pages an admin may open before passing the second factor. */
+const ADMIN_2FA_OPEN = new Set(["/admin/login", "/admin/2fa"]);
 
 function jsonError(message: string, status: number, extraHeaders?: Record<string, string>): NextResponse {
   return new NextResponse(JSON.stringify({ error: message }), {
@@ -105,6 +109,16 @@ export default auth(async function middleware(req) {
       url.searchParams.set("callbackUrl", pathname);
       return NextResponse.redirect(url);
     }
+    // An admin without a fresh second factor is a USER to the rest of the app
+    // (session-user.ts); send them to finish it rather than to a 403.
+    const pendingRole = (session.user as { pendingRole?: string | null } | undefined)?.pendingRole;
+    if (pendingRole === "ADMIN" && !ADMIN_2FA_OPEN.has(pathname)) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/admin/2fa";
+      url.search = "";
+      url.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(url);
+    }
   }
 
   // Account / me / partner routes — require authentication
@@ -132,7 +146,18 @@ export default auth(async function middleware(req) {
   // Forward the current pathname so server layouts can read it via headers()
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-pathname", pathname);
-  return NextResponse.next({ request: { headers: requestHeaders } });
+
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
+  const nonce = newNonce();
+  const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", csp);
+  return response;
 });
 
 export const config = {
