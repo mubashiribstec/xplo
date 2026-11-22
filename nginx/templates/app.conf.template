@@ -1,11 +1,15 @@
 ## ── Xplosale reverse proxy ────────────────────────────────────────────────────
 ## Terminates SSL and proxies to the Next.js "app" container over the Docker
 ## network. Certificates live in the certbot_conf volume (/etc/letsencrypt).
+##
+## A template: the nginx image fills in ${DOMAIN} from .env at start-up
+## (docker-compose.yml passes it). Only variables that are defined in the
+## environment are substituted, so nginx's own $host, $remote_addr … stay.
 
 # HTTP: serve the ACME challenge, redirect everything else to HTTPS
 server {
     listen 80;
-    server_name app.xplosole.com;
+    server_name ${DOMAIN};
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -19,15 +23,30 @@ server {
 # HTTPS: proxy to the app container
 server {
     listen 443 ssl;
-    server_name app.xplosole.com;
+    server_name ${DOMAIN};
 
-    ssl_certificate     /etc/letsencrypt/live/app.xplosole.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/app.xplosole.com/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
     include             /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam         /etc/letsencrypt/ssl-dhparams.pem;
 
     # allow large file uploads (product images, etc.)
     client_max_body_size 25M;
+
+    # Live chat and order streams (Server-Sent Events): no buffering, and a
+    # read timeout longer than the app's 5-minute stream window.
+    location ~ ^/api/(chat/sse|shops/[^/]+/orders/stream) {
+        proxy_pass         http://app:3000;
+        proxy_http_version 1.1;
+        proxy_set_header   Connection '';
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_buffering    off;
+        proxy_cache        off;
+        proxy_read_timeout 360s;
+    }
 
     location / {
         proxy_pass         http://app:3000;

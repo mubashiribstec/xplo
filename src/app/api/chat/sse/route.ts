@@ -5,6 +5,12 @@ import { prisma } from "@/lib/prisma";
 import { canAccessChatRoom, roomChannel } from "@/core/messaging/rooms";
 import { subscribe } from "@/core/realtime/bus";
 
+// A long-lived stream: never cached, and allowed to run for the 5-minute
+// window the handler itself closes at (clients reconnect and catch up). On
+// Vercel this is the function's max duration; on Docker it has no effect.
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
 const SSE_TIMEOUT_MS = 5 * 60 * 1000;
 const HEARTBEAT_MS = 15_000;
 

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { ZodError } from "zod";
 
 export type ApiSuccess<T> = { ok: true; data: T };
@@ -20,5 +20,24 @@ export function parseError(e: unknown): NextResponse<ApiError> {
   if (e instanceof Error) {
     console.error("[API error]", e.message);
   }
+  reportServerError(e);
   return err("Internal server error", 500);
+}
+
+/**
+ * Record an unexpected API error in the error log (and alert webhook) after
+ * the response is sent. `after` keeps the work alive on Vercel; outside a
+ * request (tests, scripts) it is simply started.
+ */
+function reportServerError(e: unknown): void {
+  const run = async () => {
+    const error = e instanceof Error ? e : new Error(String(e));
+    const { logError } = await import("@/lib/log-error");
+    await logError({ source: "SERVER", level: "ERROR", message: error.message, stack: error.stack, route: "api" });
+  };
+  try {
+    after(run);
+  } catch {
+    void run().catch(() => {});
+  }
 }

@@ -101,3 +101,19 @@ jobs:
           name: playwright-report
           path: e2e/report/
           retention-days: 7
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # The image deploy.sh builds on a server: dependencies, Prisma client,
+      # production build and runner stage.
+      - name: Build the production image
+        run: docker build --target runner -t xplosale:ci .
+
+      # Services read .env (env_file), so validate against the documented example.
+      - name: Validate docker-compose.yml
+        run: cp .env.example .env && docker compose config --quiet
+

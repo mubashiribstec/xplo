@@ -5,8 +5,8 @@
 # Unlike deploy.sh (which does a full `down` + `build --no-cache` of every
 # service), this rebuilds ONLY the `app` container — the only one with your code.
 #
-#   - postgres / redis / adminer / certbot : left running, untouched (your data)
-#   - migrate : run ONLY when prisma/schema.prisma changed
+#   - postgres / redis / certbot / cron : left running, untouched (your data)
+#   - migrate : run ONLY when prisma/ changed (migrations, reference data)
 #   - nginx  : reloaded (so it re-resolves app's new container IP — avoids 502s)
 #
 # It tracks what is actually deployed in a `.deployed_rev` file (NOT git HEAD),
@@ -59,13 +59,13 @@ docker compose build app
 # Run migrations if the Prisma schema changed since the last deploy
 # (or if we have no record of the last deploy, run them to be safe).
 SCHEMA_CHANGED=1
-if [ -n "$DEPLOYED_REV" ] && git diff --quiet "$DEPLOYED_REV" "$NEW_REV" -- prisma/schema.prisma; then
+if [ -n "$DEPLOYED_REV" ] && git diff --quiet "$DEPLOYED_REV" "$NEW_REV" -- prisma/; then
   SCHEMA_CHANGED=0
 fi
 if [ "$SCHEMA_CHANGED" -eq 1 ]; then
-  echo "==> Schema may have changed — running prisma db push"
+  echo "==> Database changes — applying migrations"
   docker compose build migrate
-  docker compose run --rm migrate sh -c "npx prisma db push"
+  docker compose run --rm migrate
 else
   echo "==> No schema changes — skipping migrate"
 fi

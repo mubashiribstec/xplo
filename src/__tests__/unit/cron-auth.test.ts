@@ -29,4 +29,12 @@ describe("cron secret", () => {
     process.env.CRON_SECRET = "short";
     expect(isAuthorizedCron(req("short"))).toBe(false);
   });
+
+  it("accepts Vercel Cron's Authorization: Bearer header", () => {
+    process.env.CRON_SECRET = "cron-secret-0123456789";
+    const bearer = (v: string) => ({ headers: new Headers({ authorization: v }) });
+    expect(isAuthorizedCron(bearer("Bearer cron-secret-0123456789"))).toBe(true);
+    expect(isAuthorizedCron(bearer("Bearer wrong-secret-0123456789"))).toBe(false);
+    expect(isAuthorizedCron(bearer("Basic cron-secret-0123456789"))).toBe(false);
+  });
 });

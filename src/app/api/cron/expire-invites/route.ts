@@ -1,23 +1,16 @@
 import { type NextRequest } from "next/server";
 import { ok, err, parseError } from "@/lib/http";
-import { prisma } from "@/lib/prisma";
 import { isAuthorizedCron } from "@/lib/cron-auth";
+import { expireInvites } from "@/core/maintenance/jobs";
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+/** GET /api/cron/expire-invites — see expireInvites(). Normally run by /api/cron/daily. */
 export async function GET(req: NextRequest) {
   try {
-    if (!isAuthorizedCron(req)) {
-      return err("Forbidden", 403);
-    }
-
-    const result = await prisma.inviteToApply.updateMany({
-      where: {
-        status: "PENDING",
-        expiresAt: { lt: new Date() },
-      },
-      data: { status: "EXPIRED" },
-    });
-
-    return ok({ expired: result.count });
+    if (!isAuthorizedCron(req)) return err("Forbidden", 403);
+    return ok(await expireInvites());
   } catch (e) {
     return parseError(e);
   }

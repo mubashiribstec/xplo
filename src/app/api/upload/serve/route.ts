@@ -5,7 +5,7 @@ import { requireSession } from "@/core/auth/session";
 import { join, normalize, sep } from "path";
 
 export async function GET(req: NextRequest) {
-  // Only used when files are served by the app (local disk or Netlify Blobs)
+  // Only used when files are served by the app (local disk or Vercel Blob)
   if (!isAppServedStorage()) {
     return NextResponse.json({ ok: false, error: "Not available in S3 mode" }, { status: 404 });
   }

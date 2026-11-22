@@ -1,4 +1,3 @@
-import { isCloudflareRuntime } from '@/lib/runtime';
 
 const MAGIC: Record<string, number[][]> = {
   'image/jpeg': [[0xFF, 0xD8, 0xFF]],
@@ -33,29 +32,26 @@ export interface ProcessedImage {
 }
 
 /**
- * Resize + re-encode to WebP with sharp (also strips EXIF). Where sharp can't
- * run (Cloudflare Workers), fall back to storing the original image with its
- * metadata (EXIF GPS etc.) stripped and dimensions read from the header.
+ * Resize + re-encode to WebP with sharp (also strips EXIF). If sharp cannot
+ * load on a host, fall back to storing the original image with its metadata
+ * (EXIF GPS etc.) stripped and dimensions read from the header.
  */
 export async function processImage(
   buf: Buffer,
   opts: { maxWidth: number; maxHeight: number }
 ): Promise<ProcessedImage> {
-  if (!isCloudflareRuntime()) {
-    try {
-      // Non-literal specifier: bundlers (Cloudflare's included) must not try to
-      // bundle the native module; Node resolves it from node_modules at runtime.
-      const sharpModule = 'sharp';
-      const sharp = ((await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ sharpModule)) as { default: typeof import('sharp').default }).default;
-      const { data, info } = await sharp(buf)
-        .resize(opts.maxWidth, opts.maxHeight, { fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer({ resolveWithObject: true });
-      return { data, width: info.width, height: info.height, contentType: 'image/webp' };
-    } catch (e) {
-      // sharp unavailable on this host — use the passthrough below.
-      if (!(e instanceof Error) || !/sharp|Cannot find module|Could not load/i.test(e.message)) throw e;
-    }
+  try {
+    // A literal import so Next's file tracing ships sharp with the server
+    // (Docker standalone output and Vercel functions alike).
+    const { default: sharp } = await import('sharp');
+    const { data, info } = await sharp(buf)
+      .resize(opts.maxWidth, opts.maxHeight, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 85 })
+      .toBuffer({ resolveWithObject: true });
+    return { data, width: info.width, height: info.height, contentType: 'image/webp' };
+  } catch (e) {
+    // sharp unavailable on this host — use the passthrough below.
+    if (!(e instanceof Error) || !/sharp|Cannot find module|Could not load/i.test(e.message)) throw e;
   }
   return passthroughImage(buf);
 }

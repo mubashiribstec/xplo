@@ -15,6 +15,11 @@ test.describe("Payments", () => {
     expect(res.status()).toBe(404);
   });
 
+  test("account deletion needs the typed confirmation", async ({ request }) => {
+    const res = await request.delete("/api/account", { data: {} });
+    expect(res.status()).toBe(422);
+  });
+
   test("checkout says upgrades are not available rather than activating Premium", async ({ request }) => {
     const res = await request.post("/api/shops/any-shop/checkout");
     expect(res.status()).toBe(503);

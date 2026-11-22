@@ -1,7 +1,7 @@
-import { type NextRequest } from 'next/server';
+import { type NextRequest, after } from 'next/server';
 import { ok, err, parseError } from '@/lib/http';
 import { requireSession, getUserId } from '@/core/auth/session';
-import { putObject } from '@/core/adapters/storage';
+import { putObject, deleteObject } from '@/core/adapters/storage';
 import { detectMimeType, MAX_PDF_SIZE } from '@/core/media/pipeline';
 import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rate-limit';
@@ -31,11 +31,19 @@ export async function POST(req: NextRequest) {
     const key = `resumes/${userId}/${crypto.randomUUID()}.pdf`;
     await putObject('private', key, buf, 'application/pdf');
 
+    const previous = await prisma.jobSeekerProfile.findUnique({ where: { userId }, select: { resumeUrl: true } });
+
     const profile = await prisma.jobSeekerProfile.upsert({
       where: { userId },
       update: { resumeUrl: key },
       create: { userId, resumeUrl: key },
     });
+
+    // The CV this one replaces is deleted rather than kept forever.
+    const oldKey = previous?.resumeUrl;
+    if (oldKey && oldKey !== key && oldKey.startsWith(`resumes/${userId}/`)) {
+      after(() => deleteObject('private', oldKey).catch(() => {}));
+    }
 
     // Parse PDF and store extracted text (fire-and-forget after storing profile key)
     try {

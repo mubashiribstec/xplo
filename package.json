@@ -8,15 +8,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "cf:build": "XPLOSALE_TARGET=cloudflare opennextjs-cloudflare build",
-    "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare deploy",
     "lint": "eslint .",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts",
     "prisma:studio": "prisma studio",
-    "db:deploy": "prisma db push && prisma db execute --file prisma/migrations/search_infra.sql && prisma db execute --file prisma/reference-data.sql",
+    "db:deploy": "prisma migrate deploy && prisma db execute --file prisma/reference-data.sql",
     "healthcheck": "tsx scripts/healthcheck.ts",
     "errors:export": "tsx scripts/errors-export.ts",
     "validate:env": "tsx scripts/validate-env.ts",
@@ -25,7 +22,8 @@
     "docker:run": "docker run --env-file .env -p 3000:3000 xplosale",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:baseline": "bash scripts/db-baseline.sh"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -34,9 +32,9 @@
     "@auth/prisma-adapter": "^2.11.3",
     "@aws-sdk/client-s3": "^3.1175.0",
     "@aws-sdk/s3-request-presigner": "^3.1175.0",
-    "@netlify/blobs": "^11.1.9",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@vercel/blob": "2.9.0",
     "framer-motion": "^12.43.0",
     "gsap": "^3.15.1",
     "ioredis": "^5.11.1",
@@ -55,7 +53,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "1.20.16",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.5",
@@ -70,7 +67,6 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "8.3.8",
-    "vitest": "^5.1.1",
-    "wrangler": "^4.166.0"
+    "vitest": "^5.1.1"
   }
 }

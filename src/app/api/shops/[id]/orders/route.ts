@@ -3,7 +3,7 @@
  * GET  /api/shops/[id]/orders — shopkeeper lists their orders (paginated)
  */
 
-import { type NextRequest } from "next/server";
+import { type NextRequest, after } from "next/server";
 import { z } from "zod";
 import { ok, err, parseError } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
@@ -109,8 +109,8 @@ export async function POST(req: NextRequest, { params }: Params) {
       at: order.createdAt.toISOString(),
     }));
 
-    // Fire-and-forget: send a SYSTEM message to the SHOP_INQUIRY chat thread
-    void (async () => {
+    // After the response: a SYSTEM message in the SHOP_INQUIRY chat thread.
+    after(async () => {
       try {
         const [pA, pB] = [customerId, shop.ownerUserId].sort();
         const room = await getOrCreateRoom("SHOP_INQUIRY", shopId, pA, pB);
@@ -126,7 +126,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       } catch {
         // Non-fatal — order is created regardless
       }
-    })();
+    });
 
     return ok(order, 201);
   } catch (e) {

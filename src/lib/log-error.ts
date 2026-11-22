@@ -107,6 +107,11 @@ export async function logError(raw: LogPayload): Promise<void> {
       });
     }
 
+    // Server errors go to the team's chat when ALERT_WEBHOOK_URL is set.
+    if (raw.source === "SERVER" && raw.level === "ERROR") {
+      await sendAlert(fp, message, route ?? requestPath ?? null);
+    }
+
     // DB upsert — group duplicates by fingerprint
     const { prisma } = await import("@/lib/prisma");
     await prisma.errorLog.upsert({
@@ -148,3 +153,35 @@ export async function logError(raw: LogPayload): Promise<void> {
     // logError must never throw
   }
 }
+
+/** One alert per error fingerprint per this many seconds. */
+const ALERT_COOLDOWN_SECS = 30 * 60;
+
+/**
+ * Post a short alert to ALERT_WEBHOOK_URL — a Slack, Discord or Microsoft
+ * Teams incoming webhook (the body carries `text` and `content`, which covers
+ * all three). The same error alerts at most once per 30 minutes, so a loop of
+ * failures does not flood the channel. Never throws.
+ */
+export async function sendAlert(fp: string, message: string, where: string | null): Promise<void> {
+  const url = process.env.ALERT_WEBHOOK_URL?.trim();
+  if (!url) return;
+  try {
+    const { kvGet, kvSet } = await import("@/core/adapters/kv");
+    const key = `alert:${fp}`;
+    if (await kvGet(key)) return;
+    await kvSet(key, "1", ALERT_COOLDOWN_SECS);
+
+    const env = process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "unknown";
+    const text = `[xplosale ${env}] Server error${where ? ` at ${where}` : ""}: ${message.slice(0, 500)}`;
+    await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, content: text }),
+      signal: AbortSignal.timeout(5_000),
+    });
+  } catch {
+    // Alerting must never become the error.
+  }
+}
+

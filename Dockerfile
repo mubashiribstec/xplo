@@ -2,7 +2,9 @@
 FROM node:22-alpine AS deps
 RUN corepack enable pnpm
 WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
+# pnpm-workspace.yaml carries the dependency overrides and the list of packages
+# allowed to run install scripts; the frozen install needs it to match the lock.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 # Skip postinstall (prisma generate) — schema not copied yet
 RUN pnpm install --frozen-lockfile --ignore-scripts
 

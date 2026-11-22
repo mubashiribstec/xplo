@@ -3,7 +3,14 @@ import { requireSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { httpUrl } from "@/lib/validators";
-import { type NextRequest } from "next/server";
+import { type NextRequest, after } from "next/server";
+import { deleteObject } from "@/core/adapters/storage";
+
+/** The storage key of a profile photo this user uploaded, from its public URL. */
+function ownPhotoKey(url: string | null | undefined, userId: string): string | null {
+  const match = url ? /(photos\/[^/]+\/[A-Za-z0-9-]+\.webp)(?:[?#].*)?$/.exec(url) : null;
+  return match && match[1].startsWith(`photos/${userId}/`) ? match[1] : null;
+}
 
 const schema = z.object({
   name: z.string().min(1).max(100).optional(),
@@ -28,6 +35,10 @@ export async function PATCH(req: NextRequest) {
     if (!parsed.success) return err("Validation error", 422, parsed.error.flatten().fieldErrors);
     if (Object.keys(parsed.data).length === 0) return err("Nothing to update", 422);
 
+    const previousImage = parsed.data.image !== undefined
+      ? (await prisma.user.findUnique({ where: { id: userId }, select: { image: true } }))?.image
+      : undefined;
+
     try {
       const user = await prisma.user.update({
         where: { id: userId },
@@ -37,6 +48,11 @@ export async function PATCH(req: NextRequest) {
           secondaryPhone: true, whatsapp: true, addressLine: true, city: true, stateProvince: true, postcode: true,
         },
       });
+      // A replaced photo is deleted, not left in storage forever.
+      const oldKey = ownPhotoKey(previousImage, userId);
+      if (oldKey && oldKey !== ownPhotoKey(user.image, userId)) {
+        after(() => deleteObject("public", oldKey).catch(() => {}));
+      }
       return ok(user);
     } catch (updateErr) {
       if (updateErr instanceof Error && (updateErr as { code?: string }).code === "P2002") {

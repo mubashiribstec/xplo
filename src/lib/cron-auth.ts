@@ -15,11 +15,16 @@ export function cronSecret(): string | null {
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
-/** Constant-time check of the request's `x-cron-secret` header. */
+/**
+ * Constant-time check of the cron secret, sent either as `x-cron-secret`
+ * (Docker's cron service, manual runs) or as `Authorization: Bearer <secret>`
+ * (what Vercel Cron sends when CRON_SECRET is set on the project).
+ */
 export function isAuthorizedCron(req: { headers: Headers }): boolean {
   const secret = cronSecret();
   if (!secret) return false;
-  const provided = req.headers.get("x-cron-secret") ?? "";
+  const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") ?? "")?.[1]?.trim();
+  const provided = req.headers.get("x-cron-secret") ?? bearer ?? "";
   if (!provided) return false;
   // Hash both sides so the comparison is constant-time whatever the lengths.
   return timingSafeEqual(digest(provided), digest(secret));

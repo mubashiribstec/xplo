@@ -54,7 +54,11 @@ export default function SettingsActions({ initialLocale }: { initialLocale: stri
     setDeleting(true);
     setDeleteError("");
     try {
-      const res = await fetch("/api/account", { method: "DELETE" });
+      const res = await fetch("/api/account", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: confirmText }),
+      });
       const json = await res.json() as { ok: boolean; error?: string };
       if (!res.ok || !json.ok) {
         setDeleteError(json.error ?? "Could not delete your account.");

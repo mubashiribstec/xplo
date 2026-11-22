@@ -1,7 +1,17 @@
+# Never send secrets or local state into the image build context.
+.env
+.env.*
+!.env.example
+.dev.vars
+.git
 node_modules
 .next
-.env.local
 uploads
+logs
+exports
+coverage
+test-results
+e2e/report
+e2e/.auth
 *.log
-.git
 README.md

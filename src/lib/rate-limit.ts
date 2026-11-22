@@ -1,12 +1,12 @@
 // Rate limiter with three backends, chosen per call:
 //
-//  1. Redis over TCP (ioredis) when UPSTASH_REDIS_URL is set and we are not on
-//     Cloudflare Workers — a sliding window over a sorted set.
-//  2. The Upstash REST API (src/core/adapters/kv.edge.ts) on Cloudflare Workers,
-//     or anywhere ioredis is not configured — a fixed window with INCR. Workers
-//     cannot open the raw TCP socket ioredis needs.
+//  1. Redis over TCP (ioredis) when UPSTASH_REDIS_URL is set — a sliding window
+//     over a sorted set. The bundled Docker Redis, or Upstash on Vercel.
+//  2. The Upstash REST API (src/core/adapters/kv.edge.ts) when only
+//     UPSTASH_REDIS_REST_URL/TOKEN are set — a fixed window with INCR.
 //  3. Per-instance memory, when neither store is configured. Fine on a single
-//     server; on Workers each isolate has its own memory, so configure (2).
+//     Docker server; on Vercel each function instance has its own memory, so
+//     configure (1) or (2) there.
 //
 // `failClosed` decides what happens when a configured store cannot be reached:
 // by default the request is allowed (a Redis hiccup must not take the site
@@ -14,7 +14,6 @@
 //
 // Usage: const result = await rateLimit("admin-login:user:alice", 8, 600, { failClosed: true });
 
-import { isCloudflareRuntime } from "@/lib/runtime";
 import { edgeKvIncr, edgeKvConfigured } from "@/core/adapters/kv.edge";
 
 export interface RateLimitResult {
@@ -28,7 +27,7 @@ export interface RateLimitOptions {
   failClosed?: boolean;
 }
 
-// Lazy import to avoid loading ioredis during build or on Workers.
+// Lazy import to avoid loading ioredis during build or when Redis is unused.
 async function getRedis() {
   const { kv } = await import("@/core/adapters/kv");
   return kv;
@@ -121,12 +120,12 @@ export async function rateLimit(
 ): Promise<RateLimitResult> {
   const now = Date.now();
 
-  if (isCloudflareRuntime() || !process.env.UPSTASH_REDIS_URL) {
+  if (!process.env.UPSTASH_REDIS_URL) {
     if (edgeKvConfigured()) return restRateLimit(key, limit, windowSeconds, now, opts);
-    if (isCloudflareRuntime() && !globalThis.__rateLimitWarned) {
+    if (process.env.VERCEL && !globalThis.__rateLimitWarned) {
       globalThis.__rateLimitWarned = true;
       console.warn(
-        "[rate-limit] UPSTASH_REDIS_REST_URL/TOKEN are not set: limits are per isolate and do not hold on Workers",
+        "[rate-limit] No Redis configured: limits are per function instance and do not hold on Vercel",
       );
     }
     return memoryRateLimit(key, limit, windowSeconds * 1000, now);

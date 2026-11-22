@@ -8,8 +8,7 @@
  *   UPSTASH_REDIS_REST_TOKEN xxxxxxxx
  */
 
-// Read per call, not at module load: on Workers the environment is only
-// populated once a request is being handled.
+// Read per call, not at module load, so tests and late-set env vars are seen.
 function restConfig(): { url: string; token: string } | null {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;

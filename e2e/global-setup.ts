@@ -61,19 +61,11 @@ function storageState(cookieValue: string) {
 async function setup() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
 
-  // Build the test DB the way production is built: the migration history,
-  // then `db push` for what the history does not yet cover (production is
-  // deployed with `pnpm db:deploy`), then the search and reference SQL.
+  // Build the test DB exactly as production is deployed: `pnpm db:deploy`
+  // (migrate deploy + reference data).
   const root = path.resolve(__dirname, "..");
   const dbEnv = { ...process.env, DATABASE_URL: TEST_DB, DIRECT_URL: TEST_DB };
-  for (const cmd of [
-    "pnpm exec prisma migrate deploy",
-    "pnpm exec prisma db push",
-    "pnpm exec prisma db execute --file prisma/migrations/search_infra.sql",
-    "pnpm exec prisma db execute --file prisma/reference-data.sql",
-  ]) {
-    execSync(cmd, { cwd: root, stdio: "inherit", env: dbEnv });
-  }
+  execSync("pnpm db:deploy", { cwd: root, stdio: "inherit", env: dbEnv });
 
   // Prisma 7 takes the connection through a driver adapter, as the app does
   // (src/lib/prisma.ts); the old `datasources` option no longer exists.

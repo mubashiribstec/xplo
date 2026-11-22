@@ -2,10 +2,6 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-declare global {
-  var __healthRecorded: boolean | undefined;
-}
-
 export async function GET() {
   const checks: Record<string, "ok" | "fail"> = {};
 
@@ -14,15 +10,6 @@ export async function GET() {
     const { prisma } = await import("@/lib/prisma");
     await prisma.$queryRaw`SELECT 1`;
     checks.db = "ok";
-    // Record one heartbeat per server instance in ops.deploy_check (present on
-    // the Supabase deployment) for out-of-band deploy visibility. Optional.
-    if (!globalThis.__healthRecorded) {
-      globalThis.__healthRecorded = true;
-      const { withVerifiedPoolerHost } = await import("@/lib/db-host");
-      const host = new URL(withVerifiedPoolerHost(process.env.DATABASE_URL ?? "")).hostname;
-      const detail = `runtime healthcheck ${process.env.COMMIT_REF?.slice(0, 7) ?? ""}`.trim();
-      await prisma.$executeRaw`insert into ops.deploy_check (host, ok, detail) values (${host}, true, ${detail})`.catch(() => {});
-    }
   } catch {
     checks.db = "fail";
   }

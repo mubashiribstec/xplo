@@ -19,9 +19,12 @@ const envSchema = z.object({
   NEXTAUTH_URL: z.string().url().default("http://localhost:3000"),
   SESSION_MAX_AGE_DAYS: z.coerce.number().int().positive().default(30),
 
-  // Storage — "local" (disk), "netlify" (Netlify Blobs), "r2" (Cloudflare R2)
-  // or "s3" (Supabase S3). S3 vars are only required when STORAGE_MODE=s3.
-  STORAGE_MODE: z.enum(["local", "netlify", "r2", "s3"]).default("s3"),
+  // Storage — "local" (server disk: Docker), "blob" (Vercel Blob) or "s3"
+  // (Supabase Storage or any S3-compatible service). See src/core/adapters/storage.ts.
+  STORAGE_MODE: z.enum(["local", "blob", "s3"]).default("local"),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  // Signs private file links; derived from NEXTAUTH_SECRET when unset.
+  STORAGE_SIGNING_SECRET: z.string().min(32).optional(),
   SUPABASE_S3_ENDPOINT: z.string().url().optional(),
   SUPABASE_S3_REGION: z.string().default("ap-southeast-1"),
   SUPABASE_S3_ACCESS_KEY: z.string().optional(),
@@ -100,7 +103,7 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 // `next build` evaluates route modules while collecting page data, but CI
-// builders (Cloudflare Workers Builds, Netlify, Docker) usually only have the
+// builders (Vercel, Docker) usually only have the
 // real secrets at runtime. During the build phase, fill required values with
 // inert placeholders instead of failing; they are never used to connect
 // anywhere, and runtime still requires the real values.
@@ -126,6 +129,13 @@ function loadEnv(): Env {
     (data.BILLING_WEBHOOK_SECRET ?? "").length < 32
   ) {
     throw new Error("BILLING_WEBHOOK_SECRET (at least 32 characters) is required for a real payment provider");
+  }
+  if (!IS_BUILD_PHASE && process.env.VERCEL && data.STORAGE_MODE === "local") {
+    // Vercel functions have no persistent disk: uploads would vanish.
+    throw new Error('STORAGE_MODE=local cannot work on Vercel — use "blob" or "s3"');
+  }
+  if (!IS_BUILD_PHASE && data.STORAGE_MODE === "blob" && !data.BLOB_READ_WRITE_TOKEN) {
+    throw new Error("STORAGE_MODE=blob requires BLOB_READ_WRITE_TOKEN (connect a private Blob store in Vercel)");
   }
   if (data.STORAGE_MODE === "s3" && !IS_BUILD_PHASE) {
     const missing = (["SUPABASE_S3_ENDPOINT", "SUPABASE_S3_ACCESS_KEY", "SUPABASE_S3_SECRET_KEY"] as const).filter(

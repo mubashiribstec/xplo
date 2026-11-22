@@ -25,7 +25,7 @@ export function contentSecurityPolicy(nonce: string, isDev: boolean): string {
   ].join("; ");
 }
 
-/** 128 random bits, base64 — runs on Node and on Workers. */
+/** 128 random bits, base64. */
 export function newNonce(): string {
   return btoa(crypto.randomUUID());
 }

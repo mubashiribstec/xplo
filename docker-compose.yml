@@ -1,3 +1,9 @@
+## Xplosale on your own server: Postgres, Redis, the app, nginx with Let's
+## Encrypt, and a scheduler. Everything is configured in .env (see .env.example,
+## "Docker" section); DOMAIN and POSTGRES_PASSWORD are required.
+##
+##   docker compose up -d                 # first run: see deploy.sh
+##   docker compose --profile tools up -d adminer   # database UI, localhost only
 services:
   # ── PostgreSQL ──────────────────────────────────────────────────────────────
   postgres:
@@ -16,7 +22,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Redis ───────────────────────────────────────────────────────────────────
+  # ── Redis (rate limits, realtime fan-out, caches) ───────────────────────────
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -28,12 +34,15 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Adminer (PostgreSQL web UI — like phpMyAdmin but for Postgres) ──────────
+  # ── Adminer (Postgres web UI) — only when asked for, only on localhost ─────
+  # Start with: docker compose --profile tools up -d adminer
+  # Reach it through an SSH tunnel: ssh -L 8080:localhost:8080 your-server
   adminer:
     image: adminer:latest
+    profiles: ["tools"]
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     environment:
       ADMINER_DEFAULT_SERVER: postgres
       ADMINER_DESIGN: pepa-linha
@@ -41,12 +50,14 @@ services:
       postgres:
         condition: service_healthy
 
-  # ── DB migration (uses builder stage which has full prisma CLI) ─────────────
+  # ── Database migrations (builder stage: full Prisma CLI) ────────────────────
+  # Applies new migrations and the reference data (regions, plans). It never
+  # drops data and never seeds demo users. Runs before every app start.
   migrate:
     build:
       context: .
-      target: builder         # full node_modules + prisma CLI available here
-    command: sh -c "npx prisma db push --accept-data-loss && npx prisma db seed || echo '[migrate] Seed step failed or already run — continuing'"
+      target: builder
+    command: ["sh", "-c", "npx prisma migrate deploy && npx prisma db execute --file prisma/reference-data.sql"]
     env_file: .env
     depends_on:
       postgres:
@@ -64,8 +75,12 @@ services:
       - "3000"
     env_file: .env
     environment:
-      # nginx (./nginx) writes X-Real-IP from the connecting address.
+      # nginx writes X-Real-IP from the connecting address.
       TRUSTED_IP_HEADER: x-real-ip
+      # Uploads on the volume below; JSON logs to stdout and rotated files.
+      STORAGE_MODE: local
+      NEXT_PUBLIC_STORAGE_MODE: local
+      LOG_TO_FILE: "true"
     volumes:
       - uploads_data:/app/uploads
       - logs_data:/app/logs
@@ -78,21 +93,34 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # ── Scheduler: daily maintenance at 03:17 UTC (docker/cron.sh) ─────────────
+  cron:
+    image: alpine:3.20
+    restart: unless-stopped
+    env_file: .env
+    entrypoint: ["/bin/sh", "/cron.sh"]
+    volumes:
+      - ./docker/cron.sh:/cron.sh:ro
+    depends_on:
+      - app
+
   # ── nginx reverse proxy (SSL termination) ───────────────────────────────────
+  # nginx/templates/app.conf.template is filled in with DOMAIN at start-up.
   nginx:
     image: nginx:alpine
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN must be set in .env, e.g. app.example.com}
     volumes:
-      - ./nginx:/etc/nginx/conf.d:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
       - certbot_conf:/etc/letsencrypt:ro
       - certbot_www:/var/www/certbot:ro
-    # reload every 6h so renewed certificates are picked up automatically
-    command: >-
-      /bin/sh -c "while :; do sleep 6h & wait $${!}; nginx -s reload; done &
-      nginx -g 'daemon off;'"
+    # Reload every 6 h so renewed certificates are picked up. The image's own
+    # entrypoint runs last: it renders the template, then starts nginx.
+    command: ["/bin/sh", "-c", "while :; do sleep 6h; nginx -s reload; done & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
     depends_on:
       - app
 
@@ -104,9 +132,7 @@ services:
       - certbot_conf:/etc/letsencrypt
       - certbot_www:/var/www/certbot
     # check for renewal twice a day; renews when <30 days remain
-    entrypoint: >-
-      /bin/sh -c "trap exit TERM; while :; do certbot renew;
-      sleep 12h & wait $${!}; done;"
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done"]
 
 volumes:
   postgres_data:

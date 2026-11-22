@@ -5,7 +5,7 @@
  * Returns 204 immediately; all DB/disk work is fire-and-forget.
  */
 
-import { type NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse, after } from "next/server";
 import { z } from "zod";
 import { rateLimit } from "@/lib/rate-limit";
 import { logError } from "@/lib/log-error";
@@ -66,11 +66,11 @@ export async function POST(req: NextRequest) {
     return new NextResponse(null, { status: 422 });
   }
 
-  // Fire-and-forget: respond 204 immediately, process in background
-  const work = parsed.data.events.map((ev) =>
-    logError({ ...ev, source: "CLIENT" as const })
+  // Respond 204 immediately; record the events after the response. `after`
+  // keeps the work alive until it finishes (Vercel would otherwise freeze it).
+  after(() =>
+    Promise.allSettled(parsed.data.events.map((ev) => logError({ ...ev, source: "CLIENT" as const }))),
   );
-  void Promise.allSettled(work);
 
   return new NextResponse(null, { status: 204 });
 }

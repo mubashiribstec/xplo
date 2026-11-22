@@ -31,102 +31,74 @@ actions).
 
 ## Stack
 
-- Next.js 16 (App Router, standalone output)
-- Prisma 7 + PostgreSQL via the `@prisma/adapter-pg` driver adapter
-  (`src/lib/prisma.ts`) — `DATABASE_URL`/`DIRECT_URL` must be standard
-  `postgresql://` connection strings
-- NextAuth v5 (Google sign-in; admin username/password plus TOTP two-factor)
-- Upstash Redis, optional (rate limiting, pub/sub) — on Cloudflare Workers use
-  its REST API (`UPSTASH_REDIS_REST_URL`/`_TOKEN`)
-- Supabase S3 (object storage) or local filesystem
-- `sharp` for image processing → WebP
-- `next-intl` v4 (English + Urdu, RTL)
-- PWA (service worker, installable)
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind v4
+- Prisma 7 + PostgreSQL via `@prisma/adapter-pg` (`src/lib/prisma.ts`)
+- Auth.js / NextAuth v5 — Google sign-in; admins use username + password and a
+  TOTP authenticator app
+- Redis, optional on one server (rate limits, live chat fan-out, caches)
+- Uploads: local disk, Vercel Blob, or Supabase Storage / any S3 (`src/core/adapters/storage.ts`)
+- `sharp` for images → WebP, `next-intl` (English + Urdu, RTL), PWA
 
-## Local Development
+## Deploying
 
-### Prerequisites
-- Node.js 22+, pnpm 9+
-- PostgreSQL 16 and Redis 7 (or use Docker Compose)
+Two supported targets, each with a step-by-step guide:
 
-### Setup
+| | Guide | Database | Uploads |
+|---|---|---|---|
+| **Your own server** | [docs/deploy-docker.md](docs/deploy-docker.md) | bundled Postgres container | server disk (volume) |
+| **Vercel** | [docs/deploy-vercel.md](docs/deploy-vercel.md) | Supabase, Neon or Vercel Postgres | Supabase Storage or Vercel Blob |
+
+`pnpm validate:env` checks an environment before you deploy.
+
+## Local development
+
+Prerequisites: Node.js 22, pnpm 10, PostgreSQL 16 (Redis optional).
 
 ```bash
-# 1. Install dependencies
 pnpm install
-
-# 2. Copy env and fill in values
-cp .env.example .env
-# Edit .env — set STORAGE_MODE=local for local dev
-
-# 3. Start infrastructure (if using Docker)
-docker compose up postgres redis -d
-
-# 4. Run migrations and seed
-pnpm prisma:migrate
-pnpm prisma:seed
-
-# 5. Start dev server
+cp .env.example .env      # point DATABASE_URL/DIRECT_URL at your local Postgres,
+                          # set NEXTAUTH_URL=http://localhost:3000, PAYMENT_MOCK=true
+pnpm db:deploy            # migrations + reference data
+pnpm prisma:seed          # optional demo users and listings (never in production)
 pnpm dev
 ```
 
-The bundled `postgres` service in `docker-compose.yml` is configured via
-`POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` (defaults:
-`xplosale` / `xplosale2024` / `xplosale`, see `.env.example`). If you
-override these, update `DATABASE_URL`/`DIRECT_URL` to match
-(`postgresql://<user>:<password>@postgres:5432/<db>`).
+Checks: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, and
+`pnpm exec playwright test` (needs `TEST_DATABASE_URL`; see `e2e/global-setup.ts`).
+CI runs all of them on every push (`.github/workflows/ci.yml`).
 
-### Environment
+## Database and migrations
 
-```bash
-# Validate all required env vars
-pnpm validate:env
-
-# Run healthcheck (requires running services)
-pnpm healthcheck
-```
-
-## Production (Docker)
+Every schema change is a migration in `prisma/migrations/`:
 
 ```bash
-# Build image
-pnpm docker:build
-
-# Run with env file
-pnpm docker:run
+pnpm prisma:migrate        # create a migration while developing (prisma migrate dev)
+pnpm db:deploy             # apply migrations + reference data (Docker does this on start)
 ```
 
-Or use Docker Compose:
-```bash
-docker compose up
-```
+`prisma migrate dev` will offer to drop six search indexes
+(`idx_*_search`, `idx_*_trgm`): they are GIN/trigram indexes Prisma cannot
+describe, owned by `20261122200100_search_infra`. Delete those `DROP INDEX`
+lines from any generated migration.
 
-## Database
+**Existing database built with `prisma db push`** (how production used to be
+deployed): back it up, then run `pnpm db:baseline` once. It brings the schema
+up to date, restores the search indexes and records every migration as
+applied; from then on `pnpm db:deploy` is the way.
 
-```bash
-pnpm prisma:migrate    # run pending migrations
-pnpm prisma:seed       # seed demo data
-pnpm prisma:studio     # open Prisma Studio
-```
+## Scheduled maintenance
 
-## Environment Variables
+`/api/cron/daily` runs every job in `src/core/maintenance/jobs.ts` (expire
+listings, invites and reservations; expiry reminders; saved-search digests;
+job recommendations). Vercel Cron calls it (`vercel.json`); on Docker the
+`cron` container does. Both authenticate with `CRON_SECRET`.
 
-See `.env.example` for all required variables with documentation.
+## Monitoring
 
-Key vars:
-| Variable | Required | Description |
-|---|---|---|
-| `DATABASE_URL` | ✓ | PostgreSQL connection (pooler for runtime) |
-| `DIRECT_URL` | ✓ | PostgreSQL direct connection (for migrations) |
-| `NEXTAUTH_SECRET` | ✓ | ≥32 char secret for NextAuth JWT |
-| `UPSTASH_REDIS_URL` | — | Redis URL (`redis://` local or `rediss://` Upstash); not usable on Workers |
-| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Workers | Shared rate-limit store on Cloudflare |
-| `CRON_SECRET` | ✓ | ≥16 chars, sent by the daily maintenance cron as `x-cron-secret` |
-| `ADMIN_TOTP_KEY` | ✓ | ≥32 chars, encrypts admin two-factor secrets |
-| `PAYMENT_MOCK` | — | `true` only for local development; ignored in production |
-| `CNIC_HASH_SALT` | ✓ | ≥32 char salt for CNIC hashing |
-| `STORAGE_MODE` | — | `local` (default dev) or `s3` (production) |
-| `SUPABASE_S3_*` | S3 only | S3 credentials for Supabase storage |
+Logs are JSON lines on stdout (`docker compose logs`, Vercel → Logs); Docker
+also keeps rotated files. Every server and browser error is grouped in
+**Admin → Errors**. Set `ALERT_WEBHOOK_URL` to a Slack, Discord or Teams
+incoming webhook to get server errors in a chat (each at most once per 30 min).
 
 ## Admin two-factor sign-in
 
@@ -139,11 +111,3 @@ An admin who loses their authenticator is reset by the super admin:
 `PATCH /api/admin/users/<id>` with `{ "resetTwoFactor": true }`. That clears
 the enrolment and ends their sessions; they enrol again at next sign-in.
 Only the super admin can change roles.
-
-## Deploying schema changes
-
-Production was built with `prisma db push`, so it has no migration history:
-keep using `pnpm db:deploy`. The files in `prisma/migrations/` record each
-change; switching production to `prisma migrate deploy` needs a one-off
-baseline first.
-

@@ -5,7 +5,9 @@
  */
 export function getPublicUrl(key: string): string {
   const mode = process.env.NEXT_PUBLIC_STORAGE_MODE ?? process.env.STORAGE_MODE ?? "local";
-  if (mode === "local" || mode === "netlify" || mode === "r2") {
+  // "local" (Docker disk) and "blob" (Vercel Blob, private store) are served
+  // by the app itself; "s3" files are public objects on Supabase Storage.
+  if (mode === "local" || mode === "blob") {
     return `/uploads/public/${key}`;
   }
   const endpoint = process.env.NEXT_PUBLIC_SUPABASE_S3_ENDPOINT ?? process.env.SUPABASE_S3_ENDPOINT ?? "";

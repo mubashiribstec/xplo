@@ -1,3 +1,8 @@
+-- Full-text and fuzzy search: pg_trgm, tsvector columns, GIN indexes and the
+-- triggers that keep the vectors current (src/core/search/postgres.ts).
+-- Was prisma/migrations/search_infra.sql, run by hand after every db push.
+-- Idempotent, so it is safe on a database that already has it.
+
 -- Phase 25: Search Infrastructure
 -- Apply with: pnpm tsx scripts/apply-search-migration.ts
 -- Or directly: psql $DATABASE_URL -f prisma/migrations/search_infra.sql

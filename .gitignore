@@ -58,11 +58,3 @@ next-env.d.ts
 # .claude/hooks and .claude/settings.json are tracked (session-start hook)
 # Only ignore agent worktree scratch space
 .claude/worktrees/
-
-# Netlify local build output
-.netlify
-
-# Cloudflare / OpenNext build output
-/.open-next/
-/.wrangler/
-.dev.vars
