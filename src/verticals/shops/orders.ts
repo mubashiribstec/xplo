@@ -29,3 +29,12 @@ export const SHOPKEEPER_ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = 
 export function canTransitionOrder(from: OrderStatus, to: OrderStatus): boolean {
   return SHOPKEEPER_ORDER_TRANSITIONS[from]?.includes(to) ?? false;
 }
+
+/**
+ * Real-time channel a shopkeeper's manage page listens on for new orders.
+ * Lives here, not in the route file: a route.ts may only export HTTP handlers
+ * and route segment config.
+ */
+export function shopOrdersChannel(shopId: string): string {
+  return `rt:shop:${shopId}:orders`;
+}

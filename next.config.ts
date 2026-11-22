@@ -7,9 +7,6 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const isCloudflare = process.env.XPLOSALE_TARGET === "cloudflare";
 
 const nextConfig: NextConfig = {
-  // Type-checking runs separately (tsc --noEmit in CI). Skipping in-build TS
-  // pass avoids the memory-heavy duplicate check on small (512MB) hosts.
-  typescript: { ignoreBuildErrors: true },
   // Prisma's @prisma/adapter-pg pulls in @prisma/driver-adapter-utils and pg,
   // both of which have native bindings — keep them external to the server
   // bundle and resolve from node_modules at runtime.

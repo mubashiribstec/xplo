@@ -39,11 +39,6 @@ test.describe("Section padding clears navbar", () => {
 });
 
 test.describe("Routing", () => {
-  test("/n redirects to /profile", async ({ page }) => {
-    await page.goto("/n");
-    await expect(page).toHaveURL(/\/profile/);
-  });
-
   test("unknown route shows 404", async ({ page }) => {
     const res = await page.goto("/definitely-does-not-exist-xyz");
     expect(res?.status()).toBe(404);

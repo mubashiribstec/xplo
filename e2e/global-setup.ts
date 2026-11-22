@@ -58,16 +58,26 @@ function storageState(cookieValue: string) {
 async function setup() {
   fs.mkdirSync(STATE_DIR, { recursive: true });
 
-  // Apply schema to test DB
-  execSync(`DATABASE_URL="${TEST_DB}" npx prisma migrate deploy`, {
-    cwd: path.resolve(__dirname, ".."),
-    stdio: "inherit",
-  });
+  // Build the test DB the way production is built: the migration history,
+  // then `db push` for what the history does not yet cover (production is
+  // deployed with `pnpm db:deploy`), then the search and reference SQL.
+  const root = path.resolve(__dirname, "..");
+  const dbEnv = { ...process.env, DATABASE_URL: TEST_DB, DIRECT_URL: TEST_DB };
+  for (const cmd of [
+    "pnpm exec prisma migrate deploy",
+    "pnpm exec prisma db push",
+    "pnpm exec prisma db execute --file prisma/migrations/search_infra.sql",
+    "pnpm exec prisma db execute --file prisma/reference-data.sql",
+  ]) {
+    execSync(cmd, { cwd: root, stdio: "inherit", env: dbEnv });
+  }
 
-  // Import Prisma with test DB
+  // Prisma 7 takes the connection through a driver adapter, as the app does
+  // (src/lib/prisma.ts); the old `datasources` option no longer exists.
   process.env.DATABASE_URL = TEST_DB;
   const { PrismaClient } = await import("@prisma/client");
-  const prisma = new PrismaClient({ datasources: { db: { url: TEST_DB } } });
+  const { PrismaPg } = await import("@prisma/adapter-pg");
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: TEST_DB }) });
 
   await prisma.$connect();
 
@@ -116,7 +126,8 @@ async function setup() {
   await prisma.jobSeekerProfile.createMany({
     data: [
       { userId: basicUser.id, recruiterDiscoverable: true },
-      { userId: verifiedUser.id, recruiterDiscoverable: true },
+      // A résumé on file, so the apply endpoint reaches its job lookup.
+      { userId: verifiedUser.id, recruiterDiscoverable: true, resumeUrl: "resumes/test-verified-user-01/e2e.pdf" },
     ],
   });
 

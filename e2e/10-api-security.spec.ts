@@ -7,21 +7,24 @@ import { test, expect } from "@playwright/test";
 
 const PROTECTED_ENDPOINTS: Array<[string, string, Record<string, unknown>?]> = [
   ["POST", "/api/listings", { title: "t", description: "d", price: 1, currency: "PKR", category: "OTHER", condition: "NEW" }],
-  ["GET", "/api/account/me", undefined],
+  ["GET", "/api/account/applications", undefined],
+  ["GET", "/api/notifications", undefined],
   ["POST", "/api/invites", { jobPostingId: "fake-id", candidateId: "fake-id" }],
   ["GET", "/api/admin/users", undefined],
   ["POST", "/api/account/partner-application", { partnerType: "INDIVIDUAL", description: "test" }],
-  ["GET", "/api/account/language", undefined],
-  ["POST", "/api/account/language", { locale: "en" }],
-  ["GET", "/api/rooms", undefined],
+  ["PATCH", "/api/account/language", { locale: "en" }],
+  ["GET", "/api/chat/rooms", undefined],
 ];
 
 test.describe("Unauthenticated API access", () => {
   for (const [method, path, body] of PROTECTED_ENDPOINTS) {
     test(`${method} ${path} → 401 without session`, async ({ request }) => {
+      const options = body ? { data: body } : undefined;
       const res = await (method === "GET"
         ? request.get(path)
-        : request.post(path, body ? { data: body } : undefined));
+        : method === "PATCH"
+          ? request.patch(path, options)
+          : request.post(path, options));
       expect(res.status()).toBe(401);
     });
   }

@@ -10,11 +10,7 @@ import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateRoom, publishMessage } from "@/core/messaging/rooms";
 import { publish } from "@/core/realtime/bus";
-
-/** Real-time channel a shopkeeper's manage page listens on for new orders. */
-export function shopOrdersChannel(shopId: string): string {
-  return `rt:shop:${shopId}:orders`;
-}
+import { shopOrdersChannel } from "@/verticals/shops/orders";
 
 const itemSchema = z.object({
   productId: z.string().cuid(),

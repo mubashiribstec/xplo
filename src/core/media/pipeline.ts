@@ -46,7 +46,7 @@ export async function processImage(
       // Non-literal specifier: bundlers (Cloudflare's included) must not try to
       // bundle the native module; Node resolves it from node_modules at runtime.
       const sharpModule = 'sharp';
-      const sharp = ((await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ sharpModule)) as { default: typeof import('sharp') }).default;
+      const sharp = ((await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ sharpModule)) as { default: typeof import('sharp').default }).default;
       const { data, info } = await sharp(buf)
         .resize(opts.maxWidth, opts.maxHeight, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 85 })

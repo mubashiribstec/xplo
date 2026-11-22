@@ -18,9 +18,9 @@ test.describe("Unauthenticated redirects", () => {
 });
 
 test.describe("Login page", () => {
-  test("renders phone OTP tab by default", async ({ page }) => {
+  test("offers Google sign-in", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByText(/phone/i).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible();
   });
 
   test("renders Google sign-in button when GOOGLE env is set", async ({ page }) => {
@@ -30,15 +30,10 @@ test.describe("Login page", () => {
     await expect(title).toBeVisible();
   });
 
-  test("phone OTP flow: entering phone shows OTP field", async ({ page }) => {
-    await page.goto("/login");
-    const phoneInput = page.getByRole("textbox").first();
-    await phoneInput.fill("+15550001234");
-    const sendBtn = page.getByRole("button").first();
-    await sendBtn.click();
-    // In test env OTP sending fails or shows an input — both acceptable
-    // Just confirm no JS crash (page still has content)
-    await expect(page.locator("body")).not.toBeEmpty();
+  test("phone OTP endpoint is retired", async ({ request }) => {
+    // Phone sign-in was removed; the endpoint must stay closed, not half-work.
+    const res = await request.post("/api/auth/phone/send-otp", { data: { phone: "+15550001234" } });
+    expect(res.status()).toBe(410);
   });
 });
 

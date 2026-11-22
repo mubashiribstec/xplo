@@ -336,9 +336,9 @@ model User {
   banReason                   String?
   bannedUntil                 DateTime?
   tokenVersion                Int                @default(0)
-  bannedSections              String[]
-  bannedMarketplaceCategories String[]
-  bannedJobCategories         String[]
+  bannedSections              String[]           @default([])
+  bannedMarketplaceCategories String[]           @default([])
+  bannedJobCategories         String[]           @default([])
   username                    String?            @unique
   passwordHash                String?
   lastSeenAt                  DateTime?
@@ -347,42 +347,42 @@ model User {
   createdAt                   DateTime           @default(now())
   updatedAt                   DateTime           @updatedAt
 
-  defaultRegion          Region?                @relation("UserDefaultRegion", fields: [defaultRegionId], references: [id])
-  sellerProfile          SellerProfile?
-  employerProfile        EmployerProfile?
-  jobSeekerProfile       JobSeekerProfile?
-  sentMessages           Message[]              @relation("SentMessages")
-  notifications          Notification[]
-  adminActions           AdminActionLog[]       @relation("AdminActions")
-  escrowAsBuyer          EscrowTransaction[]    @relation("EscrowBuyer")
-  escrowAsSeller         EscrowTransaction[]    @relation("EscrowSeller")
-  listingReviews         ListingReview[]        @relation("ReviewAuthor")
-  ownedCompanies         Company[]              @relation("CompanyOwner")
-  postedJobPostings      JobPosting[]           @relation("JobPostingPoster")
-  chatRoomsAsA           ChatRoom[]             @relation("ChatParticipantA")
-  chatRoomsAsB           ChatRoom[]             @relation("ChatParticipantB")
-  accounts               Account[]
-  sessions               Session[]
-  partnerApplication     PartnerApplication?
-  shopApplication        ShopApplication?
-  hiringTeamMemberships  HiringTeam[]
-  candidateNotes         CandidateNote[]        @relation("NoteAuthor")
-  testAssignmentsGiven   TestAssignment[]       @relation("TestAssignedBy")
-  savedSearches          SavedSearch[]
-  searchClicks           SearchClickLog[]
-  sentInvites            InviteToApply[]        @relation("InviteSender")
-  receivedInvites        InviteToApply[]        @relation("InviteCandidate")
-  doNotContact           CandidateDoNotContact?
-  shops                  Shop[]                 @relation("ShopOwner")
-  shopOrders             ShopOrder[]            @relation("CustomerOrders")
-  shopReports            ShopReport[]           @relation("ShopReporter")
-  shopReviews            ShopReview[]           @relation("ShopReviewer")
-  shopFavourites         ShopFavourite[]        @relation("ShopFavourites")
-  jobFavourites          JobFavourite[]         @relation("JobFavourites")
-  savedListings          SavedListing[]
-  listingReports         ListingReport[]        @relation("ListingReporter")
-  sellerReviewsWritten   SellerReview[]         @relation("SellerReviewAuthor")
-  listingQuestionsAsked  ListingQuestion[]      @relation("QuestionAsker")
+  defaultRegion         Region?                @relation("UserDefaultRegion", fields: [defaultRegionId], references: [id])
+  sellerProfile         SellerProfile?
+  employerProfile       EmployerProfile?
+  jobSeekerProfile      JobSeekerProfile?
+  sentMessages          Message[]              @relation("SentMessages")
+  notifications         Notification[]
+  adminActions          AdminActionLog[]       @relation("AdminActions")
+  escrowAsBuyer         EscrowTransaction[]    @relation("EscrowBuyer")
+  escrowAsSeller        EscrowTransaction[]    @relation("EscrowSeller")
+  listingReviews        ListingReview[]        @relation("ReviewAuthor")
+  ownedCompanies        Company[]              @relation("CompanyOwner")
+  postedJobPostings     JobPosting[]           @relation("JobPostingPoster")
+  chatRoomsAsA          ChatRoom[]             @relation("ChatParticipantA")
+  chatRoomsAsB          ChatRoom[]             @relation("ChatParticipantB")
+  accounts              Account[]
+  sessions              Session[]
+  partnerApplication    PartnerApplication?
+  shopApplication       ShopApplication?
+  hiringTeamMemberships HiringTeam[]
+  candidateNotes        CandidateNote[]        @relation("NoteAuthor")
+  testAssignmentsGiven  TestAssignment[]       @relation("TestAssignedBy")
+  savedSearches         SavedSearch[]
+  searchClicks          SearchClickLog[]
+  sentInvites           InviteToApply[]        @relation("InviteSender")
+  receivedInvites       InviteToApply[]        @relation("InviteCandidate")
+  doNotContact          CandidateDoNotContact?
+  shops                 Shop[]                 @relation("ShopOwner")
+  shopOrders            ShopOrder[]            @relation("CustomerOrders")
+  shopReports           ShopReport[]           @relation("ShopReporter")
+  shopReviews           ShopReview[]           @relation("ShopReviewer")
+  shopFavourites        ShopFavourite[]        @relation("ShopFavourites")
+  jobFavourites         JobFavourite[]         @relation("JobFavourites")
+  savedListings         SavedListing[]
+  listingReports        ListingReport[]        @relation("ListingReporter")
+  sellerReviewsWritten  SellerReview[]         @relation("SellerReviewAuthor")
+  listingQuestionsAsked ListingQuestion[]      @relation("QuestionAsker")
 
   @@index([role])
   @@index([verificationStatus])
@@ -494,7 +494,7 @@ model SellerProfile {
   sellerRatingCount Int       @default(0)
   responseRate      Float?
   lastActiveAt      DateTime?
-  badges            String[]
+  badges            String[]  @default([])
 
   user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   listings      Listing[]
@@ -1212,29 +1212,29 @@ model Plan {
 }
 
 model Shop {
-  id           String                   @id @default(cuid())
-  ownerUserId  String
-  name         String
-  slug         String                   @unique
-  category     String
-  type         String
-  description  String
-  addressLine  String
-  regionId     String
-  countryCode  String                   @default("PK")
-  website      String?
-  contactPhone String?
-  lat          Float?
-  lng          Float?
-  status       ShopStatus               @default(DRAFT)
-  verifiedShop Boolean                  @default(false)
-  featured     Boolean                  @default(false)
-  billingMode    ShopBillingMode        @default(SUBSCRIPTION)
-  commissionRate Decimal?               @db.Decimal(5, 2)
-  bannerUrl    String?
-  searchVector Unsupported("tsvector")?
-  createdAt    DateTime                 @default(now())
-  updatedAt    DateTime                 @updatedAt
+  id             String                   @id @default(cuid())
+  ownerUserId    String
+  name           String
+  slug           String                   @unique
+  category       String
+  type           String
+  description    String
+  addressLine    String
+  regionId       String
+  countryCode    String                   @default("PK")
+  website        String?
+  contactPhone   String?
+  lat            Float?
+  lng            Float?
+  status         ShopStatus               @default(DRAFT)
+  verifiedShop   Boolean                  @default(false)
+  featured       Boolean                  @default(false)
+  billingMode    ShopBillingMode          @default(SUBSCRIPTION)
+  commissionRate Decimal?                 @db.Decimal(5, 2)
+  bannerUrl      String?
+  searchVector   Unsupported("tsvector")?
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
 
   // Payment & ordering
   bankName          String?
@@ -1247,16 +1247,16 @@ model Shop {
   deliveryNotes     String?
   workingHours      Json?
 
-  owner        User                 @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
-  region       Region               @relation("ShopRegion", fields: [regionId], references: [id])
-  images       ShopImage[]
-  products     ShopProduct[]
-  subscription Subscription?
-  analytics    ShopAnalyticsEvent[]
-  orders       ShopOrder[]
-  reports      ShopReport[]
-  reviews      ShopReview[]
-  favourites   ShopFavourite[]
+  owner            User                    @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  region           Region                  @relation("ShopRegion", fields: [regionId], references: [id])
+  images           ShopImage[]
+  products         ShopProduct[]
+  subscription     Subscription?
+  analytics        ShopAnalyticsEvent[]
+  orders           ShopOrder[]
+  reports          ShopReport[]
+  reviews          ShopReview[]
+  favourites       ShopFavourite[]
   commissionLedger CommissionLedgerEntry[]
 
   @@index([status, regionId, featured, createdAt])

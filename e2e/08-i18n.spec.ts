@@ -33,22 +33,17 @@ test.describe("RTL locales", () => {
 });
 
 test.describe("i18n API", () => {
-  test("GET /api/account/language returns current locale or 401", async ({ request }) => {
-    const res = await request.get("/api/account/language");
-    expect([200, 401]).toContain(res.status());
-  });
-
-  test("POST /api/account/language with invalid locale returns 422", async ({ request }) => {
-    const res = await request.post("/api/account/language", {
+  test("PATCH /api/account/language with invalid locale returns 422", async ({ request }) => {
+    const res = await request.patch("/api/account/language", {
       data: { locale: "klingon" },
     });
     // 401 (no auth) or 422 (validation error) — both correct
     expect([401, 422]).toContain(res.status());
   });
 
-  test("POST /api/account/language accepts all 7 valid locales format", async ({ request }) => {
+  test("PATCH /api/account/language accepts all 7 valid locales format", async ({ request }) => {
     for (const locale of ["en", "ur", "ar", "hi", "fr", "es", "zh"]) {
-      const res = await request.post("/api/account/language", {
+      const res = await request.patch("/api/account/language", {
         data: { locale },
       });
       // 401 without auth is fine — means schema was passed

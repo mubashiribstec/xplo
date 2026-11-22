@@ -21,7 +21,6 @@ export type StorageBucket = "public" | "private";
 export function isSafeStorageKey(key: unknown): key is string {
   if (typeof key !== "string" || key.length === 0 || key.length > 512) return false;
   if (key.startsWith("/") || key.includes("\\") || key.includes("://")) return false;
-  // eslint-disable-next-line no-control-regex
   if (/[\u0000-\u001f\u007f]/.test(key)) return false;
   return key.split("/").every((seg) => seg !== "" && seg !== "." && seg !== "..");
 }

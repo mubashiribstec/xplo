@@ -6,7 +6,7 @@
  * - Apply flow: already-progressed application blocked (409)
  */
 import { test, expect } from "@playwright/test";
-import { BASIC_AUTH } from "./helpers/auth";
+import { BASIC_AUTH, VERIFIED_AUTH } from "./helpers/auth";
 
 test.describe("Jobs page", () => {
   test("renders job list", async ({ page }) => {
@@ -28,7 +28,7 @@ test.describe("Jobs page", () => {
     const fullTimeChip = page.locator("a").filter({ hasText: "Full-time" }).first();
     if (await fullTimeChip.isVisible()) {
       await fullTimeChip.click();
-      await expect(page).toHaveURL(/keyword=Full-time/);
+      await expect(page).toHaveURL(/employmentType=FULL_TIME/);
     }
   });
 
@@ -59,11 +59,12 @@ test.describe("Jobs page", () => {
 });
 
 test.describe("Job application (authenticated)", () => {
-  test.use({ storageState: BASIC_AUTH });
+  // The verified test user has a job seeker profile with a résumé, so the
+  // request gets past the profile checks and reaches the job lookup.
+  test.use({ storageState: VERIFIED_AUTH });
 
   test("apply to job — API validates job exists", async ({ request }) => {
-    const res = await request.post("/api/jobs/nonexistent-job-id/apply");
-    // 401 (no auth in request context) or 404 (job not found) — both valid
-    expect([401, 404]).toContain(res.status());
+    const res = await request.post("/api/jobs/nonexistent-job-id/apply", { data: {} });
+    expect(res.status()).toBe(404);
   });
 });

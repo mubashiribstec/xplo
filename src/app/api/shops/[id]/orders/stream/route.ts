@@ -3,6 +3,7 @@ import { err } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { subscribe } from "@/core/realtime/bus";
+import { shopOrdersChannel } from "@/verticals/shops/orders";
 
 const SSE_TIMEOUT_MS = 5 * 60 * 1000;
 const HEARTBEAT_MS = 15_000;
@@ -21,7 +22,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   if (shop.ownerUserId !== userId) return err("Forbidden", 403);
 
   const encoder = new TextEncoder();
-  const channel = `rt:shop:${shopId}:orders`;
+  const channel = shopOrdersChannel(shopId);
   let unsubscribe: (() => void) | undefined;
 
   const stream = new ReadableStream({

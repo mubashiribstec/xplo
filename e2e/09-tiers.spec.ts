@@ -16,10 +16,12 @@ test.describe("Tier display — BASIC user", () => {
     await expect(page.getByText(/basic/i).first()).toBeVisible({ timeout: 5000 });
   });
 
-  test("partner application page redirects non-verified users", async ({ page }) => {
-    await page.goto("/me/partner-application");
-    // Should redirect to /me or /me/verify-cnic
-    await expect(page).not.toHaveURL(/partner-application/);
+  test("partner application is refused for non-verified users", async ({ request }) => {
+    // The page explains the requirement; the API is what enforces it.
+    const res = await request.post("/api/account/partner-application", {
+      data: { partnerType: "INDIVIDUAL", description: "A partner application from an unverified account." },
+    });
+    expect(res.status()).toBe(403);
   });
 
   test("feature gate: 6th listing returns 422 or 429", async ({ request }) => {

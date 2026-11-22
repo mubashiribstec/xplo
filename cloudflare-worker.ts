@@ -36,9 +36,11 @@ async function runMaintenance(env: Env, ctx: Ctx): Promise<void> {
   }
 }
 
-export default {
+const worker = {
   fetch: handler.fetch,
   async scheduled(_event: unknown, env: Env, ctx: Ctx) {
     ctx.waitUntil(runMaintenance(env, ctx));
   },
 };
+
+export default worker;

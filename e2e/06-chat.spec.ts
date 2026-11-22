@@ -34,13 +34,13 @@ test.describe("Chat layout", () => {
 });
 
 test.describe("Chat API", () => {
-  test("GET /api/rooms returns list or 401", async ({ request }) => {
-    const res = await request.get("/api/rooms");
+  test("GET /api/chat/rooms returns list or 401", async ({ request }) => {
+    const res = await request.get("/api/chat/rooms");
     expect([200, 401]).toContain(res.status());
   });
 
-  test("POST /api/rooms/messages requires auth", async ({ request }) => {
-    const res = await request.post("/api/rooms/test-room/messages", {
+  test("POST /api/chat/rooms/[roomId]/messages requires auth", async ({ request }) => {
+    const res = await request.post("/api/chat/rooms/test-room/messages", {
       data: { body: "hello" },
     });
     expect(res.status()).toBe(401);
