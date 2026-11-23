@@ -159,18 +159,18 @@ export default async function ListingDetailPage({ params }: PageProps) {
   const galleryImages = listing.images.map((img) => ({ url: getPublicUrl(img.url), id: img.id }));
 
   const BADGE: Record<string, [string, string]> = {
-    TRUSTED: ["rgba(50,122,214,.12)", "var(--blue)"],
-    TOP_RATED: ["rgba(217,119,6,.12)", "#d97706"],
-    QUICK_RESPONDER: ["rgba(15,184,126,.12)", "var(--green)"],
+    TRUSTED: ["rgba(50,122,214,.12)", "var(--blue-text)"],
+    TOP_RATED: ["rgba(217,119,6,.12)", "var(--amber-text)"],
+    QUICK_RESPONDER: ["rgba(15,184,126,.12)", "var(--green-text)"],
   };
   const CONDITION: Record<string, [string, string]> = {
-    NEW: ["rgba(15,184,126,.12)", "var(--green)"],
-    USED: ["rgba(217,119,6,.12)", "#d97706"],
-    REFURBISHED: ["rgba(50,122,214,.12)", "var(--blue)"],
+    NEW: ["rgba(15,184,126,.12)", "var(--green-text)"],
+    USED: ["rgba(217,119,6,.12)", "var(--amber-text)"],
+    REFURBISHED: ["rgba(50,122,214,.12)", "var(--blue-text)"],
   };
 
   return (
-    <main className="ld-page" style={{ minHeight: "100vh", background: "var(--paper)", fontFamily: "var(--body)" }}>
+    <main className="ld-page" style={{ minHeight: "100vh", fontFamily: "var(--body)" }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -217,7 +217,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
         )}
 
         {listing.urgent && listing.status === "ACTIVE" && (
-          <div style={{ ...CARD, padding: "12px 16px", background: "rgba(160,78,55,.08)", border: "1px solid rgba(160,78,55,.3)", color: "var(--clay)", fontSize: 14, fontWeight: 600 }}>
+          <div style={{ ...CARD, padding: "12px 16px", background: "rgba(160,78,55,.08)", border: "1px solid rgba(160,78,55,.3)", color: "var(--clay-text)", fontSize: 14, fontWeight: 600 }}>
             🔴 Urgent — seller wants to sell quickly
           </div>
         )}
@@ -248,11 +248,11 @@ export default async function ListingDetailPage({ params }: PageProps) {
               </div>
 
               <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-                <p className="mono" style={{ fontSize: "clamp(24px,4vw,32px)", fontWeight: 800, color: "var(--clay)", margin: 0 }}>
+                <p className="mono" style={{ fontSize: "clamp(24px,4vw,32px)", fontWeight: 800, color: "var(--clay-text)", margin: 0 }}>
                   {listing.currency} {price}
                 </p>
                 {listing.negotiable
-                  ? <span style={chip("rgba(50,122,214,.1)", "var(--blue)")}>Negotiable</span>
+                  ? <span style={chip("rgba(50,122,214,.1)", "var(--blue-text)")}>Negotiable</span>
                   : <span style={chip("var(--paper-2)", "var(--ink-soft)")}>Fixed price</span>}
               </div>
 
@@ -267,7 +267,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                   <span style={chip(...(CONDITION[listing.condition] ?? ["var(--paper-2)", "var(--ink-soft)"]))}>{listing.condition}</span>
                 )}
                 {listing.propertyType && (
-                  <span style={{ ...chip("rgba(50,122,214,.1)", "var(--blue)"), textTransform: "capitalize" }}>{listing.propertyType.toLowerCase()}</span>
+                  <span style={{ ...chip("rgba(50,122,214,.1)", "var(--blue-text)"), textTransform: "capitalize" }}>{listing.propertyType.toLowerCase()}</span>
                 )}
                 {listing.beds && <span style={chip("var(--paper-2)", "var(--ink-soft)")}>{listing.beds} beds</span>}
                 {listing.baths && <span style={chip("var(--paper-2)", "var(--ink-soft)")}>{listing.baths} baths</span>}
@@ -298,7 +298,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                       <li key={ph.id} style={{ fontSize: 12, color: "var(--ink-faint)" }}>
                         {new Date(ph.changedAt).toLocaleDateString("en-PK")} — {listing.currency} {Number(ph.oldPrice).toLocaleString("en-PK")} → {listing.currency} {Number(ph.newPrice).toLocaleString("en-PK")}
                         {Number(ph.newPrice) < Number(ph.oldPrice) && (
-                          <span style={{ marginLeft: 5, color: "var(--green)", fontWeight: 600 }}>▼ {Math.round((1 - Number(ph.newPrice) / Number(ph.oldPrice)) * 100)}% off</span>
+                          <span style={{ marginLeft: 5, color: "var(--green-text)", fontWeight: 600 }}>▼ {Math.round((1 - Number(ph.newPrice) / Number(ph.oldPrice)) * 100)}% off</span>
                         )}
                       </li>
                     ))}
@@ -356,7 +356,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                     style={{ borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
                   />
                 ) : (
-                  <div style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(50,122,214,.12)", color: "var(--blue)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 15, flexShrink: 0 }}>
+                  <div style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(50,122,214,.12)", color: "var(--blue-text)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 15, flexShrink: 0 }}>
                     {(listing.sellerProfile.user.name ?? "S")[0].toUpperCase()}
                   </div>
                 )}
@@ -366,10 +366,10 @@ export default async function ListingDetailPage({ params }: PageProps) {
                   </p>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 2 }}>
                     {listing.sellerProfile.agentTier !== "NONE" && (
-                      <span style={{ fontSize: 12, color: "#d97706", fontWeight: 600 }}>{listing.sellerProfile.agentTier} Agent</span>
+                      <span style={{ fontSize: 12, color: "var(--amber-text)", fontWeight: 600 }}>{listing.sellerProfile.agentTier} Agent</span>
                     )}
                     {listing.sellerProfile.user.verificationStatus === "VERIFIED" && (
-                      <span style={{ fontSize: 12, color: "var(--blue)", fontWeight: 600 }}>✓ Verified</span>
+                      <span style={{ fontSize: 12, color: "var(--blue-text)", fontWeight: 600 }}>✓ Verified</span>
                     )}
                   </div>
                 </div>
@@ -398,7 +398,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                 <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{listing.sellerProfile.bio}</p>
               )}
 
-              <Link href={`/sellers/${listing.sellerProfile.id}`} style={{ fontSize: 12, color: "var(--clay)", fontWeight: 600, textDecoration: "none" }}>
+              <Link href={`/sellers/${listing.sellerProfile.id}`} style={{ fontSize: 12, color: "var(--clay-text)", fontWeight: 600, textDecoration: "none" }}>
                 View all listings by this seller →
               </Link>
 
@@ -422,7 +422,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                         href={`https://wa.me/${(listing.sellerProfile.user.whatsapp ?? listing.sellerProfile.user.phone ?? "").replace(/\D/g, "")}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: "block", width: "100%", textAlign: "center", padding: "11px 0", background: "#128C4A", color: "var(--on-accent)", fontWeight: 700, borderRadius: 11, textDecoration: "none", fontSize: 14, boxSizing: "border-box" }}
+                        style={{ display: "block", width: "100%", textAlign: "center", padding: "11px 0", background: "#0E7A3E", color: "var(--on-accent)", fontWeight: 700, borderRadius: 11, textDecoration: "none", fontSize: 14, boxSizing: "border-box" }}
                       >
                         WhatsApp seller
                       </a>
@@ -476,12 +476,11 @@ export default async function ListingDetailPage({ params }: PageProps) {
         const btn: React.CSSProperties = { flex: 1, minHeight: 44, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 11, fontSize: 14, fontWeight: 700, textDecoration: "none", boxSizing: "border-box" };
         return (
           <div
-            className="ld-sticky-bar"
+            className="ld-sticky-bar glass-chrome"
             style={{
               display: "none", position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 90,
               padding: "10px 14px calc(10px + env(safe-area-inset-bottom))",
-              background: "var(--white)", borderTop: "1px solid var(--line)",
-              boxShadow: "0 -4px 20px rgba(28,24,21,.08)", gap: 8, alignItems: "center",
+              borderWidth: "1px 0 0", boxShadow: "0 -8px 30px rgba(28,24,21,.10)", gap: 8, alignItems: "center",
             }}
           >
             <div style={{ display: "flex", flexDirection: "column", minWidth: 0, marginRight: 4 }}>
@@ -496,7 +495,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                   <a href={`tel:${phone}`} style={{ ...btn, border: "1.5px solid var(--line)", color: "var(--ink)", background: "var(--white)" }}>Call</a>
                 )}
                 {wa && (
-                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" style={{ ...btn, background: "#128C4A", color: "var(--on-accent)" }}>WhatsApp</a>
+                  <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" style={{ ...btn, background: "#0E7A3E", color: "var(--on-accent)" }}>WhatsApp</a>
                 )}
                 {!phone && !wa && (
                   <div style={{ flex: 1 }}>

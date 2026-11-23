@@ -135,7 +135,7 @@ export default function ShopReviews({ shopId, currentUserId }: ShopReviewsProps)
       {currentUserId && (
         <div style={{ background: "var(--white)", border: "1px solid var(--line)", borderRadius: 14, padding: "18px 20px", marginBottom: 20 }}>
           {writeDone ? (
-            <p style={{ fontSize: 14, color: "var(--green)", fontWeight: 600, margin: 0 }}>
+            <p style={{ fontSize: 14, color: "var(--green-text)", fontWeight: 600, margin: 0 }}>
               ✓ Your review has been submitted.
             </p>
           ) : (
@@ -159,7 +159,7 @@ export default function ShopReviews({ shopId, currentUserId }: ShopReviewsProps)
                   background: "var(--paper)", color: "var(--ink)", resize: "vertical", boxSizing: "border-box",
                 }}
               />
-              {writeError && <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{writeError}</p>}
+              {writeError && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{writeError}</p>}
               <button
                 type="submit"
                 disabled={submitting}

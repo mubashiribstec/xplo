@@ -132,7 +132,7 @@ export function VerifiedBadge({
         gap: size === "sm" ? 4 : 5,
         background: "rgba(15,184,126,.12)",
         border: "1px solid rgba(15,184,126,.32)",
-        color: "var(--green-deep)",
+        color: "var(--green-text)",
         borderRadius: 999,
         fontSize: fs,
         fontWeight: 600,

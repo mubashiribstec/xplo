@@ -65,7 +65,7 @@ export default async function MyOrdersPage({ searchParams }: PageProps) {
   }
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
         <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(22px,4vw,30px)", color: "var(--ink)", margin: "0 0 6px" }}>
           My Orders
@@ -135,7 +135,7 @@ export default async function MyOrdersPage({ searchParams }: PageProps) {
                     </p>
 
                     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: "var(--clay)" }}>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: "var(--clay-text)" }}>
                         PKR {Number(order.totalAmount).toLocaleString()}
                       </span>
                       <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { confirmAction, toast } from "@/components/ui/feedback";
 
 interface ProductImage {
   id: string;
@@ -88,7 +89,7 @@ export default function ProductsManager({
       {atLimit && planKey === "FREE" && (
         <div style={{
           padding: "12px 16px", background: "rgba(160,78,55,.06)", borderRadius: 10,
-          fontSize: 13, color: "var(--clay)", marginBottom: 14,
+          fontSize: 13, color: "var(--clay-text)", marginBottom: 14,
         }}>
           You&apos;ve reached the {maxProducts}-product limit on the Free plan.{" "}
           <strong>Upgrade to Premium</strong> to list up to 30 products.
@@ -222,7 +223,7 @@ function AddProductForm({
         placeholder="Stock quantity (optional — leave blank if not tracked)" min="0" step="1"
         style={inputStyle}
       />
-      {error && <p style={{ fontSize: 12, color: "var(--clay)", margin: 0 }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: "var(--clay-text)", margin: 0 }}>{error}</p>}
       <div style={{ display: "flex", gap: 8 }}>
         <button type="submit" disabled={saving || !name.trim()} style={primaryBtnStyle}>
           {saving ? "Adding…" : "Add product"}
@@ -256,18 +257,18 @@ function ProductCard({
   const [editing, setEditing] = useState(false);
 
   async function handleDelete() {
-    if (!confirm(`Delete "${product.name}"? This cannot be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete "${product.name}"? This cannot be undone.`, danger: true }))) return;
     setDeleting(true);
     try {
       const res = await fetch(`/api/shops/${shopId}/products/${product.id}`, { method: "DELETE" });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; data?: { hidden?: boolean } } | null;
       if (!res.ok || !json?.ok) {
-        alert(json?.error ?? "Couldn't delete the product. Please try again.");
+        toast(json?.error ?? "Couldn't delete the product. Please try again.", "error");
         return;
       }
       if (json.data?.hidden) {
         // Has past orders: the server hid it instead of deleting.
-        alert(`"${product.name}" appears on past orders, so it was hidden from your shop instead of deleted.`);
+        toast(`"${product.name}" appears on past orders, so it was hidden from your shop instead of deleted.`, "info");
         onUpdated({ ...product, isHidden: true });
         return;
       }
@@ -315,9 +316,9 @@ function ProductCard({
           <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0, display: "flex", gap: 8, alignItems: "center" }}>
             {priceLabel && <span>{priceLabel}</span>}
             {!product.inStock ? (
-              <span style={{ color: "var(--clay)", fontWeight: 700 }}>Out of stock</span>
+              <span style={{ color: "var(--clay-text)", fontWeight: 700 }}>Out of stock</span>
             ) : product.stockCount != null ? (
-              <span style={{ color: product.stockCount <= 5 ? "#d97706" : "var(--green)", fontWeight: 600 }}>
+              <span style={{ color: product.stockCount <= 5 ? "#d97706" : "var(--green-text)", fontWeight: 600 }}>
                 {product.stockCount} in stock
               </span>
             ) : null}
@@ -354,7 +355,7 @@ function ProductCard({
                   type="button"
                   onClick={() => void handleDelete()}
                   disabled={deleting}
-                  style={{ ...ghostBtnStyle, color: "var(--clay)" }}
+                  style={{ ...ghostBtnStyle, color: "var(--clay-text)" }}
                 >
                   {deleting ? "Deleting…" : "Delete"}
                 </button>
@@ -473,7 +474,7 @@ function ProductImageStrip({
         onChange={handleFile}
         disabled={uploading}
       />
-      {error && <p style={{ fontSize: 12, color: "var(--clay)", margin: "6px 0 0" }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: "var(--clay-text)", margin: "6px 0 0" }}>{error}</p>}
     </div>
   );
 }
@@ -570,7 +571,7 @@ function EditProductForm({
           style={{ ...inputStyle, width: 180 }}
         />
       </div>
-      {error && <p style={{ fontSize: 12, color: "var(--clay)", margin: 0 }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: "var(--clay-text)", margin: 0 }}>{error}</p>}
       <div style={{ display: "flex", gap: 8 }}>
         <button type="submit" disabled={saving || !name.trim()} style={primaryBtnStyle}>
           {saving ? "Saving…" : "Save changes"}

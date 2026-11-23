@@ -334,7 +334,7 @@ export default function PipelineBoard({
             )}
 
             {bulkMsg && (
-              <span className="text-xs" style={{ color: bulkMsg.startsWith("Done") ? "var(--green-deep)" : "#C83C28" }}>{bulkMsg}</span>
+              <span className="text-xs" style={{ color: bulkMsg.startsWith("Done") ? "var(--green-text)" : "#C83C28" }}>{bulkMsg}</span>
             )}
 
             <div className="flex gap-2 ml-auto">
@@ -436,9 +436,9 @@ export default function PipelineBoard({
                               className="text-xs px-1.5 py-0.5 rounded font-semibold"
                               style={
                                 app.match.score >= 75
-                                  ? { background: "rgba(14,158,110,.12)", color: "var(--green)" }
+                                  ? { background: "rgba(14,158,110,.12)", color: "var(--green-text)" }
                                   : app.match.score >= 50
-                                  ? { background: "rgba(50,122,214,.12)", color: "var(--blue)" }
+                                  ? { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" }
                                   : { background: "var(--paper-2)", color: "var(--ink-faint)" }
                               }
                             >
@@ -456,10 +456,10 @@ export default function PipelineBoard({
                               >
                                 {app.match.matchedTerms.length > 0 && (
                                   <div className="mb-2">
-                                    <p className="font-semibold mb-1" style={{ color: "var(--green-deep)" }}>Matched</p>
+                                    <p className="font-semibold mb-1" style={{ color: "var(--green-text)" }}>Matched</p>
                                     <div className="flex flex-wrap gap-1">
                                       {app.match.matchedTerms.map((t) => (
-                                        <span key={t} className="px-1.5 py-0.5 rounded" style={{ background: "rgba(14,158,110,.12)", color: "var(--green)" }}>{t}</span>
+                                        <span key={t} className="px-1.5 py-0.5 rounded" style={{ background: "rgba(14,158,110,.12)", color: "var(--green-text)" }}>{t}</span>
                                       ))}
                                     </div>
                                   </div>

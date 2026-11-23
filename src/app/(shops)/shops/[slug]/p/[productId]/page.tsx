@@ -157,7 +157,7 @@ export default async function ProductPage({ params }: PageProps) {
   };
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(20px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(20px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }} />
 
@@ -184,18 +184,18 @@ export default async function ProductPage({ params }: PageProps) {
             </h1>
 
             {price && (
-              <p style={{ fontSize: "clamp(18px,3vw,24px)", fontWeight: 700, color: "var(--clay)", margin: "0 0 10px" }} className="mono">
+              <p style={{ fontSize: "clamp(18px,3vw,24px)", fontWeight: 700, color: "var(--clay-text)", margin: "0 0 10px" }} className="mono">
                 {price}
               </p>
             )}
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
               {product.inStock ? (
-                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: "rgba(15,184,126,.12)", color: "var(--green)" }}>
+                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: "rgba(15,184,126,.12)", color: "var(--green-text)" }}>
                   ✓ In stock
                 </span>
               ) : (
-                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: "rgba(160,78,55,.1)", color: "var(--clay)" }}>
+                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: "rgba(160,78,55,.1)", color: "var(--clay-text)" }}>
                   Out of stock
                 </span>
               )}
@@ -233,7 +233,7 @@ export default async function ProductPage({ params }: PageProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  padding: "8px 16px", background: "#25D366", color: "#fff", borderRadius: 10,
+                  padding: "8px 16px", background: "#0E7A3E", color: "#fff", borderRadius: 10,
                   fontSize: 13, fontWeight: 600, textDecoration: "none",
                   display: "inline-flex", alignItems: "center", gap: 6,
                 }}
@@ -260,13 +260,13 @@ export default async function ProductPage({ params }: PageProps) {
               </div>
               <div style={{ minWidth: 0 }}>
                 <p style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)", margin: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
-                  {shop.name} {shop.verifiedShop && <span style={{ color: "var(--green)" }}>✓</span>}
+                  {shop.name} {shop.verifiedShop && <span style={{ color: "var(--green-text)" }}>✓</span>}
                 </p>
                 <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>
                   {shop.category} · {shop.region.name}, {shop.region.city}
                 </p>
               </div>
-              <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--clay)", fontWeight: 600, flexShrink: 0 }}>Visit →</span>
+              <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--clay-text)", fontWeight: 600, flexShrink: 0 }}>Visit →</span>
             </Link>
           </div>
         </div>
@@ -300,7 +300,7 @@ export default async function ProductPage({ params }: PageProps) {
                       <p style={{ fontWeight: 600, fontSize: 13, color: "var(--ink)", margin: 0, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
                         {p.name}
                       </p>
-                      {pPrice && <p style={{ fontSize: 12, color: "var(--clay)", fontWeight: 600, margin: "3px 0 0" }}>{pPrice}</p>}
+                      {pPrice && <p style={{ fontSize: 12, color: "var(--clay-text)", fontWeight: 600, margin: "3px 0 0" }}>{pPrice}</p>}
                     </div>
                   </Link>
                 );

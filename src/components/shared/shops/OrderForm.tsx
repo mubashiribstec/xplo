@@ -188,7 +188,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
           <div style={{ background: "var(--paper-2)", borderRadius: 10, padding: "12px 14px" }}>
             <p style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)", margin: "0 0 4px" }}>{product.name}</p>
             {priceEach > 0 && (
-              <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>
                 PKR {priceEach.toLocaleString()} × {quantity} = <strong>PKR {total.toLocaleString()}</strong>
               </p>
             )}
@@ -226,7 +226,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
                       flex: 1, padding: "9px 0", borderRadius: 8, fontSize: 13, fontWeight: 600,
                       border: `2px solid ${deliveryType === type ? "var(--clay)" : "var(--line)"}`,
                       background: deliveryType === type ? "rgba(160,78,55,.08)" : "var(--paper)",
-                      color: disabled ? "var(--ink-faint)" : deliveryType === type ? "var(--clay)" : "var(--ink)",
+                      color: disabled ? "var(--ink-faint)" : deliveryType === type ? "var(--clay-text)" : "var(--ink)",
                       cursor: disabled ? "not-allowed" : "pointer",
                       opacity: disabled ? 0.5 : 1,
                     }}
@@ -263,7 +263,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
           <div>
             <label style={labelStyle}>Payment Method</label>
             {availablePayments.length === 0 ? (
-              <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>
                 This shop has not set up payment methods yet. Contact them directly.
               </p>
             ) : (
@@ -277,7 +277,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
                       padding: "8px 14px", borderRadius: 8, fontSize: 13, fontWeight: 600,
                       border: `2px solid ${paymentMethod === pm ? "var(--clay)" : "var(--line)"}`,
                       background: paymentMethod === pm ? "rgba(160,78,55,.08)" : "var(--paper)",
-                      color: paymentMethod === pm ? "var(--clay)" : "var(--ink)",
+                      color: paymentMethod === pm ? "var(--clay-text)" : "var(--ink)",
                       cursor: "pointer",
                     }}
                   >
@@ -307,7 +307,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
                   style={{ fontSize: 13, color: "var(--ink-soft)" }}
                 />
                 {screenshotFile && (
-                  <p style={{ fontSize: 12, color: "var(--green)", margin: "6px 0 0" }}>
+                  <p style={{ fontSize: 12, color: "var(--green-text)", margin: "6px 0 0" }}>
                     ✓ {screenshotFile.name}
                   </p>
                 )}
@@ -329,7 +329,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
           </div>
 
           {error && (
-            <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{error}</p>
+            <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{error}</p>
           )}
 
           <button

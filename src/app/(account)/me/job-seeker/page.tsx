@@ -116,7 +116,7 @@ export default function JobSeekerProfilePage() {
               setMsg("Resume uploaded successfully.");
             }}
           />
-          {msg && <p className="text-sm" style={{ color: "var(--blue)" }}>{msg}</p>}
+          {msg && <p className="text-sm" style={{ color: "var(--blue-text)" }}>{msg}</p>}
           <button type="submit" disabled={saving}
             className="w-full py-2.5 text-sm font-medium rounded-lg disabled:opacity-50 transition-colors"
             style={{ background: "var(--clay)", color: "var(--on-accent)" }}>

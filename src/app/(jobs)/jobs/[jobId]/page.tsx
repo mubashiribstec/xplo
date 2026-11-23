@@ -39,7 +39,7 @@ export async function generateMetadata(
 }
 
 const LOGO_COLORS = [
-  "#327AD6", "#9025B3", "#A04E37", "#0E9E6E", "#1F56B0", "#6E1A8A",
+  "#2766B8", "#9025B3", "#A04E37", "#0A6B4C", "#1F56B0", "#6E1A8A", // deep tones: white initials ≥ 4.5:1
 ];
 
 function hashColor(str: string): string {
@@ -115,9 +115,9 @@ function MetaPill({
 }
 
 const REMOTE_CHIP_STYLE: Record<string, { bg: string; color: string }> = {
-  ONSITE: { bg: "rgba(160,78,55,.10)", color: "var(--clay)" },
-  HYBRID: { bg: "rgba(50,122,214,.10)", color: "var(--blue)" },
-  REMOTE: { bg: "rgba(14,158,110,.10)", color: "var(--green)" },
+  ONSITE: { bg: "rgba(160,78,55,.10)", color: "var(--clay-text)" },
+  HYBRID: { bg: "rgba(50,122,214,.10)", color: "var(--blue-text)" },
+  REMOTE: { bg: "rgba(14,158,110,.10)", color: "var(--green-text)" },
 };
 
 const SCHEMA_EMPLOYMENT_TYPE: Record<string, string> = {
@@ -374,7 +374,7 @@ export default async function JobDetailPage({
                       fontFamily: "var(--display)",
                       fontSize: 13,
                       fontWeight: 800,
-                      color: "var(--clay)",
+                      color: "var(--clay-text)",
                     }}
                   >
                     {salaryLabel}
@@ -498,7 +498,7 @@ export default async function JobDetailPage({
                   >
                     Ready to apply?
                   </p>
-                  <p style={{ fontFamily: "var(--body)", fontSize: 13, color: "rgba(251,250,245,.7)", margin: 0 }}>
+                  <p style={{ fontFamily: "var(--body)", fontSize: 13, color: "rgba(251,250,245,.92)", margin: 0 }}>
                     {job.company.verifiedEmployer ? "Verified employer · " : ""}
                     {hasSalary ? salaryLabel : "Salary not disclosed"}
                   </p>
@@ -539,7 +539,7 @@ export default async function JobDetailPage({
                     textAlign: "center",
                     padding: "11px 24px",
                     background: "#FBFAF5",
-                    color: "var(--clay)",
+                    color: "#A04E37",
                     borderRadius: 10,
                     fontFamily: "var(--body)",
                     fontWeight: 700,
@@ -594,7 +594,7 @@ export default async function JobDetailPage({
                   style={{
                     fontFamily: "var(--body)",
                     fontSize: 12,
-                    color: "var(--blue)",
+                    color: "var(--blue-text)",
                     display: "block",
                     marginBottom: 14,
                     wordBreak: "break-all",

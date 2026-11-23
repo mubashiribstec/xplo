@@ -214,7 +214,7 @@ export default function JobWizard() {
       <button
         type="button"
         onClick={() => { setStep(editStep); setAttempted(false); }}
-        style={{ background: "none", border: "none", color: "var(--clay)", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "var(--body)", padding: 0, flexShrink: 0 }}
+        style={{ background: "none", border: "none", color: "var(--clay-text)", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "var(--body)", padding: 0, flexShrink: 0 }}
       >
         Edit
       </button>
@@ -286,25 +286,25 @@ export default function JobWizard() {
         {step === 0 && (
           <>
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Job Title <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Job Title <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <input
                 type="text" value={title} onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Senior Software Engineer" maxLength={200} style={inputStyle} {...focusProps}
               />
               {attempted && (title.trim().length < 5 || title.trim().length > 200) && (
-                <span style={{ fontSize: 12, color: "var(--clay)" }}>Title must be 5–200 characters.</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Title must be 5–200 characters.</span>
               )}
             </label>
 
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Description <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Description <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <textarea
                 value={description} onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe the role, responsibilities, and requirements…"
                 maxLength={10000} rows={8}
                 style={textareaStyle} {...focusProps}
               />
-              <span style={{ fontSize: 11, color: description.trim().length >= 20 ? "var(--ink-faint)" : "var(--clay)", alignSelf: "flex-end" }}>
+              <span style={{ fontSize: 11, color: description.trim().length >= 20 ? "var(--ink-faint)" : "var(--clay-text)", alignSelf: "flex-end" }}>
                 {description.length}/10000{description.trim().length < 20 ? " — at least 20 characters" : ""}
               </span>
             </label>
@@ -388,7 +388,7 @@ export default function JobWizard() {
               </label>
             </div>
             {attempted && !stepValid && (
-              <span style={{ fontSize: 12, color: "var(--clay)" }}>Min salary cannot be greater than max salary.</span>
+              <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Min salary cannot be greater than max salary.</span>
             )}
           </>
         )}
@@ -416,14 +416,14 @@ export default function JobWizard() {
 
       {error && (
         <div style={{ marginTop: 16, padding: "10px 14px", background: "rgba(160,78,55,.06)", borderRadius: 9 }}>
-          <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{error}</p>
+          <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{error}</p>
           {error.includes("admin-verified") && (
-            <Link href="/me/partner-application" style={{ display: "block", marginTop: 6, fontSize: 13, fontWeight: 600, color: "var(--clay)", textDecoration: "underline" }}>
+            <Link href="/me/partner-application" style={{ display: "block", marginTop: 6, fontSize: 13, fontWeight: 600, color: "var(--clay-text)", textDecoration: "underline" }}>
               Apply for partner verification →
             </Link>
           )}
           {error.includes("Employer profile not found") && (
-            <Link href="/me/employer" style={{ display: "block", marginTop: 6, fontSize: 13, fontWeight: 600, color: "var(--clay)", textDecoration: "underline" }}>
+            <Link href="/me/employer" style={{ display: "block", marginTop: 6, fontSize: 13, fontWeight: 600, color: "var(--clay-text)", textDecoration: "underline" }}>
               Set up your company profile →
             </Link>
           )}

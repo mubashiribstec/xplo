@@ -84,7 +84,7 @@ export default async function InboxPage() {
                       <span style={{ fontWeight: 700, fontSize: 15, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{name}</span>
                       <span style={{ fontSize: 12, color: "var(--ink-faint)", flexShrink: 0 }}>{timeAgo(at)}</span>
                     </span>
-                    <span style={{ display: "block", fontSize: 12, color: "var(--clay)", fontWeight: 600, margin: "1px 0 2px" }}>
+                    <span style={{ display: "block", fontSize: 12, color: "var(--clay-text)", fontWeight: 600, margin: "1px 0 2px" }}>
                       {CONTEXT_LABEL[room.contextType] ?? "Conversation"}
                     </span>
                     <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

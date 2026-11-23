@@ -27,7 +27,7 @@ const linkStyle: React.CSSProperties = {
 
 const adminLinkStyle: React.CSSProperties = {
   ...linkStyle,
-  color: "var(--clay)",
+  color: "var(--clay-text)",
   fontWeight: 600,
 };
 

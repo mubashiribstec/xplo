@@ -139,7 +139,7 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
             <Link
               href="/partner"
               onClick={() => setOpen(false)}
-              style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--clay)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 600, borderTop: "1px solid var(--line)" }}
+              style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--clay-text)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 600, borderTop: "1px solid var(--line)" }}
             >
               Partner Dashboard
             </Link>
@@ -148,7 +148,7 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
             <Link
               href="/admin"
               onClick={() => setOpen(false)}
-              style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--clay)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 600, borderTop: "1px solid var(--line)" }}
+              style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--clay-text)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 600, borderTop: "1px solid var(--line)" }}
             >
               Admin Panel
             </Link>
@@ -209,11 +209,13 @@ export default function Navbar() {
         top: 0, left: 0, right: 0,
         zIndex: 100,
         height: 62,
-        background: "var(--white)",
-        borderBottom: scrolled ? "1px solid var(--line)" : "1px solid transparent",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        boxShadow: scrolled ? "var(--shadow)" : "none",
+        // Warm glass chrome (src/app/glass.css): content frosts as it scrolls
+        // under the bar; solid paper where backdrop-filter is unavailable.
+        background: scrolled ? "var(--glass-1)" : "color-mix(in srgb, var(--paper) 70%, transparent)",
+        borderBottom: scrolled ? "1px solid var(--glass-border)" : "1px solid transparent",
+        backdropFilter: "blur(20px) saturate(160%)",
+        WebkitBackdropFilter: "blur(20px) saturate(160%)",
+        boxShadow: scrolled ? "0 8px 30px rgb(28 24 21 / 0.08), var(--glass-highlight)" : "none",
         transition: "background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
       }}
     >
@@ -245,7 +247,7 @@ export default function Navbar() {
                   borderRadius: 8,
                   fontSize: 14.5,
                   fontWeight: 500,
-                  color: active ? "var(--clay)" : "var(--ink-soft)",
+                  color: active ? "var(--clay-text)" : "var(--ink-soft)",
                   background: active ? "rgba(160,78,55,.08)" : "transparent",
                   textDecoration: "none",
                   transition: "all .2s",
@@ -340,10 +342,10 @@ export default function Navbar() {
                 <Link href="/shops/manage" onClick={() => setMobileOpen(false)} style={drawerLink}>My Shops</Link>
                 <Link href="/me/settings" onClick={() => setMobileOpen(false)} style={drawerLink}>Account &amp; Settings</Link>
                 {user.role === "PARTNER" && (
-                  <Link href="/partner" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay)" }}>Partner Dashboard</Link>
+                  <Link href="/partner" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay-text)" }}>Partner Dashboard</Link>
                 )}
                 {user.role === "ADMIN" && (
-                  <Link href="/admin" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay)" }}>Admin Panel</Link>
+                  <Link href="/admin" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay-text)" }}>Admin Panel</Link>
                 )}
                 <button type="button" onClick={() => { setMobileOpen(false); void signOutAndClear(signOut); }}
                   style={{ ...drawerLink, background: "none", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "var(--body)", width: "100%" }}>

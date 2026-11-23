@@ -159,7 +159,7 @@ export default function EditShopPage() {
 
   if (loading) {
     return (
-      <main style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <p style={{ color: "var(--ink-faint)", fontFamily: "var(--body)" }}>Loading…</p>
       </main>
     );
@@ -177,7 +177,7 @@ export default function EditShopPage() {
   const isPromotion = shop.subscription?.status === "ACTIVE" && shop.subscription?.planKey === "PROMOTION";
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
         <Link
           href="/shops/manage"
@@ -202,7 +202,7 @@ export default function EditShopPage() {
           </h1>
           <span style={{
             fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99,
-            background: "var(--paper-2)", color: shop.status === "ACTIVE" ? "var(--green)" : shop.status === "PENDING_REVIEW" ? "#d97706" : "var(--ink-faint)",
+            background: "var(--paper-2)", color: shop.status === "ACTIVE" ? "var(--green-text)" : shop.status === "PENDING_REVIEW" ? "#d97706" : "var(--ink-faint)",
           }}>
             {shop.status.replace(/_/g, " ")}
           </span>
@@ -223,7 +223,7 @@ export default function EditShopPage() {
                   padding: "8px 14px", background: "none", border: "none", marginBottom: -1,
                   borderBottom: tab === key ? "2px solid var(--clay)" : "2px solid transparent",
                   cursor: "pointer", fontFamily: "var(--body)", fontSize: 13, fontWeight: 600,
-                  color: tab === key ? "var(--clay)" : "var(--ink-faint)",
+                  color: tab === key ? "var(--clay-text)" : "var(--ink-faint)",
                 }}
               >
                 {label}{key === "overview" && pendingCount > 0 ? ` (${pendingCount})` : ""}
@@ -252,7 +252,7 @@ export default function EditShopPage() {
               📦 Manage Orders
               {pendingCount > 0 && (
                 <span style={{
-                  background: "var(--white)", color: "var(--clay)", borderRadius: 99,
+                  background: "var(--white)", color: "var(--clay-text)", borderRadius: 99,
                   fontSize: 11, fontWeight: 800, padding: "1px 7px", marginLeft: 2,
                 }}>
                   {pendingCount}
@@ -360,7 +360,7 @@ export default function EditShopPage() {
                 >
                   {hoursSaving ? "Saving…" : "Save hours"}
                 </button>
-                {hoursSaved && <span style={{ fontSize: 13, color: "var(--green)", fontWeight: 600 }}>✓ Saved</span>}
+                {hoursSaved && <span style={{ fontSize: 13, color: "var(--green-text)", fontWeight: 600 }}>✓ Saved</span>}
               </div>
             </div>
           )}
@@ -416,7 +416,7 @@ export default function EditShopPage() {
             const end = shop.subscription?.currentPeriodEnd;
             return (
               <div style={{ background: isPromotion ? "rgba(124,58,237,.05)" : "rgba(15,184,126,.05)", border: `1px solid ${isPromotion ? "rgba(124,58,237,.3)" : "var(--green)"}`, borderRadius: 14, padding: "14px 18px", marginBottom: 16, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-                <p style={{ fontSize: 13, color: isPromotion ? "#7c3aed" : "var(--green)", fontWeight: 600, margin: 0 }}>
+                <p style={{ fontSize: 13, color: isPromotion ? "#7c3aed" : "var(--green-text)", fontWeight: 600, margin: 0 }}>
                   {isPromotion ? "🔥" : "✓"} {isPromotion ? "Promotion" : "Premium"} plan active{end ? ` · renews ${new Date(end).toLocaleDateString()}` : ""}
                 </p>
                 <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none" }}>Manage →</Link>
@@ -425,10 +425,10 @@ export default function EditShopPage() {
           }
           return (
             <div style={{ background: "rgba(160,78,55,.05)", border: "1px solid var(--clay)", borderRadius: 14, padding: "14px 18px", marginBottom: 16, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-              <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>
+              <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>
                 Free plan · {plan.maxProducts} products max · {plan.maxImagesPerProduct} images per product
               </p>
-              <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, fontWeight: 600, color: "var(--clay)", textDecoration: "none" }}>Upgrade →</Link>
+              <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, fontWeight: 600, color: "var(--clay-text)", textDecoration: "none" }}>Upgrade →</Link>
             </div>
           );
         })()}
@@ -451,10 +451,10 @@ export default function EditShopPage() {
               </p>
             )}
             {submitError && (
-              <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{submitError}</p>
+              <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{submitError}</p>
             )}
             {submitDone ? (
-              <p style={{ fontSize: 14, color: "var(--green)", fontWeight: 600 }}>
+              <p style={{ fontSize: 14, color: "var(--green-text)", fontWeight: 600 }}>
                 Submitted! Redirecting…
               </p>
             ) : (
@@ -488,7 +488,7 @@ export default function EditShopPage() {
             </p>
           </div>
           {deleteError && (
-            <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{deleteError}</p>
+            <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{deleteError}</p>
           )}
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <button

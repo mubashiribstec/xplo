@@ -11,6 +11,7 @@ import ScrollLoginPrompt from "@/components/shared/ScrollLoginPrompt";
 import CookieBanner from "@/components/shared/CookieBanner";
 import ErrorBoundary from "@/components/shared/ErrorBoundary";
 import ClientErrorSetup from "@/components/shared/ClientErrorSetup";
+import { FeedbackHost } from "@/components/ui/feedback";
 import { RTL_LOCALES } from "@/i18n/request";
 import { getSession } from "@/core/auth/session";
 import "./globals.css";
@@ -114,6 +115,7 @@ export default async function RootLayout({
             <ScrollLoginPrompt isAuthenticated={isAuthenticated} />
             <ServiceWorkerRegistration />
             <ClientErrorSetup />
+            <FeedbackHost />
           </AuthSessionProvider>
         </NextIntlClientProvider>
       </body>

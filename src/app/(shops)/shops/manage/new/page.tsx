@@ -24,7 +24,7 @@ export default async function NewShopPage() {
   const canCreateShop = dbUser?.canCreateShop ?? false;
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
         <Link
           href="/shops/manage"

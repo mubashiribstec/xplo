@@ -114,7 +114,7 @@ export default async function PipelinePage({
             {!hasSkills && (
               <span
                 className="text-xs border rounded px-2 py-1"
-                style={{ color: "var(--clay)", background: "rgba(160,78,55,.12)", borderColor: "var(--line)" }}
+                style={{ color: "var(--clay-text)", background: "rgba(160,78,55,.12)", borderColor: "var(--line)" }}
               >
                 Add required skills to the job to enable match scoring
               </span>

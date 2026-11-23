@@ -26,7 +26,7 @@ export default async function ShopOrdersPage({ params }: PageProps) {
   if (shop.status !== "ACTIVE") redirect(`/shops/manage/${shopId}`);
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
         <Link
           href={`/shops/manage/${shopId}`}

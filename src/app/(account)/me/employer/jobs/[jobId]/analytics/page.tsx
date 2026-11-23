@@ -18,9 +18,9 @@ const DAYS = 30;
 
 const FUNNEL_STAGES = [
   { key: "APPLIED", label: "Applied", color: "var(--ink-soft)" },
-  { key: "REVIEWED", label: "Reviewed", color: "var(--blue)" },
-  { key: "SHORTLISTED", label: "Shortlisted", color: "var(--clay)" },
-  { key: "HIRED", label: "Hired", color: "var(--green)" },
+  { key: "REVIEWED", label: "Reviewed", color: "var(--blue-text)" },
+  { key: "SHORTLISTED", label: "Shortlisted", color: "var(--clay-text)" },
+  { key: "HIRED", label: "Hired", color: "var(--green-text)" },
   { key: "REJECTED", label: "Rejected", color: "#C83C28" },
 ] as const;
 
@@ -42,7 +42,7 @@ export default async function JobAnalyticsPage({ params }: PageProps) {
 
   if (!plan.analytics) {
     return (
-      <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+      <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
         <div style={{ maxWidth: 680, margin: "0 auto" }}>
           <Link href="/me/employer/jobs" style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, marginBottom: 28 }}>
             ← My Job Postings
@@ -122,14 +122,14 @@ export default async function JobAnalyticsPage({ params }: PageProps) {
   const maxFunnel = Math.max(1, ...funnelCounts.values());
 
   const statCards = [
-    { label: "Views", value: totals.VIEW, icon: "👁", color: "var(--blue)" },
-    { label: "Apply clicks", value: totals.APPLY_CLICK, icon: "📝", color: "var(--clay)" },
-    { label: "Contact clicks", value: totals.CONTACT_CLICK, icon: "📞", color: "var(--green)" },
+    { label: "Views", value: totals.VIEW, icon: "👁", color: "var(--blue-text)" },
+    { label: "Apply clicks", value: totals.APPLY_CLICK, icon: "📝", color: "var(--clay-text)" },
+    { label: "Contact clicks", value: totals.CONTACT_CLICK, icon: "📞", color: "var(--green-text)" },
     { label: "Shares", value: totals.SHARE_CLICK, icon: "🔗", color: "var(--purple)" },
   ];
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <Link href="/me/employer/jobs" style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, marginBottom: 28 }}>
           ← My Job Postings

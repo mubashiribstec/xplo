@@ -47,7 +47,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
               fontFamily: "var(--display)",
               fontWeight: 800,
               fontSize: 64,
-              color: "var(--clay)",
+              color: "var(--clay-text)",
               margin: 0,
               lineHeight: 1,
             }}

@@ -98,7 +98,7 @@ export default function JobLocationPicker({ value, onChange, remoteType }: Props
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Country */}
       <label style={labelStyle}>
-        <span style={labelTextStyle}>Country <span style={{ color: "var(--clay)" }}>*</span></span>
+        <span style={labelTextStyle}>Country <span style={{ color: "var(--clay-text)" }}>*</span></span>
         <select
           value={countryCode}
           onChange={(e) => handleCountryChange(e.target.value)}
@@ -118,7 +118,7 @@ export default function JobLocationPicker({ value, onChange, remoteType }: Props
       {/* Custom country input */}
       {showCustomCountry && (
         <label style={labelStyle}>
-          <span style={labelTextStyle}>Country name <span style={{ color: "var(--clay)" }}>*</span></span>
+          <span style={labelTextStyle}>Country name <span style={{ color: "var(--clay-text)" }}>*</span></span>
           <input
             type="text"
             value={customCountry}
@@ -134,7 +134,7 @@ export default function JobLocationPicker({ value, onChange, remoteType }: Props
       {/* City */}
       {showCitySection && (
         <label style={labelStyle}>
-          <span style={labelTextStyle}>City <span style={{ color: "var(--clay)" }}>*</span></span>
+          <span style={labelTextStyle}>City <span style={{ color: "var(--clay-text)" }}>*</span></span>
           {cities.length > 0 ? (
             <select
               value={citySelect}
@@ -170,7 +170,7 @@ export default function JobLocationPicker({ value, onChange, remoteType }: Props
       {/* Custom city input */}
       {showCitySection && showCustomCity && (
         <label style={labelStyle}>
-          <span style={labelTextStyle}>City name <span style={{ color: "var(--clay)" }}>*</span></span>
+          <span style={labelTextStyle}>City name <span style={{ color: "var(--clay-text)" }}>*</span></span>
           <input
             type="text"
             value={customCity}

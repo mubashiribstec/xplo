@@ -87,7 +87,7 @@ export default function StorefrontBoardUploader({
   return (
     <div style={{ fontFamily: "var(--body)" }}>
       <p style={{ fontSize: 13, fontWeight: 600, color: "var(--ink-soft)", margin: "0 0 10px" }}>
-        Storefront Photo <span style={{ color: "var(--clay)" }}>*</span>
+        Storefront Photo <span style={{ color: "var(--clay-text)" }}>*</span>
         <span style={{ fontWeight: 400, color: "var(--ink-faint)", marginLeft: 6 }}>
           Required before submitting. 1 photo, min 600px wide.
         </span>
@@ -114,7 +114,7 @@ export default function StorefrontBoardUploader({
               type="button"
               onClick={() => void handleDelete()}
               disabled={deleting}
-              style={{ ...secondaryBtnStyle, color: "var(--clay)", borderColor: "var(--clay)" }}
+              style={{ ...secondaryBtnStyle, color: "var(--clay-text)", borderColor: "var(--clay)" }}
             >
               {deleting ? "Removing…" : "Remove"}
             </button>
@@ -153,7 +153,7 @@ export default function StorefrontBoardUploader({
       />
 
       {error && (
-        <p style={{ fontSize: 12, color: "var(--clay)", margin: "8px 0 0" }}>{error}</p>
+        <p style={{ fontSize: 12, color: "var(--clay-text)", margin: "8px 0 0" }}>{error}</p>
       )}
     </div>
   );

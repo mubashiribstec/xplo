@@ -53,7 +53,7 @@ export default function BannedSupportChat() {
   }
 
   if (error) {
-    return <p style={{ fontSize: 13, color: "var(--clay)", textAlign: "center" }}>{error}</p>;
+    return <p style={{ fontSize: 13, color: "var(--clay-text)", textAlign: "center" }}>{error}</p>;
   }
 
   if (!roomId) return null;

@@ -40,7 +40,7 @@ export default function ShopSetupChecklist({ status, hasStorefront, productCount
         <p style={{ fontWeight: 700, fontSize: 16, color: "var(--ink)", margin: 0 }}>
           {allDone ? "🎉 Your shop is ready to submit!" : "Finish setting up your shop"}
         </p>
-        <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: allDone ? "var(--green)" : "var(--clay)" }}>
+        <span className="mono" style={{ fontSize: 13, fontWeight: 700, color: allDone ? "var(--green-text)" : "var(--clay-text)" }}>
           {pct}%
         </span>
       </div>
@@ -77,7 +77,7 @@ export default function ShopSetupChecklist({ status, hasStorefront, productCount
                 {item.label}
               </span>
               {!item.done && item.href && (
-                <span style={{ fontSize: 12, color: "var(--clay)", fontWeight: 600, marginLeft: "auto" }}>Do it →</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)", fontWeight: 600, marginLeft: "auto" }}>Do it →</span>
               )}
             </span>
           );

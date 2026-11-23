@@ -56,7 +56,7 @@ export default async function MarketingHome() {
     {
       num: "01",
       href: "/m",
-      color: "var(--blue)",
+      color: "var(--blue-text)",
       title: "Buy & sell anything.",
       desc: "Post listings, negotiate, and reserve items while you pay — every counterparty is identity-verified, so no scams and no time-wasters.",
       stat: activeListings > 0 ? `${activeListings.toLocaleString()} active listings` : "Post the first listing",
@@ -74,7 +74,7 @@ export default async function MarketingHome() {
     {
       num: "03",
       href: "/shops",
-      color: "var(--clay)",
+      color: "var(--clay-text)",
       title: "Discover local shops.",
       desc: "Order from verified local storefronts and pay your way — cash, JazzCash, EasyPaisa, or bank. Your neighbourhood, online.",
       stat: activeShops > 0 ? `${activeShops.toLocaleString()} shops open` : "Open the first shop",
@@ -85,7 +85,7 @@ export default async function MarketingHome() {
   // The problems Xplosale exists to solve.
   const problems = [
     {
-      color: "var(--clay)",
+      color: "var(--clay-text)",
       title: "No more fake accounts",
       desc: "Every identity document is reviewed by a real person before a badge is issued — you always know who you're dealing with.",
       icon: (
@@ -93,7 +93,7 @@ export default async function MarketingHome() {
       ),
     },
     {
-      color: "var(--blue)",
+      color: "var(--blue-text)",
       title: "No scams or ghost listings",
       desc: "Sellers, employers, and shopkeepers are verified, so listings and roles are real — not bait from anonymous accounts.",
       icon: (
@@ -101,7 +101,7 @@ export default async function MarketingHome() {
       ),
     },
     {
-      color: "var(--green)",
+      color: "var(--green-text)",
       title: "Reserve, then pay with confidence",
       desc: "Reserve a listing for 48 hours while you meet the seller and pay. If something goes wrong, raise a dispute and our team steps in.",
       icon: (
@@ -121,11 +121,11 @@ export default async function MarketingHome() {
       </noscript>
 
       <Navbar />
-    <main style={{ background: "var(--paper)", color: "var(--ink)", fontFamily: "var(--body)", paddingTop: 62 }}>
+    <main style={{ color: "var(--ink)", fontFamily: "var(--body)", paddingTop: 62 }}>
 
       {/* ─── Hero ─────────────────────────────────────────────────────────── */}
       <section
-        className="x-grid-2col"
+        className="x-grid-2col aurora"
         style={{
           maxWidth: "var(--maxw)",
           margin: "0 auto",
@@ -146,7 +146,7 @@ export default async function MarketingHome() {
               gap: 8,
               background: "rgba(14,158,110,.10)",
               border: "1px solid rgba(14,158,110,.24)",
-              color: "var(--green-deep)",
+              color: "var(--green-text)",
               borderRadius: 999,
               padding: "6px 14px 6px 10px",
               fontSize: 13,
@@ -184,7 +184,7 @@ export default async function MarketingHome() {
               style={{
                 fontStyle: "italic",
                 fontWeight: 800,
-                color: "var(--clay)",
+                color: "var(--clay-text)",
                 textDecoration: "underline",
                 textDecorationColor: "rgba(160,78,55,.35)",
                 textDecorationThickness: 4,
@@ -244,7 +244,7 @@ export default async function MarketingHome() {
                 fontSize: 15,
                 fontWeight: 700,
                 color: "var(--on-accent)",
-                background: "var(--green)",
+                background: "var(--green-deep)",
                 borderRadius: 12,
                 padding: "14px 28px",
                 textDecoration: "none",
@@ -477,18 +477,14 @@ export default async function MarketingHome() {
             <Link
               key={num}
               href={href}
-              className="vertical-card"
+              className="vertical-card glass lift"
               style={{
-                background: "var(--white)",
-                border: "1px solid var(--line)",
                 borderRadius: 20,
                 overflow: "hidden",
                 textDecoration: "none",
                 color: "var(--ink)",
                 display: "flex",
                 flexDirection: "column",
-                boxShadow: "var(--shadow)",
-                transition: "box-shadow 0.2s, transform 0.2s",
               }}
             >
               <div className="vertical-card-bar" style={{ height: 4, background: color, transition: "filter 0.2s" }} />
@@ -527,7 +523,7 @@ export default async function MarketingHome() {
         <div style={{ maxWidth: "var(--maxw)", margin: "0 auto" }}>
           <Reveal>
             <div style={{ marginBottom: 40, textAlign: "center" }}>
-              <p className="eyebrow" style={{ color: "var(--clay)", marginBottom: 12 }}>
+              <p className="eyebrow" style={{ color: "var(--clay-text)", marginBottom: 12 }}>
                 Why Xplosale
               </p>
               <h2
@@ -631,7 +627,7 @@ export default async function MarketingHome() {
           >
             {/* Left: steps */}
             <div style={{ padding: "clamp(32px, 4vw, 56px)" }}>
-              <p className="eyebrow" style={{ color: "var(--green)", marginBottom: 14 }}>
+              <p className="eyebrow" style={{ color: "var(--green-text)", marginBottom: 14 }}>
                 Verification
               </p>
               <h2
@@ -681,7 +677,7 @@ export default async function MarketingHome() {
                         fontFamily: "var(--display)",
                         fontWeight: 800,
                         fontSize: 13,
-                        color: "var(--green)",
+                        color: "var(--green-text)",
                         minWidth: 28,
                         paddingTop: 2,
                       }}
@@ -710,7 +706,7 @@ export default async function MarketingHome() {
                   fontSize: 15,
                   fontWeight: 700,
                   color: "var(--on-accent)",
-                  background: "var(--green)",
+                  background: "var(--green-deep)",
                   borderRadius: 12,
                   padding: "13px 26px",
                   textDecoration: "none",

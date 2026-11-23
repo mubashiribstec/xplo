@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { confirmAction } from "@/components/ui/feedback";
 
 interface Props {
   shopId: string;
@@ -14,7 +15,7 @@ export default function CancelSubscriptionButton({ shopId }: Props) {
   const [done, setDone] = useState(false);
 
   async function handleCancel() {
-    if (!confirm("Cancel your Premium subscription? You'll keep Premium access until the end of your current billing period, after which products over the Free limit (4) will be hidden.")) return;
+    if (!(await confirmAction({ title: "Cancel your Premium subscription? You'll keep Premium access until the end of your current billing period, after which products over the Free limit (4) will be hidden.", danger: true }))) return;
 
     setLoading(true);
     setError("");
@@ -49,7 +50,7 @@ export default function CancelSubscriptionButton({ shopId }: Props) {
         style={{
           padding: "9px 20px",
           background: "transparent",
-          color: "var(--clay)",
+          color: "var(--clay-text)",
           border: "1.5px solid var(--clay)",
           borderRadius: 10,
           fontSize: 14,
@@ -62,7 +63,7 @@ export default function CancelSubscriptionButton({ shopId }: Props) {
         {loading ? "Cancelling…" : "Cancel Subscription"}
       </button>
       {error && (
-        <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{error}</p>
+        <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{error}</p>
       )}
     </div>
   );

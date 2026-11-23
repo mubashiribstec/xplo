@@ -37,7 +37,7 @@ export default function TrustSecurity() {
       <Reveal>
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 24, marginBottom: 40 }} className="x-grid-2col">
           <div>
-            <p className="eyebrow" style={{ color: "var(--green)", marginBottom: 12 }}>
+            <p className="eyebrow" style={{ color: "var(--green-text)", marginBottom: 12 }}>
               Trust &amp; security
             </p>
             <h2
@@ -80,7 +80,7 @@ export default function TrustSecurity() {
                   background: "rgba(14,158,110,.10)",
                   display: "grid",
                   placeItems: "center",
-                  color: "var(--green-deep)",
+                  color: "var(--green-text)",
                 }}
               >
                 <Icon size={20} strokeWidth={1.8} />

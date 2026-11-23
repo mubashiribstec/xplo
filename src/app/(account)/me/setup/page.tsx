@@ -57,7 +57,6 @@ export default function SetupPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "var(--paper)",
         padding: "24px 16px",
         fontFamily: "var(--body)",
       }}
@@ -158,7 +157,7 @@ export default function SetupPage() {
             </div>
           </div>
 
-          {error && <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{error}</p>}
+          {error && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{error}</p>}
 
           <button
             type="submit"

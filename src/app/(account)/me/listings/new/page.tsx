@@ -161,7 +161,7 @@ export default function NewListingPage() {
   }
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "clamp(20px, 4vw, 40px) 16px 60px" }}>
         <Link href="/me/listings" style={{ fontSize: 14, color: "var(--ink-faint)", textDecoration: "none" }}>
           ← My listings
@@ -269,7 +269,7 @@ export default function NewListingPage() {
           )}
 
           {error && (
-            <p role="alert" style={{ margin: 0, padding: "12px 14px", borderRadius: 10, background: "rgba(160,78,55,.1)", border: "1px solid var(--clay)", color: "var(--clay)", fontSize: 14 }}>
+            <p role="alert" style={{ margin: 0, padding: "12px 14px", borderRadius: 10, background: "rgba(160,78,55,.1)", border: "1px solid var(--clay)", color: "var(--clay-text)", fontSize: 14 }}>
               {error}
             </p>
           )}

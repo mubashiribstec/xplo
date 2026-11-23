@@ -92,7 +92,7 @@ export default function SettingsActions({ initialLocale }: { initialLocale: stri
           >
             {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>
-          {langSaved && <span style={{ fontSize: 13, color: "var(--green)", fontWeight: 600 }}>✓ Saved</span>}
+          {langSaved && <span style={{ fontSize: 13, color: "var(--green-text)", fontWeight: 600 }}>✓ Saved</span>}
         </div>
       </div>
 
@@ -121,7 +121,7 @@ export default function SettingsActions({ initialLocale }: { initialLocale: stri
           Permanently delete your account and all associated data — listings, shops, orders, applications, and messages.
           This cannot be undone. Type <strong>DELETE</strong> to confirm.
         </p>
-        {deleteError && <p style={{ fontSize: 13, color: "var(--clay)", margin: "0 0 10px" }}>{deleteError}</p>}
+        {deleteError && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: "0 0 10px" }}>{deleteError}</p>}
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <input
             type="text"

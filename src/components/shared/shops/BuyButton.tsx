@@ -73,7 +73,7 @@ export default function BuyButton({ shopId, product, capabilities, isAuthenticat
         <div style={{
           marginTop: 8, padding: "8px 10px", background: "rgba(15,184,126,.08)",
           border: "1px solid var(--green)", borderRadius: 8, fontSize: 12,
-          color: "var(--green)", fontFamily: "var(--body)",
+          color: "var(--green-text)", fontFamily: "var(--body)",
         }}>
           ✓ Order placed!{" "}
           <button
@@ -81,7 +81,7 @@ export default function BuyButton({ shopId, product, capabilities, isAuthenticat
             onClick={() => router.push("/me/orders")}
             style={{
               background: "none", border: "none", fontSize: 12,
-              color: "var(--green)", cursor: "pointer", padding: 0,
+              color: "var(--green-text)", cursor: "pointer", padding: 0,
               textDecoration: "underline", fontFamily: "var(--body)",
             }}
           >

@@ -115,7 +115,7 @@ export default async function PartnerDashboard() {
             <p style={{ fontFamily: "var(--display)", fontSize: 36, fontWeight: 800, color: "var(--ink)", margin: 0, lineHeight: 1 }}>
               {value}
             </p>
-            <Link href={href} style={{ fontSize: 13, color: "var(--clay)", textDecoration: "none", fontWeight: 600 }}>
+            <Link href={href} style={{ fontSize: 13, color: "var(--clay-text)", textDecoration: "none", fontWeight: 600 }}>
               {cta}
             </Link>
           </div>

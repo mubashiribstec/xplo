@@ -3,7 +3,6 @@ export default function MeLoading() {
     <main
       style={{
         minHeight: "100vh",
-        background: "var(--paper)",
         padding: "clamp(24px, 4vw, 48px) clamp(16px, 4vw, 32px)",
       }}
     >

@@ -114,12 +114,12 @@ export default function MarketplaceShell({
   const hasActiveFilters = verified || condition !== "all" || !!minPrice || !!maxPrice;
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)" }}>
+    <main style={{ minHeight: "100vh" }}>
       {/* ── Header ── */}
       <div
+        className="aurora"
         style={{
-          background: "var(--white)",
-          borderBottom: "1px solid var(--line)",
+          borderBottom: "1px solid var(--glass-border)",
           padding: "40px 24px 32px",
         }}
       >
@@ -281,11 +281,9 @@ export default function MarketplaceShell({
       >
         {/* ── Sidebar ── */}
         <aside
-          className={`mp-sidebar${mobileSidebarOpen ? " mp-sidebar-open" : ""}`}
+          className={`mp-sidebar glass${mobileSidebarOpen ? " mp-sidebar-open" : ""}`}
           style={{
-            background: "var(--white)",
             borderRadius: 18,
-            border: "1px solid var(--line)",
             padding: "20px",
             position: "sticky",
             top: "calc(62px + 24px)",
@@ -315,7 +313,7 @@ export default function MarketplaceShell({
                 style={{
                   fontSize: 12,
                   fontFamily: "var(--body)",
-                  color: "var(--clay)",
+                  color: "var(--clay-text)",
                   background: "none",
                   border: "none",
                   cursor: "pointer",
@@ -602,7 +600,7 @@ export default function MarketplaceShell({
                 }}
               >
                 Try adjusting your filters or search terms, or{" "}
-                <Link href="/m" style={{ color: "var(--clay)", textDecoration: "none", fontWeight: 600 }}>
+                <Link href="/m" style={{ color: "var(--clay-text)", textDecoration: "none", fontWeight: 600 }}>
                   clear all
                 </Link>
                 .

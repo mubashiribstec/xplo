@@ -37,7 +37,7 @@ export default async function AccountSettingsPage() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
         <Link
           href="/me"
@@ -51,7 +51,7 @@ export default async function AccountSettingsPage() {
         </h1>
         <p style={{ fontSize: 15, color: "var(--ink-faint)", margin: "0 0 32px", fontFamily: "var(--body)" }}>
           Manage your account, preferences, and security. Edit your public profile details on{" "}
-          <Link href="/me" style={{ color: "var(--clay)", textDecoration: "none", fontWeight: 600 }}>My Profile</Link>.
+          <Link href="/me" style={{ color: "var(--clay-text)", textDecoration: "none", fontWeight: 600 }}>My Profile</Link>.
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

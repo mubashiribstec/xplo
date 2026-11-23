@@ -18,8 +18,8 @@ type Invite = {
 };
 
 const STATUS_STYLES: Record<string, { background: string; color: string }> = {
-  PENDING: { background: "rgba(160,78,55,.12)", color: "var(--clay)" },
-  ACCEPTED: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+  PENDING: { background: "rgba(160,78,55,.12)", color: "var(--clay-text)" },
+  ACCEPTED: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
   DECLINED: { background: "var(--paper-2)", color: "var(--ink-soft)" },
   EXPIRED: { background: "rgba(200,60,40,.12)", color: "#C83C28" },
 };
@@ -141,7 +141,7 @@ export default function InvitesPage() {
                 <a
                   href={`/jobs/${inv.jobPosting.id}`}
                   className="px-4 text-sm border rounded-xl flex items-center transition"
-                  style={{ color: "var(--blue)", borderColor: "rgba(50,122,214,.3)" }}
+                  style={{ color: "var(--blue-text)", borderColor: "rgba(50,122,214,.3)" }}
                 >
                   View
                 </a>

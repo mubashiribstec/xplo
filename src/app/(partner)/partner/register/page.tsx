@@ -16,7 +16,6 @@ export default async function PartnerRegisterPage() {
     <main
       style={{
         minHeight: "100vh",
-        background: "var(--paper)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

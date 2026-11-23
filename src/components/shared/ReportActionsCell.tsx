@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { confirmAction, toast } from "@/components/ui/feedback";
 
 interface ReportActionsCellProps {
   reportId: string;
@@ -17,7 +18,7 @@ export default function ReportActionsCell({ reportId, listingId }: ReportActions
       action === "reject_listing"
         ? "Remove this listing from the marketplace? This cannot be undone."
         : undefined;
-    if (confirmMsg && !confirm(confirmMsg)) return;
+    if (confirmMsg && !(await confirmAction({ title: confirmMsg, danger: true }))) return;
 
     setLoading(true);
     try {
@@ -30,7 +31,7 @@ export default function ReportActionsCell({ reportId, listingId }: ReportActions
         router.refresh();
       } else {
         const data = (await res.json()) as { error?: string };
-        alert(data.error ?? "Action failed");
+        toast(data.error ?? "Action failed", "error");
       }
     } finally {
       setLoading(false);

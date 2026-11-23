@@ -116,10 +116,9 @@ export default function ListingCard({ listing }: ListingCardProps) {
           borderRadius: 16,
           border: "1px solid var(--line)",
           overflow: "hidden",
-          transition: "transform 0.22s ease, box-shadow 0.22s ease",
           cursor: "pointer",
         }}
-        className="lc-card"
+        className="lc-card lift"
       >
         {/* Image section */}
         <div style={{ position: "relative", width: "100%", height: 192, overflow: "hidden" }}>
@@ -152,19 +151,16 @@ export default function ListingCard({ listing }: ListingCardProps) {
           {/* Top-left: condition pill (placeholder — no condition field in DB yet) */}
           {listing.propertyType && (
             <span
+              className="glass-chip"
               style={{
                 position: "absolute",
                 top: 10,
                 left: 10,
-                background: "rgba(251,250,245,0.92)",
-                border: "1px solid rgba(219,213,200,0.5)",
                 borderRadius: 999,
                 fontSize: 11.5,
                 fontWeight: 600,
                 padding: "3px 8px",
-                color: "var(--ink-soft)",
                 fontFamily: "var(--body)",
-                backdropFilter: "blur(4px)",
                 lineHeight: 1.4,
                 textTransform: "capitalize",
               }}

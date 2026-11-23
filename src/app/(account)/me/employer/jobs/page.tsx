@@ -5,9 +5,9 @@ import { prisma } from "@/lib/prisma";
 
 const STATUS_COLORS: Record<string, { background: string; color: string }> = {
   DRAFT: { background: "var(--paper-2)", color: "var(--ink-soft)" },
-  ACTIVE: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+  ACTIVE: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
   CLOSED: { background: "rgba(200,60,40,.12)", color: "#C83C28" },
-  EXPIRED: { background: "rgba(160,78,55,.12)", color: "var(--clay)" },
+  EXPIRED: { background: "rgba(160,78,55,.12)", color: "var(--clay-text)" },
 };
 const DEFAULT_STATUS_STYLE = { background: "var(--paper-2)", color: "var(--ink-soft)" };
 
@@ -50,8 +50,8 @@ export default async function EmployerJobsPage() {
     usagePct >= 100
       ? { background: "rgba(200,60,40,.12)", color: "#C83C28" }
       : usagePct >= 70
-        ? { background: "rgba(160,78,55,.12)", color: "var(--clay)" }
-        : { background: "rgba(14,158,110,.12)", color: "var(--green)" };
+        ? { background: "rgba(160,78,55,.12)", color: "var(--clay-text)" }
+        : { background: "rgba(14,158,110,.12)", color: "var(--green-text)" };
   const atLimit = activeCount >= effectiveLimit && company.jobPostCredits === 0;
 
   return (
@@ -95,10 +95,10 @@ export default async function EmployerJobsPage() {
               You have reached your job posting limit ({effectiveLimit} active posts on the{" "}
               {effectivePlanKey === "MONTHLY" ? "Monthly" : "Free"} plan).
             </p>
-            <p className="text-sm" style={{ color: "var(--clay)" }}>
+            <p className="text-sm" style={{ color: "var(--clay-text)" }}>
               To post more jobs, you can:
             </p>
-            <ul className="text-sm list-disc list-inside space-y-1" style={{ color: "var(--clay)" }}>
+            <ul className="text-sm list-disc list-inside space-y-1" style={{ color: "var(--clay-text)" }}>
               <li>
                 <strong>Upgrade to Monthly Plan</strong> — 10 active posts/month. Contact us to
                 arrange payment (JazzCash / EasyPaisa / bank transfer).
@@ -111,7 +111,7 @@ export default async function EmployerJobsPage() {
                 Close or delete an existing posting to free up a slot.
               </li>
             </ul>
-            <p className="text-sm" style={{ color: "var(--clay)" }}>
+            <p className="text-sm" style={{ color: "var(--clay-text)" }}>
               To upgrade, visit your{" "}
               <Link href="/me/employer" className="underline font-medium">
                 employer profile
@@ -127,7 +127,7 @@ export default async function EmployerJobsPage() {
             <Link
               href="/me/employer/jobs/new"
               className="hover:underline text-sm mt-2 inline-block"
-              style={{ color: "var(--blue)" }}
+              style={{ color: "var(--blue-text)" }}
             >
               Create your first posting
             </Link>
@@ -174,14 +174,14 @@ export default async function EmployerJobsPage() {
                         <Link
                           href={`/me/employer/jobs/${job.id}/analytics`}
                           className="text-xs font-medium"
-                          style={{ color: "var(--green)" }}
+                          style={{ color: "var(--green-text)" }}
                         >
                           Analytics
                         </Link>
                         <Link
                           href={`/me/employer/jobs/${job.id}/edit`}
                           className="text-xs font-medium"
-                          style={{ color: "var(--blue)" }}
+                          style={{ color: "var(--blue-text)" }}
                         >
                           Edit
                         </Link>

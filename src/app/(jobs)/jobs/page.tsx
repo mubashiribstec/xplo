@@ -169,12 +169,12 @@ export default async function JobsPage({
   const activeSort = sp.sort ?? "newest";
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)" }}>
+    <main style={{ minHeight: "100vh" }}>
       {/* Hero header */}
       <div
+        className="aurora"
         style={{
-          background: "var(--white)",
-          borderBottom: "1px solid var(--line)",
+          borderBottom: "1px solid var(--glass-border)",
           padding: "40px 0 28px",
         }}
       >
@@ -186,7 +186,7 @@ export default async function JobsPage({
               fontWeight: 600,
               letterSpacing: ".1em",
               textTransform: "uppercase",
-              color: "var(--clay)",
+              color: "var(--clay-text)",
               marginBottom: 8,
             }}
           >
@@ -281,6 +281,7 @@ export default async function JobsPage({
             </div>
             <select
               name="regionSlug"
+              aria-label="Region"
               defaultValue={sp.regionSlug ?? ""}
               style={{
                 padding: "10px 14px",
@@ -398,9 +399,8 @@ export default async function JobsPage({
           {/* Sidebar */}
           <aside className="jf-panel" style={{ position: "sticky", top: "calc(62px + 24px)" }}>
             <div
+              className="glass"
               style={{
-                background: "var(--white)",
-                border: "1.5px solid var(--line)",
                 borderRadius: 18,
                 padding: "20px 18px",
                 display: "flex",
@@ -500,7 +500,7 @@ export default async function JobsPage({
                           fontFamily: "var(--body)",
                           fontSize: 13,
                           fontWeight: isActive ? 600 : 400,
-                          color: isActive ? "var(--clay)" : "var(--ink-soft)",
+                          color: isActive ? "var(--clay-text)" : "var(--ink-soft)",
                           textDecoration: "none",
                         }}
                       >
@@ -534,7 +534,7 @@ export default async function JobsPage({
                           fontFamily: "var(--body)",
                           fontSize: 13,
                           fontWeight: isActive ? 600 : 400,
-                          color: isActive ? "var(--clay)" : "var(--ink-soft)",
+                          color: isActive ? "var(--clay-text)" : "var(--ink-soft)",
                           textDecoration: "none",
                         }}
                       >
@@ -568,7 +568,7 @@ export default async function JobsPage({
                           fontFamily: "var(--body)",
                           fontSize: 13,
                           fontWeight: isActive ? 600 : 400,
-                          color: isActive ? "var(--clay)" : "var(--ink-soft)",
+                          color: isActive ? "var(--clay-text)" : "var(--ink-soft)",
                           textDecoration: "none",
                         }}
                       >
@@ -597,7 +597,7 @@ export default async function JobsPage({
                     fontFamily: "var(--body)",
                     fontSize: 13,
                     fontWeight: sp.verified === "true" ? 600 : 400,
-                    color: sp.verified === "true" ? "var(--green-deep)" : "var(--ink-soft)",
+                    color: sp.verified === "true" ? "var(--green-text)" : "var(--ink-soft)",
                     textDecoration: "none",
                   }}
                 >
@@ -675,7 +675,7 @@ export default async function JobsPage({
                 </p>
                 <p style={{ fontFamily: "var(--body)", fontSize: 14, color: "var(--ink-faint)" }}>
                   Try adjusting your filters or{" "}
-                  <Link href="/jobs" style={{ color: "var(--clay)", textDecoration: "none", fontWeight: 600 }}>
+                  <Link href="/jobs" style={{ color: "var(--clay-text)", textDecoration: "none", fontWeight: 600 }}>
                     clear all
                   </Link>
                 </p>

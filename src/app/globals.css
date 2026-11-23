@@ -1,11 +1,19 @@
 @import "tailwindcss";
+@import "./glass.css";
 
 /* ─── Design tokens ─────────────────────────────────────────────────────── */
 :root {
   color-scheme: light dark;
   --ink: #1A1613;
   --ink-soft: #3D362F;
-  --ink-faint: #7A7167;
+  /* 5.3:1 on paper (was #7A7167, 4.3:1 — under AA for small text). */
+  --ink-faint: #6B6258;
+  /* Clay and blue for TEXT and icons. Fills keep --clay / --blue; dark mode
+     lifts these so they stay readable (≥ 5.5:1) on dark surfaces. */
+  --clay-text: #A04E37;
+  --blue-text: #2766B8;
+  --green-text: #0A6B4C;
+  --amber-text: #9A5B05;
   --paper: #F4F2EC;
   --paper-2: #ECE8DF;
   --paper-3: #E2DCD0;
@@ -277,7 +285,11 @@ html[lang="zh"] body {
     --line: #3D362F;
     --ink: #F4F2EC;
     --ink-soft: #D6D0C6;
-    --ink-faint: #8C8378;
+    --ink-faint: #A39A8F;
+    --clay-text: #E0856A;
+    --blue-text: #6AA6EE;
+    --green-text: #3DD9A0;
+    --amber-text: #F2B35A;
     /* Card/surface color — must stay dark so var(--ink) text stays readable on it */
     --white: #241F1A;
   }
@@ -297,7 +309,11 @@ html[lang="zh"] body {
   --line: #3D362F;
   --ink: #F4F2EC;
   --ink-soft: #D6D0C6;
-  --ink-faint: #8C8378;
+  --ink-faint: #A39A8F;
+  --clay-text: #E0856A;
+  --blue-text: #6AA6EE;
+  --green-text: #3DD9A0;
+  --amber-text: #F2B35A;
   --white: #241F1A;
 }
 
@@ -483,3 +499,9 @@ html[lang="zh"] body {
     max-height: 280px;
   }
 }
+
+/* ─── Readable faint text in both themes ──────────────────────────────────── */
+/* Tailwind's gray-400/500 measure 2.6–4.4:1 on the light surfaces; use the
+   theme's faint ink (≥ 5:1) instead. Unlayered, so it outranks utilities. */
+.text-gray-400, .text-gray-500 { color: var(--ink-faint); }
+

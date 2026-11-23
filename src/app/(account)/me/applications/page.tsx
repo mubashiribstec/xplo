@@ -4,9 +4,9 @@ import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 
 const STATUS_COLORS: Record<string, { background: string; color: string }> = {
-  APPLIED: { background: "rgba(50,122,214,.12)", color: "var(--blue)" },
+  APPLIED: { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" },
   REVIEWED: { background: "var(--paper-2)", color: "var(--ink-soft)" },
-  SHORTLISTED: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+  SHORTLISTED: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
   REJECTED: { background: "rgba(200,60,40,.12)", color: "#C83C28" },
   HIRED: { background: "rgba(144,37,179,.12)", color: "var(--purple)" },
 };
@@ -51,7 +51,7 @@ export default async function MyApplicationsPage() {
             <Link
               href="/jobs"
               className="hover:underline text-sm mt-2 inline-block"
-              style={{ color: "var(--blue)" }}
+              style={{ color: "var(--blue-text)" }}
             >
               Browse jobs
             </Link>
@@ -102,7 +102,7 @@ export default async function MyApplicationsPage() {
                       <Link
                         href="/chat"
                         className="text-xs font-medium"
-                        style={{ color: "var(--blue)" }}
+                        style={{ color: "var(--blue-text)" }}
                       >
                         Messages
                       </Link>

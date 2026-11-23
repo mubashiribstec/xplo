@@ -12,9 +12,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   DRAFT: { label: "Draft", color: "var(--ink-faint)" },
   PENDING_REVIEW: { label: "Pending Review", color: "#d97706" },
-  ACTIVE: { label: "Active", color: "var(--green)" },
-  REJECTED: { label: "Rejected", color: "var(--clay)" },
-  SUSPENDED: { label: "Suspended", color: "var(--clay)" },
+  ACTIVE: { label: "Active", color: "var(--green-text)" },
+  REJECTED: { label: "Rejected", color: "var(--clay-text)" },
+  SUSPENDED: { label: "Suspended", color: "var(--clay-text)" },
 };
 
 export default async function ShopsManagePage() {
@@ -52,7 +52,7 @@ export default async function ShopsManagePage() {
   const atLimit = activeShopCount >= plan.maxShops;
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
       <div style={{ maxWidth: 900, margin: "0 auto" }}>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 32, flexWrap: "wrap", gap: 16 }}>
@@ -189,14 +189,14 @@ export default async function ShopsManagePage() {
                         {statusInfo.label}
                       </span>
                       {shop.verifiedShop && (
-                        <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 99, background: "rgba(15,184,126,.12)", color: "var(--green-deep)" }}>
+                        <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: 99, background: "rgba(15,184,126,.12)", color: "var(--green-text)" }}>
                           Verified Shop
                         </span>
                       )}
                       {(pendingByShop.get(shop.id) ?? 0) > 0 && (
                         <Link
                           href={`/shops/manage/${shop.id}/orders`}
-                          style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "rgba(160,78,55,.12)", color: "var(--clay)", textDecoration: "none" }}
+                          style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: "rgba(160,78,55,.12)", color: "var(--clay-text)", textDecoration: "none" }}
                         >
                           📦 {pendingByShop.get(shop.id)} pending
                         </Link>
@@ -274,7 +274,7 @@ export default async function ShopsManagePage() {
             target="_blank"
             rel="noopener noreferrer"
             style={{
-              padding: "10px 20px", background: "#25D366", color: "#fff",
+              padding: "10px 20px", background: "#0E7A3E", color: "#fff",
               borderRadius: 10, fontSize: 13, fontWeight: 700, textDecoration: "none",
               whiteSpace: "nowrap", flexShrink: 0,
             }}

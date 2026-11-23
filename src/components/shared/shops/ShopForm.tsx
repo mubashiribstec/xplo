@@ -96,7 +96,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
 
       {/* Name */}
       <label style={labelStyle}>
-        <span style={labelTextStyle}>Shop Name <span style={{ color: "var(--clay)" }}>*</span></span>
+        <span style={labelTextStyle}>Shop Name <span style={{ color: "var(--clay-text)" }}>*</span></span>
         <input
           type="text"
           value={name}
@@ -114,7 +114,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
       {/* Category + Type */}
       <div className="x-grid-2col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
         <label style={labelStyle}>
-          <span style={labelTextStyle}>Category <span style={{ color: "var(--clay)" }}>*</span></span>
+          <span style={labelTextStyle}>Category <span style={{ color: "var(--clay-text)" }}>*</span></span>
           <select
             value={category}
             onChange={(e) => handleCategoryChange(e.target.value)}
@@ -129,7 +129,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
         </label>
 
         <label style={labelStyle}>
-          <span style={labelTextStyle}>Type <span style={{ color: "var(--clay)" }}>*</span></span>
+          <span style={labelTextStyle}>Type <span style={{ color: "var(--clay-text)" }}>*</span></span>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
@@ -147,7 +147,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
 
       {/* Description */}
       <label style={labelStyle}>
-        <span style={labelTextStyle}>Description <span style={{ color: "var(--clay)" }}>*</span></span>
+        <span style={labelTextStyle}>Description <span style={{ color: "var(--clay-text)" }}>*</span></span>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -165,7 +165,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
 
       {/* Address */}
       <label style={labelStyle}>
-        <span style={labelTextStyle}>Address <span style={{ color: "var(--clay)" }}>*</span></span>
+        <span style={labelTextStyle}>Address <span style={{ color: "var(--clay-text)" }}>*</span></span>
         <input
           type="text"
           value={addressLine}
@@ -182,7 +182,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
 
       {/* Geo cascade */}
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <span style={labelTextStyle}>Location <span style={{ color: "var(--clay)" }}>*</span></span>
+        <span style={labelTextStyle}>Location <span style={{ color: "var(--clay-text)" }}>*</span></span>
         <GeoCascadeFilter onRegionChange={(id) => setRegionId(id ?? "")} initialRegionId={regionId} />
         {!regionId && (
           <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>
@@ -221,7 +221,7 @@ export default function ShopForm({ initialData }: ShopFormProps) {
       </label>
 
       {error && (
-        <p style={{ fontSize: 13, color: "var(--clay)", margin: 0, padding: "10px 14px", background: "rgba(160,78,55,.06)", borderRadius: 9 }}>
+        <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0, padding: "10px 14px", background: "rgba(160,78,55,.06)", borderRadius: 9 }}>
           {error}
         </p>
       )}

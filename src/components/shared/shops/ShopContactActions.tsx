@@ -56,7 +56,7 @@ export default function ShopContactActions({ shopId, shopName, contactPhone, web
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => beacon(shopId, "CONTACT_CLICK")}
-          style={{ ...base, background: "#25D366", color: "#fff" }}
+          style={{ ...base, background: "#0E7A3E", color: "#fff" }}
         >
           💬 WhatsApp
         </a>

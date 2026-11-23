@@ -36,7 +36,8 @@ function daysAgo(date: string | Date): string {
 }
 
 const LOGO_COLORS = [
-  "#327AD6", "#9025B3", "#A04E37", "#0E9E6E", "#1F56B0", "#6E1A8A",
+  // Deep tones so white initials stay ≥ 4.5:1.
+  "#2766B8", "#9025B3", "#A04E37", "#0A6B4C", "#1F56B0", "#6E1A8A",
 ];
 
 function hashColor(str: string): string {
@@ -86,9 +87,9 @@ const REMOTE_LABELS: Record<string, string> = {
 };
 
 const REMOTE_CHIP_STYLE: Record<string, React.CSSProperties> = {
-  ONSITE: { background: "rgba(160,78,55,.10)", color: "var(--clay)" },
-  HYBRID: { background: "rgba(50,122,214,.10)", color: "var(--blue)" },
-  REMOTE: { background: "rgba(14,158,110,.10)", color: "var(--green)" },
+  ONSITE: { background: "rgba(160,78,55,.10)", color: "var(--clay-text)" },
+  HYBRID: { background: "rgba(50,122,214,.10)", color: "var(--blue-text)" },
+  REMOTE: { background: "rgba(14,158,110,.10)", color: "var(--green-text)" },
 };
 
 export default function JobCard({ job, matchScore, skills, applied, favourited, isAuthenticated }: JobCardProps) {
@@ -193,7 +194,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
               lineHeight: 1.25,
               margin: 0,
             }}
-            className="group-hover:[color:var(--blue)] transition-colors line-clamp-2"
+            className="group-hover:[color:var(--blue-text)] transition-colors line-clamp-2"
           >
             {job.title}
           </h3>
@@ -206,7 +207,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
               fontFamily: "var(--display)",
               fontWeight: 800,
               fontSize: 15,
-              color: "var(--clay)",
+              color: "var(--clay-text)",
             }}
           >
             {salaryLabel}
@@ -296,7 +297,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
             <span
               style={{
                 background: "rgba(14,158,110,.12)",
-                color: "var(--green)",
+                color: "var(--green-text)",
                 fontFamily: "var(--body)",
                 fontSize: 12,
                 fontWeight: 600,

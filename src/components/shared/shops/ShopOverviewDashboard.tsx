@@ -107,11 +107,11 @@ export default function ShopOverviewDashboard({ shopId, onStats }: Props) {
         <div style={{
           marginBottom: 12, padding: "12px 16px", borderRadius: 12,
           background: "rgba(15,184,126,.1)", border: "1px solid var(--green)",
-          color: "var(--green-deep)", fontSize: 14, fontWeight: 600,
+          color: "var(--green-text)", fontSize: 14, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
         }}>
           <span>{toast}</span>
-          <Link href={`/shops/manage/${shopId}/orders`} style={{ color: "var(--green-deep)", textDecoration: "underline", fontSize: 13 }}>
+          <Link href={`/shops/manage/${shopId}/orders`} style={{ color: "var(--green-text)", textDecoration: "underline", fontSize: 13 }}>
             View
           </Link>
         </div>
@@ -121,7 +121,7 @@ export default function ShopOverviewDashboard({ shopId, onStats }: Props) {
         <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", color: "var(--ink-faint)", margin: 0 }}>
           Overview
         </p>
-        <Link href={`/shops/manage/${shopId}/orders`} style={{ fontSize: 13, fontWeight: 600, color: "var(--clay)", textDecoration: "none" }}>
+        <Link href={`/shops/manage/${shopId}/orders`} style={{ fontSize: 13, fontWeight: 600, color: "var(--clay-text)", textDecoration: "none" }}>
           View all orders →
         </Link>
       </div>
@@ -140,7 +140,7 @@ export default function ShopOverviewDashboard({ shopId, onStats }: Props) {
                   borderRadius: 14, padding: "16px 18px",
                 }}
               >
-                <p style={{ fontSize: 22, fontWeight: 800, color: c.accent ? "var(--clay)" : "var(--ink)", margin: "0 0 2px", lineHeight: 1.1 }}>
+                <p style={{ fontSize: 22, fontWeight: 800, color: c.accent ? "var(--clay-text)" : "var(--ink)", margin: "0 0 2px", lineHeight: 1.1 }}>
                   {c.value}
                 </p>
                 <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>{c.label}</p>

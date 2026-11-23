@@ -34,7 +34,7 @@ export default async function ShopPosterPage({ params }: PageProps) {
 
   if (shop.status !== "ACTIVE") {
     return (
-      <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+      <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
         <div style={{ maxWidth: 560, margin: "0 auto", textAlign: "center" }}>
           <p style={{ fontSize: 40, margin: "40px 0 12px" }}>🖨</p>
           <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: 24, color: "var(--ink)", margin: "0 0 8px" }}>
@@ -43,7 +43,7 @@ export default async function ShopPosterPage({ params }: PageProps) {
           <p style={{ fontSize: 14, color: "var(--ink-faint)", margin: "0 0 20px" }}>
             The QR poster links to your live shop page, so it becomes available once your shop is approved and active.
           </p>
-          <Link href={`/shops/manage/${shop.id}`} style={{ fontSize: 14, fontWeight: 600, color: "var(--clay)", textDecoration: "none" }}>
+          <Link href={`/shops/manage/${shop.id}`} style={{ fontSize: 14, fontWeight: 600, color: "var(--clay-text)", textDecoration: "none" }}>
             ← Back to shop setup
           </Link>
         </div>
@@ -57,7 +57,7 @@ export default async function ShopPosterPage({ params }: PageProps) {
   const svg = qrSvg(shopUrl, { moduleSize: 8, margin: 2 });
 
   return (
-    <main className="print-page" style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main className="print-page" style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 640, margin: "0 auto" }}>
 
         {/* Instructions (hidden when printing) */}

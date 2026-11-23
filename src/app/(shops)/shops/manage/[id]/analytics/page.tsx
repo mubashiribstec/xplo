@@ -34,7 +34,7 @@ export default async function ShopAnalyticsPage({ params }: PageProps) {
 
   if (!plan.analytics) {
     return (
-      <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+      <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
         <div style={{ maxWidth: 680, margin: "0 auto" }}>
           <Link href={`/shops/manage/${id}`} style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, marginBottom: 28 }}>
             ← {shop.name}
@@ -121,14 +121,14 @@ export default async function ShopAnalyticsPage({ params }: PageProps) {
   const nameById = new Map(topProducts.map((p) => [p.id, p.name]));
 
   const statCards = [
-    { label: "Shop views", value: totals.VIEW, icon: "👁", color: "var(--blue)" },
-    { label: "Product clicks", value: totals.PRODUCT_CLICK, icon: "🛍", color: "var(--green)" },
-    { label: "Contact taps", value: totals.CONTACT_CLICK, icon: "📞", color: "var(--clay)" },
+    { label: "Shop views", value: totals.VIEW, icon: "👁", color: "var(--blue-text)" },
+    { label: "Product clicks", value: totals.PRODUCT_CLICK, icon: "🛍", color: "var(--green-text)" },
+    { label: "Contact taps", value: totals.CONTACT_CLICK, icon: "📞", color: "var(--clay-text)" },
     { label: "Website clicks", value: totals.WEBSITE_CLICK, icon: "🌐", color: "var(--purple)" },
   ];
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
         <Link href={`/shops/manage/${id}`} style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, marginBottom: 28 }}>
           ← {shop.name}

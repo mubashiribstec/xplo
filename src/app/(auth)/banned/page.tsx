@@ -29,7 +29,6 @@ export default async function BannedPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "var(--paper)",
         padding: "24px 16px",
         fontFamily: "var(--body)",
       }}

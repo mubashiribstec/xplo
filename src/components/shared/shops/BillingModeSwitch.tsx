@@ -108,7 +108,7 @@ export default function BillingModeSwitch({ shopId, hasActivePaidSub }: Props) {
               ⚠ Cancel your active paid subscription first to switch to commission billing.
             </p>
           )}
-          {error && <p style={{ fontSize: 13, color: "var(--clay)", margin: "0 0 10px" }}>{error}</p>}
+          {error && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: "0 0 10px" }}>{error}</p>}
           <button
             type="button"
             onClick={() => void switchMode("COMMISSION")}
@@ -131,7 +131,7 @@ export default function BillingModeSwitch({ shopId, hasActivePaidSub }: Props) {
             <p style={{ fontWeight: 700, fontSize: 15, color: "#1d4ed8", margin: 0 }}>
               💼 Commission billing active · {data.rate}% per sale
             </p>
-            <span style={{ fontSize: 12, color: "var(--green-deep)", fontWeight: 600 }}>Premium features unlocked</span>
+            <span style={{ fontSize: 12, color: "var(--green-text)", fontWeight: 600 }}>Premium features unlocked</span>
           </div>
 
           <div style={{
@@ -139,7 +139,7 @@ export default function BillingModeSwitch({ shopId, hasActivePaidSub }: Props) {
             background: "var(--white)", border: "1px solid var(--line)", borderRadius: 10, marginBottom: 14,
           }}>
             <span style={{ fontSize: 13, color: "var(--ink-faint)" }}>Outstanding commission owed</span>
-            <span style={{ fontSize: 18, fontWeight: 800, color: data.balance > 0 ? "var(--clay)" : "var(--green)", marginLeft: "auto" }}>
+            <span style={{ fontSize: 18, fontWeight: 800, color: data.balance > 0 ? "var(--clay-text)" : "var(--green-text)", marginLeft: "auto" }}>
               {fmt(data.balance)}
             </span>
           </div>
@@ -157,7 +157,7 @@ export default function BillingModeSwitch({ shopId, hasActivePaidSub }: Props) {
                       {e.orderTotal != null && <span style={{ color: "var(--ink-faint)" }}> · order {fmt(e.orderTotal)}</span>}
                       <span style={{ color: "var(--ink-faint)" }}> · {new Date(e.createdAt).toLocaleDateString("en-PK")}</span>
                     </span>
-                    <span style={{ fontWeight: 600, color: e.amount >= 0 ? "var(--clay)" : "var(--green)" }}>
+                    <span style={{ fontWeight: 600, color: e.amount >= 0 ? "var(--clay-text)" : "var(--green-text)" }}>
                       {e.amount >= 0 ? "+" : "−"}{fmt(Math.abs(e.amount))}
                     </span>
                   </div>
@@ -166,7 +166,7 @@ export default function BillingModeSwitch({ shopId, hasActivePaidSub }: Props) {
             </div>
           )}
 
-          {error && <p style={{ fontSize: 13, color: "var(--clay)", margin: "0 0 10px" }}>{error}</p>}
+          {error && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: "0 0 10px" }}>{error}</p>}
           {!confirmBack ? (
             <button
               type="button"

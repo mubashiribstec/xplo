@@ -187,7 +187,7 @@ export default function ShopWizard() {
       <button
         type="button"
         onClick={() => { setStep(editStep); setAttempted(false); }}
-        style={{ background: "none", border: "none", color: "var(--clay)", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "var(--body)", padding: 0, flexShrink: 0 }}
+        style={{ background: "none", border: "none", color: "var(--clay-text)", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "var(--body)", padding: 0, flexShrink: 0 }}
       >
         Edit
       </button>
@@ -259,18 +259,18 @@ export default function ShopWizard() {
         {step === 0 && (
           <>
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Shop Name <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Shop Name <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <input
                 type="text" value={name} onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Ahmed's Electronics" maxLength={100} style={inputStyle} {...focusProps}
               />
               {attempted && name.trim().length < 2 && (
-                <span style={{ fontSize: 12, color: "var(--clay)" }}>Please enter your shop name (at least 2 letters).</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Please enter your shop name (at least 2 letters).</span>
               )}
             </label>
 
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Category <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Category <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <select
                 value={category}
                 onChange={(e) => { setCategory(e.target.value); setType(""); }}
@@ -280,12 +280,12 @@ export default function ShopWizard() {
                 {CATEGORIES.map((c) => <option key={c.label} value={c.label}>{c.icon} {c.label}</option>)}
               </select>
               {attempted && !category && (
-                <span style={{ fontSize: 12, color: "var(--clay)" }}>Pick the category that best matches what you sell.</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Pick the category that best matches what you sell.</span>
               )}
             </label>
 
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Shop Type <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Shop Type <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <select
                 value={type} onChange={(e) => setType(e.target.value)} disabled={!category}
                 style={{ ...selectStyle, opacity: category ? 1 : 0.5 }} {...focusProps}
@@ -294,7 +294,7 @@ export default function ShopWizard() {
                 {availableTypes.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
               {attempted && category && !type && (
-                <span style={{ fontSize: 12, color: "var(--clay)" }}>Choose your shop type.</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Choose your shop type.</span>
               )}
             </label>
           </>
@@ -303,21 +303,21 @@ export default function ShopWizard() {
         {step === 1 && (
           <>
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Street Address <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Street Address <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <input
                 type="text" value={addressLine} onChange={(e) => setAddressLine(e.target.value)}
                 placeholder="e.g. Shop 12, Block C, Main Boulevard" maxLength={300} style={inputStyle} {...focusProps}
               />
               {attempted && addressLine.trim().length < 5 && (
-                <span style={{ fontSize: 12, color: "var(--clay)" }}>Enter the full address (at least 5 characters).</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Enter the full address (at least 5 characters).</span>
               )}
             </label>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={labelTextStyle}>Area <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Area <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <GeoCascadeFilter onRegionChange={(id) => setRegionId(id ?? "")} initialRegionId={regionId || undefined} />
               {attempted && !regionId ? (
-                <span style={{ fontSize: 12, color: "var(--clay)" }}>Select country → city → area so customers nearby can find you.</span>
+                <span style={{ fontSize: 12, color: "var(--clay-text)" }}>Select country → city → area so customers nearby can find you.</span>
               ) : !regionId ? (
                 <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>Select country → city → area.</span>
               ) : null}
@@ -328,14 +328,14 @@ export default function ShopWizard() {
         {step === 2 && (
           <>
             <label style={labelStyle}>
-              <span style={labelTextStyle}>Description <span style={{ color: "var(--clay)" }}>*</span></span>
+              <span style={labelTextStyle}>Description <span style={{ color: "var(--clay-text)" }}>*</span></span>
               <textarea
                 value={description} onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe your shop, what you sell, and what makes it special…"
                 maxLength={2000} rows={4}
                 style={{ ...inputStyle, resize: "vertical", minHeight: 90 }} {...focusProps}
               />
-              <span style={{ fontSize: 11, color: description.trim().length >= 10 ? "var(--ink-faint)" : "var(--clay)", alignSelf: "flex-end" }}>
+              <span style={{ fontSize: 11, color: description.trim().length >= 10 ? "var(--ink-faint)" : "var(--clay-text)", alignSelf: "flex-end" }}>
                 {description.length}/2000{description.trim().length < 10 ? " — at least 10 characters" : ""}
               </span>
             </label>
@@ -395,10 +395,10 @@ export default function ShopWizard() {
       </div>
 
       {error && (
-        <p style={{ fontSize: 13, color: "var(--clay)", margin: "16px 0 0", padding: "10px 14px", background: "rgba(160,78,55,.06)", borderRadius: 9 }}>
+        <p style={{ fontSize: 13, color: "var(--clay-text)", margin: "16px 0 0", padding: "10px 14px", background: "rgba(160,78,55,.06)", borderRadius: 9 }}>
           {error}
           {error.toLowerCase().includes("upgrade") && (
-            <>{" "}<Link href="/shops/manage" style={{ color: "var(--clay)", fontWeight: 700 }}>See plans →</Link></>
+            <>{" "}<Link href="/shops/manage" style={{ color: "var(--clay-text)", fontWeight: 700 }}>See plans →</Link></>
           )}
         </p>
       )}

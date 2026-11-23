@@ -173,7 +173,7 @@ export default function ProfileEditCard({
               fontFamily: "var(--body)",
               fontSize: 12,
               fontWeight: 600,
-              color: "var(--clay)",
+              color: "var(--clay-text)",
               background: "none",
               border: "none",
               cursor: "pointer",
@@ -262,9 +262,9 @@ export default function ProfileEditCard({
             </Field>
           </div>
 
-          {error && <p style={{ fontFamily: "var(--body)", fontSize: 12, color: "var(--clay)" }}>{error}</p>}
+          {error && <p style={{ fontFamily: "var(--body)", fontSize: 12, color: "var(--clay-text)" }}>{error}</p>}
           {success && !error && (
-            <p style={{ fontFamily: "var(--body)", fontSize: 12, color: "var(--green)" }}>Saved.</p>
+            <p style={{ fontFamily: "var(--body)", fontSize: 12, color: "var(--green-text)" }}>Saved.</p>
           )}
 
           <button

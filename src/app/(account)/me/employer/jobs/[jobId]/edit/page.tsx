@@ -46,9 +46,9 @@ const REMOTE_TYPES = [
 const APPLICATION_STATUSES = ["REVIEWED", "SHORTLISTED", "REJECTED", "HIRED"] as const;
 
 const STATUS_COLORS: Record<string, { background: string; color: string }> = {
-  APPLIED: { background: "rgba(50,122,214,.12)", color: "var(--blue)" },
+  APPLIED: { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" },
   REVIEWED: { background: "var(--paper-2)", color: "var(--ink-soft)" },
-  SHORTLISTED: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+  SHORTLISTED: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
   REJECTED: { background: "rgba(200,60,40,.12)", color: "#C83C28" },
   HIRED: { background: "rgba(144,37,179,.12)", color: "var(--purple)" },
 };
@@ -337,7 +337,7 @@ export default function EditJobPage({ params }: { params: Promise<{ jobId: strin
           </section>
 
           {error && <p className="text-sm px-3 py-2 rounded-lg" style={{ background: "rgba(200,60,40,.08)", color: "#C83C28" }}>{error}</p>}
-          {msg && <p className="text-sm" style={{ color: "var(--green)" }}>{msg}</p>}
+          {msg && <p className="text-sm" style={{ color: "var(--green-text)" }}>{msg}</p>}
 
           <div className="flex gap-3">
             <button
@@ -401,7 +401,7 @@ export default function EditJobPage({ params }: { params: Promise<{ jobId: strin
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs hover:underline"
-                      style={{ color: "var(--blue)" }}
+                      style={{ color: "var(--blue-text)" }}
                     >
                       View resume
                     </a>

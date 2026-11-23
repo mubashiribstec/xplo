@@ -21,8 +21,8 @@ type Recommendation = {
 };
 
 function scoreColor(score: number): { background: string; color: string } {
-  if (score >= 0.8) return { background: "rgba(14,158,110,.12)", color: "var(--green)" };
-  if (score >= 0.5) return { background: "rgba(50,122,214,.12)", color: "var(--blue)" };
+  if (score >= 0.8) return { background: "rgba(14,158,110,.12)", color: "var(--green-text)" };
+  if (score >= 0.5) return { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" };
   return { background: "var(--paper-2)", color: "var(--ink-soft)" };
 }
 
@@ -58,7 +58,7 @@ export default function RecommendationsPage() {
       <div className="max-w-3xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold" style={{ color: "var(--ink)", fontFamily: "var(--display)" }}>Job Recommendations</h1>
-          <Link href="/me/job-seeker" className="text-sm hover:underline" style={{ color: "var(--blue)" }}>← Profile settings</Link>
+          <Link href="/me/job-seeker" className="text-sm hover:underline" style={{ color: "var(--blue-text)" }}>← Profile settings</Link>
         </div>
 
         {loading && (
@@ -69,7 +69,7 @@ export default function RecommendationsPage() {
           <div className="rounded-2xl border p-12 text-center" style={{ background: "var(--white)", borderColor: "var(--line)", color: "var(--ink-faint)" }}>
             <p className="text-lg font-medium">No recommendations yet.</p>
             <p className="text-sm mt-1">Make sure your profile is visible to recruiters in your job seeker settings.</p>
-            <Link href="/me/job-seeker" className="mt-4 inline-block hover:underline text-sm" style={{ color: "var(--blue)" }}>Update settings →</Link>
+            <Link href="/me/job-seeker" className="mt-4 inline-block hover:underline text-sm" style={{ color: "var(--blue-text)" }}>Update settings →</Link>
           </div>
         )}
 
@@ -94,7 +94,7 @@ export default function RecommendationsPage() {
                 </span>
               )}
               {(rec.reasons as string[]).map((r) => (
-                <span key={r} className="px-2 py-1 rounded-full" style={{ background: "rgba(50,122,214,.12)", color: "var(--blue)" }}>{r}</span>
+                <span key={r} className="px-2 py-1 rounded-full" style={{ background: "rgba(50,122,214,.12)", color: "var(--blue-text)" }}>{r}</span>
               ))}
             </div>
 

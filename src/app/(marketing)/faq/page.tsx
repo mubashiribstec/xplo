@@ -207,17 +207,17 @@ export default function FaqPage() {
   return (
     <>
       <Navbar />
-      <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "calc(62px + clamp(28px,5vw,56px)) clamp(16px,4vw,32px) clamp(40px,6vw,72px)", fontFamily: "var(--body)" }}>
+      <main style={{ minHeight: "100vh", padding: "calc(62px + clamp(28px,5vw,56px)) clamp(16px,4vw,32px) clamp(40px,6vw,72px)", fontFamily: "var(--body)" }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
 
-          <p className="eyebrow" style={{ color: "var(--clay)", margin: "0 0 10px" }}>Help Center</p>
+          <p className="eyebrow" style={{ color: "var(--clay-text)", margin: "0 0 10px" }}>Help Center</p>
           <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(28px,5vw,44px)", color: "var(--ink)", margin: "0 0 10px", lineHeight: 1.1 }}>
             Frequently Asked Questions
           </h1>
           <p style={{ fontSize: 15, color: "var(--ink-faint)", margin: "0 0 36px", lineHeight: 1.6 }}>
             Quick answers about shops, orders, payments, jobs, and your account.
-            New here? Start with the <Link href="/guide" style={{ color: "var(--clay)", fontWeight: 600 }}>step-by-step guide</Link>.
+            New here? Start with the <Link href="/guide" style={{ color: "var(--clay-text)", fontWeight: 600 }}>step-by-step guide</Link>.
           </p>
 
           {SECTIONS.map((section) => (

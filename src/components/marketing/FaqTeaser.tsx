@@ -15,7 +15,7 @@ export default function FaqTeaser() {
     >
       <Reveal>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <p className="eyebrow" style={{ color: "var(--clay)", marginBottom: 12 }}>
+          <p className="eyebrow" style={{ color: "var(--clay-text)", marginBottom: 12 }}>
             Questions
           </p>
           <h2
@@ -71,7 +71,7 @@ export default function FaqTeaser() {
       <div style={{ textAlign: "center", marginTop: 28 }}>
         <Link
           href="/faq"
-          style={{ fontSize: 15, fontWeight: 700, color: "var(--clay)", textDecoration: "none" }}
+          style={{ fontSize: 15, fontWeight: 700, color: "var(--clay-text)", textDecoration: "none" }}
         >
           See all FAQs →
         </Link>

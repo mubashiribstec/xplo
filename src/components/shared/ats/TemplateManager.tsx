@@ -19,9 +19,9 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 const KIND_COLORS: Record<string, { background: string; color: string }> = {
-  INTERVIEW_INVITE: { background: "rgba(50,122,214,.12)", color: "var(--blue)" },
+  INTERVIEW_INVITE: { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" },
   REJECT: { background: "rgba(200,60,40,.12)", color: "#C83C28" },
-  OFFER: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+  OFFER: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
   ASSESSMENT_INVITE: { background: "rgba(144,37,179,.12)", color: "var(--purple)" },
   CUSTOM: { background: "var(--paper-2)", color: "var(--ink-soft)" },
 };
@@ -120,7 +120,7 @@ export default function TemplateManager({
             type="button"
             onClick={startCreate}
             className="text-xs font-medium hover:opacity-80 transition-colors"
-            style={{ color: "var(--blue)" }}
+            style={{ color: "var(--blue-text)" }}
           >
             + New template
           </button>
@@ -234,7 +234,7 @@ export default function TemplateManager({
           </div>
 
           {msg && (
-            <p className="text-sm" style={{ color: msg.ok ? "var(--green)" : "#C83C28" }}>{msg.text}</p>
+            <p className="text-sm" style={{ color: msg.ok ? "var(--green-text)" : "#C83C28" }}>{msg.text}</p>
           )}
 
           <div className="flex gap-2">

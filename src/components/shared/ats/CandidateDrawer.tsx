@@ -178,7 +178,7 @@ export default function CandidateDrawer({ applicationId, companyId, onClose }: P
               className="mr-5 py-2.5 text-sm font-medium border-b-2 transition-colors capitalize"
               style={
                 tab === t
-                  ? { borderColor: "var(--clay)", color: "var(--clay)" }
+                  ? { borderColor: "var(--clay)", color: "var(--clay-text)" }
                   : { borderColor: "transparent", color: "var(--ink-faint)" }
               }
             >
@@ -218,7 +218,7 @@ export default function CandidateDrawer({ applicationId, companyId, onClose }: P
                 {app.jobSeeker.currentRoleTitle && <p style={{ color: "var(--ink-faint)" }}>{app.jobSeeker.currentRoleTitle}</p>}
                 {app.jobSeeker.user.email && (
                   <p style={{ color: "var(--ink-faint)" }}>
-                    <a href={`mailto:${app.jobSeeker.user.email}`} className="hover:underline" style={{ color: "var(--blue)" }}>
+                    <a href={`mailto:${app.jobSeeker.user.email}`} className="hover:underline" style={{ color: "var(--blue-text)" }}>
                       {app.jobSeeker.user.email}
                     </a>
                   </p>
@@ -240,7 +240,7 @@ export default function CandidateDrawer({ applicationId, companyId, onClose }: P
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm font-medium hover:opacity-80"
-                style={{ color: "var(--blue)" }}
+                style={{ color: "var(--blue-text)" }}
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -318,7 +318,7 @@ export default function CandidateDrawer({ applicationId, companyId, onClose }: P
                     ))}
                   </select>
                   {emailMsg && (
-                    <p className="text-xs" style={{ color: emailMsg.startsWith("Email") ? "var(--green-deep)" : "#C83C28" }}>{emailMsg}</p>
+                    <p className="text-xs" style={{ color: emailMsg.startsWith("Email") ? "var(--green-text)" : "#C83C28" }}>{emailMsg}</p>
                   )}
                   <div className="flex gap-2">
                     <button
@@ -430,11 +430,11 @@ function TestsTab({ applicationId, companyId }: { applicationId: string; company
   }
 
   const STATUS_COLORS: Record<string, { background: string; color: string }> = {
-    ASSIGNED: { background: "rgba(50,122,214,.12)", color: "var(--blue)" },
-    IN_PROGRESS: { background: "rgba(160,78,55,.12)", color: "var(--clay)" },
-    SUBMITTED: { background: "rgba(50,122,214,.12)", color: "var(--blue)" },
-    PENDING_GRADE: { background: "rgba(160,78,55,.12)", color: "var(--clay)" },
-    GRADED: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+    ASSIGNED: { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" },
+    IN_PROGRESS: { background: "rgba(160,78,55,.12)", color: "var(--clay-text)" },
+    SUBMITTED: { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" },
+    PENDING_GRADE: { background: "rgba(160,78,55,.12)", color: "var(--clay-text)" },
+    GRADED: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
     EXPIRED: { background: "var(--paper-2)", color: "var(--ink-soft)" },
   };
 
@@ -451,7 +451,7 @@ function TestsTab({ applicationId, companyId }: { applicationId: string; company
           <button
             onClick={() => { setShowAssign(true); setDueAt(defaultDue); }}
             className="text-xs font-medium hover:opacity-80"
-            style={{ color: "var(--blue)" }}
+            style={{ color: "var(--blue-text)" }}
           >
             + Assign Test
           </button>
@@ -506,7 +506,7 @@ function TestsTab({ applicationId, companyId }: { applicationId: string; company
       {templates.length === 0 && !loading && (
         <p className="text-sm" style={{ color: "var(--ink-faint)" }}>
           No published tests yet.{" "}
-          <a href={`/employer/${companyId}/tests`} className="hover:underline" style={{ color: "var(--blue)" }}>
+          <a href={`/employer/${companyId}/tests`} className="hover:underline" style={{ color: "var(--blue-text)" }}>
             Create one →
           </a>
         </p>
@@ -531,7 +531,7 @@ function TestsTab({ applicationId, companyId }: { applicationId: string; company
             <p className="text-xs" style={{ color: "var(--ink-faint)" }}>
               Due: {new Date(a.dueAt).toLocaleDateString()}
               {a.scorePercent != null && (
-                <> · Score: <strong style={{ color: a.scorePercent >= 70 ? "var(--green)" : "#C83C28" }}>{a.scorePercent.toFixed(0)}%</strong></>
+                <> · Score: <strong style={{ color: a.scorePercent >= 70 ? "var(--green-text)" : "#C83C28" }}>{a.scorePercent.toFixed(0)}%</strong></>
               )}
               {a.autoGraded && " · Auto-graded"}
             </p>

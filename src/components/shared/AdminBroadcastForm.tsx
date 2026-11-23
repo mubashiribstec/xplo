@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { confirmAction } from "@/components/ui/feedback";
 
 const TARGETS = [
   { value: "ALL", label: "All users" },
@@ -23,7 +24,7 @@ export default function AdminBroadcastForm() {
     setError(null);
     setSuccess(null);
 
-    if (targetRole === "ALL" && !window.confirm("Send this announcement to ALL users? This cannot be undone.")) {
+    if (targetRole === "ALL" && !(await confirmAction({ title: "Send this announcement to ALL users? This cannot be undone.", danger: true }))) {
       return;
     }
 

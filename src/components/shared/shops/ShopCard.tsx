@@ -117,7 +117,7 @@ export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }:
             {shop.name}
           </p>
           <span style={{
-            fontSize: 11, fontWeight: 600, color: "var(--clay)",
+            fontSize: 11, fontWeight: 600, color: "var(--clay-text)",
             background: "rgba(160,78,55,.08)", padding: "2px 8px",
             borderRadius: 6, alignSelf: "flex-start",
             display: "inline-flex", alignItems: "center", gap: 4,

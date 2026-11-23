@@ -28,7 +28,7 @@ export function StatCard({ label, value, href, color = "gray" }: StatCardProps) 
 
   const content = (
     <div className={cardClass}>
-      <p className="text-xs font-medium uppercase tracking-wide opacity-70">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
       <p className={`text-3xl font-bold mt-1 ${valueColorMap[color]}`}>{value}</p>
     </div>
   );

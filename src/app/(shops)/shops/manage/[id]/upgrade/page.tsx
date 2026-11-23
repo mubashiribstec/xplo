@@ -81,7 +81,7 @@ export default async function UpgradePage({ params }: PageProps) {
   ];
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
       <div style={{ maxWidth: 780, margin: "0 auto" }}>
         <Link
           href={`/shops/manage/${shopId}`}
@@ -135,7 +135,7 @@ export default async function UpgradePage({ params }: PageProps) {
                   ))}
                 </ul>
                 {isCurrent && (
-                  <p style={{ fontSize: 12, color: "var(--green)", fontWeight: 600, margin: "14px 0 0" }}>✓ Current plan</p>
+                  <p style={{ fontSize: 12, color: "var(--green-text)", fontWeight: 600, margin: "14px 0 0" }}>✓ Current plan</p>
                 )}
               </div>
             );

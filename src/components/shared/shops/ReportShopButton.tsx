@@ -105,7 +105,7 @@ export default function ReportShopButton({ shopId, isAuthenticated }: ReportShop
 
             {done ? (
               <div>
-                <p style={{ fontSize: 14, color: "var(--green)", fontWeight: 600, margin: "0 0 12px" }}>
+                <p style={{ fontSize: 14, color: "var(--green-text)", fontWeight: 600, margin: "0 0 12px" }}>
                   ✓ Report submitted. Our team will review it shortly.
                 </p>
                 <button
@@ -162,7 +162,7 @@ export default function ReportShopButton({ shopId, isAuthenticated }: ReportShop
                   </p>
                 </div>
 
-                {error && <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{error}</p>}
+                {error && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{error}</p>}
 
                 <button
                   type="submit"

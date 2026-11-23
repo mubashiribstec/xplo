@@ -95,7 +95,7 @@ export default async function CompanyTestsPage({
                     className="text-xs font-medium px-2 py-1 rounded-full shrink-0"
                     style={
                       t.isPublished
-                        ? { background: "rgba(14,158,110,.12)", color: "var(--green)" }
+                        ? { background: "rgba(14,158,110,.12)", color: "var(--green-text)" }
                         : { background: "var(--paper-2)", color: "var(--ink-soft)" }
                     }
                   >

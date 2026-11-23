@@ -80,7 +80,7 @@ export default function GeoCascadeFilter({ onRegionChange, initialRegionId }: Ge
         <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-soft)", textTransform: "uppercase", letterSpacing: ".06em" }}>
           Country
         </span>
-        <select value={country} onChange={(e) => setCountry(e.target.value)} style={selectStyle}>
+        <select aria-label="Country" value={country} onChange={(e) => setCountry(e.target.value)} style={selectStyle}>
           <option value="">Any country</option>
           {countries.map((c) => (
             <option key={c} value={c}>{c}</option>
@@ -92,7 +92,7 @@ export default function GeoCascadeFilter({ onRegionChange, initialRegionId }: Ge
         <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-soft)", textTransform: "uppercase", letterSpacing: ".06em" }}>
           City
         </span>
-        <select value={city} onChange={(e) => setCity(e.target.value)} style={selectStyle} disabled={!country}>
+        <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} style={selectStyle} disabled={!country}>
           <option value="">Any city</option>
           {cities.map((c) => (
             <option key={c} value={c}>{c}</option>
@@ -104,7 +104,7 @@ export default function GeoCascadeFilter({ onRegionChange, initialRegionId }: Ge
         <span style={{ fontSize: 12, fontWeight: 600, color: "var(--ink-soft)", textTransform: "uppercase", letterSpacing: ".06em" }}>
           Area
         </span>
-        <select value={regionId} onChange={(e) => handleRegionChange(e.target.value)} style={selectStyle} disabled={!city}>
+        <select aria-label="Area" value={regionId} onChange={(e) => handleRegionChange(e.target.value)} style={selectStyle} disabled={!city}>
           <option value="">Any area</option>
           {areas.map((a) => (
             <option key={a.id} value={a.id}>{a.name}</option>

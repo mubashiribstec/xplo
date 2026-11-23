@@ -132,9 +132,7 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
           maxWidth: 1200, margin: "0 auto",
           padding: "16px clamp(16px,4vw,32px) 0",
         }}>
-          <div style={{
-            background: "linear-gradient(135deg, var(--paper-2), var(--paper-3))",
-            border: "1px solid var(--line)",
+          <div className="glass" style={{
             borderRadius: 16, padding: "16px 20px",
             display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap",
           }}>

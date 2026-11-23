@@ -42,14 +42,14 @@ export default async function MarketplacePreview() {
         <Reveal>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, marginBottom: 32, flexWrap: "wrap" }}>
             <div>
-              <p className="eyebrow" style={{ color: "var(--blue)", marginBottom: 12 }}>
+              <p className="eyebrow" style={{ color: "var(--blue-text)", marginBottom: 12 }}>
                 Marketplace
               </p>
               <h2 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(28px, 3.5vw, 44px)", letterSpacing: "-0.03em", margin: 0 }}>
                 Fresh listings from verified sellers.
               </h2>
             </div>
-            <Link href="/m" style={{ fontSize: 15, fontWeight: 700, color: "var(--blue)", textDecoration: "none", whiteSpace: "nowrap" }}>
+            <Link href="/m" style={{ fontSize: 15, fontWeight: 700, color: "var(--blue-text)", textDecoration: "none", whiteSpace: "nowrap" }}>
               View all listings →
             </Link>
           </div>

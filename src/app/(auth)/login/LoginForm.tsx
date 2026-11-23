@@ -14,24 +14,22 @@ export default function LoginForm({ postLogin }: { postLogin: string }) {
 
   return (
     <main
+      className="aurora"
       style={{
         minHeight: "100vh",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "var(--paper)",
         padding: "24px 16px",
         fontFamily: "var(--body)",
       }}
     >
       <div
+        className="glass"
         style={{
           width: "100%",
           maxWidth: 420,
-          background: "var(--white)",
-          border: "1px solid var(--line)",
-          borderRadius: 22,
-          boxShadow: "var(--shadow-lg)",
+          borderRadius: 24,
           padding: "clamp(32px, 5vw, 48px) clamp(28px, 5vw, 44px)",
           display: "flex",
           flexDirection: "column",

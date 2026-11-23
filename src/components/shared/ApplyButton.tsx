@@ -51,11 +51,11 @@ export default function ApplyButton({ jobId }: ApplyButtonProps) {
         className="border rounded-xl p-4 text-center space-y-2"
         style={{ background: "rgba(14,158,110,.08)", borderColor: "rgba(14,158,110,.3)" }}
       >
-        <p className="font-medium" style={{ color: "var(--green-deep)" }}>Application submitted!</p>
+        <p className="font-medium" style={{ color: "var(--green-text)" }}>Application submitted!</p>
         <Link
           href={`/chat/${result.roomId}`}
           className="inline-block text-sm hover:underline"
-          style={{ color: "var(--blue)" }}
+          style={{ color: "var(--blue-text)" }}
         >
           View conversation →
         </Link>
@@ -107,7 +107,7 @@ export default function ApplyButton({ jobId }: ApplyButtonProps) {
               <div className="text-sm px-3 py-2 rounded-lg" style={{ background: "rgba(200,60,40,.08)", color: "#C83C28" }}>
                 {error}
                 {(error.includes("profile") || error.includes("resume")) && (
-                  <Link href="/me/job-seeker" className="block hover:underline mt-1" style={{ color: "var(--blue)" }}>
+                  <Link href="/me/job-seeker" className="block hover:underline mt-1" style={{ color: "var(--blue-text)" }}>
                     Complete your job seeker profile →
                   </Link>
                 )}

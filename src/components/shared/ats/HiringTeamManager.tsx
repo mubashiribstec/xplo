@@ -22,9 +22,9 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const ROLE_COLORS: Record<string, { background: string; color: string }> = {
-  RECRUITER: { background: "rgba(50,122,214,.12)", color: "var(--blue)" },
+  RECRUITER: { background: "rgba(50,122,214,.12)", color: "var(--blue-text)" },
   HIRING_MANAGER: { background: "rgba(144,37,179,.12)", color: "var(--purple)" },
-  INTERVIEWER: { background: "rgba(14,158,110,.12)", color: "var(--green)" },
+  INTERVIEWER: { background: "rgba(14,158,110,.12)", color: "var(--green-text)" },
   OBSERVER: { background: "var(--paper-2)", color: "var(--ink-soft)" },
 };
 
@@ -90,7 +90,7 @@ export default function HiringTeamManager({
             <div key={member.id} className="flex items-center gap-3 px-4 py-3 border-b last:border-0" style={{ borderColor: "var(--paper-2)" }}>
               <div
                 className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0"
-                style={{ background: "rgba(50,122,214,.12)", color: "var(--blue)" }}
+                style={{ background: "rgba(50,122,214,.12)", color: "var(--blue-text)" }}
               >
                 {(member.user.name ?? member.user.email ?? "?")[0].toUpperCase()}
               </div>
@@ -153,7 +153,7 @@ export default function HiringTeamManager({
           </button>
         </div>
         {msg && (
-          <p className="text-sm" style={{ color: msg.ok ? "var(--green)" : "#C83C28" }}>{msg.text}</p>
+          <p className="text-sm" style={{ color: msg.ok ? "var(--green-text)" : "#C83C28" }}>{msg.text}</p>
         )}
       </form>
     </div>

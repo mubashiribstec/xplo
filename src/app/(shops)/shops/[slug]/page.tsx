@@ -179,7 +179,7 @@ export default async function ShopPublicPage({ params }: PageProps) {
   };
 
   return (
-    <main className="shop-page" style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(20px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
+    <main className="shop-page" style={{ minHeight: "100vh", padding: "clamp(20px,4vw,48px) clamp(16px,4vw,32px)", fontFamily: "var(--body)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbLd) }} />
       <div style={{ maxWidth: 860, margin: "0 auto" }}>
@@ -209,7 +209,7 @@ export default async function ShopPublicPage({ params }: PageProps) {
                 {shop.name}
               </h1>
               {shop.verifiedShop && (
-                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: "rgba(15,184,126,.12)", color: "var(--green)" }}>
+                <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 99, background: "rgba(15,184,126,.12)", color: "var(--green-text)" }}>
                   ✓ Verified Shop
                 </span>
               )}
@@ -323,13 +323,13 @@ export default async function ShopPublicPage({ params }: PageProps) {
             borderRadius: 14, padding: "12px 16px", marginBottom: 20,
             display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center",
           }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--green)" }}>✓ Accepts orders</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--green-text)" }}>✓ Accepts orders</span>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {shop.acceptsCash && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green)" }}>Cash</span>}
-              {shop.bankAccountNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green)" }}>Bank Transfer</span>}
-              {shop.jazzcashNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green)" }}>JazzCash</span>}
-              {shop.easipaisaNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green)" }}>EasyPaisa</span>}
-              {shop.acceptsDelivery && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green)" }}>Delivery</span>}
+              {shop.acceptsCash && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>Cash</span>}
+              {shop.bankAccountNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>Bank Transfer</span>}
+              {shop.jazzcashNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>JazzCash</span>}
+              {shop.easipaisaNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>EasyPaisa</span>}
+              {shop.acceptsDelivery && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>Delivery</span>}
             </div>
           </div>
         )}
@@ -394,7 +394,7 @@ export default async function ShopPublicPage({ params }: PageProps) {
                           {product.name}
                         </p>
                         {priceLabel && (
-                          <p style={{ fontSize: 12, color: "var(--clay)", fontWeight: 600, margin: 0 }}>{priceLabel}</p>
+                          <p style={{ fontSize: 12, color: "var(--clay-text)", fontWeight: 600, margin: 0 }}>{priceLabel}</p>
                         )}
                         {product.description && (
                           <p style={{ fontSize: 11, color: "var(--ink-faint)", margin: "4px 0 0", overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>

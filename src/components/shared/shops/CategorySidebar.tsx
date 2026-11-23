@@ -9,7 +9,7 @@ interface Props {
 export default function CategorySidebar({ counts, activeSlug }: Props) {
   return (
     <aside
-      className="shop-sidebar"
+      className="shop-sidebar glass"
       style={{
         width: 230,
         flexShrink: 0,
@@ -18,8 +18,6 @@ export default function CategorySidebar({ counts, activeSlug }: Props) {
         top: 16,
         maxHeight: "calc(100vh - 32px)",
         overflowY: "auto",
-        background: "var(--white)",
-        border: "1px solid var(--line)",
         borderRadius: 16,
         padding: 10,
       }}

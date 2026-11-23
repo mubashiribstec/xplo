@@ -61,7 +61,6 @@ export default async function MePage() {
     <main
       style={{
         minHeight: "100vh",
-        background: "var(--paper)",
         padding: "clamp(24px, 4vw, 48px) clamp(16px, 4vw, 32px)",
       }}
     >
@@ -407,7 +406,7 @@ export default async function MePage() {
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--line)" }}>
             <Link
               href="/me/settings"
-              style={{ fontFamily: "var(--body)", fontSize: 13, fontWeight: 600, color: "var(--clay)", textDecoration: "none" }}
+              style={{ fontFamily: "var(--body)", fontSize: 13, fontWeight: 600, color: "var(--clay-text)", textDecoration: "none" }}
             >
               Account &amp; Settings →
             </Link>
@@ -558,7 +557,7 @@ function FacetPill({
           display: "inline-block",
         }}
       />
-      <span style={{ fontFamily: "var(--body)", fontSize: 13, fontWeight: 600, color: active ? "var(--green-deep)" : "var(--ink-soft)" }}>
+      <span style={{ fontFamily: "var(--body)", fontSize: 13, fontWeight: 600, color: active ? "var(--green-text)" : "var(--ink-soft)" }}>
         {label}
       </span>
       <span style={{ fontFamily: "var(--body)", fontSize: 12, color: "var(--ink-faint)" }}>

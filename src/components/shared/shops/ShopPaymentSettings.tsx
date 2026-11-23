@@ -173,8 +173,8 @@ export default function ShopPaymentSettings({ shopId, initial }: ShopPaymentSett
         <input type="text" value={easipaisaNumber} onChange={(e) => setEasipaisaNumber(e.target.value)} maxLength={30} placeholder="03XX-XXXXXXX" style={inputStyle} />
       </div>
 
-      {error && <p style={{ fontSize: 13, color: "var(--clay)", margin: "0 0 10px" }}>{error}</p>}
-      {saved && <p style={{ fontSize: 13, color: "var(--green)", margin: "0 0 10px" }}>✓ Settings saved</p>}
+      {error && <p style={{ fontSize: 13, color: "var(--clay-text)", margin: "0 0 10px" }}>{error}</p>}
+      {saved && <p style={{ fontSize: 13, color: "var(--green-text)", margin: "0 0 10px" }}>✓ Settings saved</p>}
 
       <button
         type="submit"

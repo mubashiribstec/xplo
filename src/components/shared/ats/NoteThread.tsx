@@ -104,7 +104,7 @@ export default function NoteThread({ applicationId, team }: NoteThreadProps) {
             <div key={note.id} className="flex gap-2">
               <div
                 className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold flex-shrink-0 mt-0.5"
-                style={{ background: "rgba(50,122,214,.12)", color: "var(--blue)" }}
+                style={{ background: "rgba(50,122,214,.12)", color: "var(--blue-text)" }}
               >
                 {(note.author.name ?? "?")[0].toUpperCase()}
               </div>
@@ -151,7 +151,7 @@ export default function NoteThread({ applicationId, team }: NoteThreadProps) {
               >
                 <span
                   className="w-5 h-5 rounded-full text-xs flex items-center justify-center font-semibold"
-                  style={{ background: "rgba(50,122,214,.12)", color: "var(--blue)" }}
+                  style={{ background: "rgba(50,122,214,.12)", color: "var(--blue-text)" }}
                 >
                   {(m.name ?? "?")[0].toUpperCase()}
                 </span>

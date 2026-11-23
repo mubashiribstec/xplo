@@ -63,7 +63,7 @@ export default function SkillsChipInput({ label, value, onChange, placeholder, c
               fontSize: 12,
               fontWeight: 500,
               background: "rgba(50,122,214,.12)",
-              color: "var(--blue)",
+              color: "var(--blue-text)",
               borderRadius: 99,
               padding: "2px 8px",
             }}
@@ -72,7 +72,7 @@ export default function SkillsChipInput({ label, value, onChange, placeholder, c
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); remove(term); }}
-              style={{ color: "var(--blue)", lineHeight: 1, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 13 }}
+              style={{ color: "var(--blue-text)", lineHeight: 1, background: "none", border: "none", cursor: "pointer", padding: 0, fontSize: 13 }}
               aria-label={`Remove ${term}`}
             >
               ×

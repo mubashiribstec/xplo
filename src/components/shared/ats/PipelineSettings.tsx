@@ -126,7 +126,7 @@ export default function PipelineSettings({
                 className="text-xs px-1.5 py-0.5 rounded border transition-colors"
                 style={
                   stage.isInitial
-                    ? { background: "rgba(50,122,214,.12)", color: "var(--blue)", borderColor: "rgba(50,122,214,.3)" }
+                    ? { background: "rgba(50,122,214,.12)", color: "var(--blue-text)", borderColor: "rgba(50,122,214,.3)" }
                     : { color: "var(--ink-faint)", borderColor: "var(--line)" }
                 }
               >
@@ -139,7 +139,7 @@ export default function PipelineSettings({
                 className="text-xs px-1.5 py-0.5 rounded border transition-colors"
                 style={
                   stage.isHired
-                    ? { background: "rgba(14,158,110,.12)", color: "var(--green)", borderColor: "rgba(14,158,110,.3)" }
+                    ? { background: "rgba(14,158,110,.12)", color: "var(--green-text)", borderColor: "rgba(14,158,110,.3)" }
                     : { color: "var(--ink-faint)", borderColor: "var(--line)" }
                 }
               >
@@ -182,13 +182,13 @@ export default function PipelineSettings({
           type="button"
           onClick={add}
           className="text-sm font-medium hover:opacity-80 transition-colors"
-          style={{ color: "var(--blue)" }}
+          style={{ color: "var(--blue-text)" }}
         >
           + Add stage
         </button>
         <div className="ml-auto flex items-center gap-3">
           {msg && (
-            <span className="text-sm" style={{ color: msg.ok ? "var(--green)" : "#C83C28" }}>{msg.text}</span>
+            <span className="text-sm" style={{ color: msg.ok ? "var(--green-text)" : "#C83C28" }}>{msg.text}</span>
           )}
           <button
             type="button"
@@ -203,7 +203,7 @@ export default function PipelineSettings({
       </div>
 
       <p className="text-xs" style={{ color: "var(--ink-faint)" }}>
-        Drag rows to reorder. <span className="font-medium">IN</span> = initial (new applications land here). <span className="font-medium" style={{ color: "var(--green)" }}>✓</span> = hired. <span className="font-medium" style={{ color: "#C83C28" }}>✗</span> = rejected.
+        Drag rows to reorder. <span className="font-medium">IN</span> = initial (new applications land here). <span className="font-medium" style={{ color: "var(--green-text)" }}>✓</span> = hired. <span className="font-medium" style={{ color: "#C83C28" }}>✗</span> = rejected.
       </p>
     </div>
   );

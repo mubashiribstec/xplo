@@ -1,5 +1,7 @@
 "use client";
 
+import { confirmAction } from "@/components/ui/feedback";
+
 interface AdminShopReportActionsProps {
   reportId: string;
   shopName: string;
@@ -12,7 +14,7 @@ export default function AdminShopReportActions({
   reportId, shopName, shopSlug, shopSuspended, status,
 }: AdminShopReportActionsProps) {
   async function doAction(action: string, confirmMsg?: string) {
-    if (confirmMsg && !confirm(confirmMsg)) return;
+    if (confirmMsg && !(await confirmAction({ title: confirmMsg, danger: true }))) return;
     const body: Record<string, string> = { action };
     if (action === "CLOSE_ACTION") body.reason = "Suspended via shop report";
     const res = await fetch(`/api/admin/shops/reports/${reportId}`, {

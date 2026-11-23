@@ -53,7 +53,7 @@ export default function CheckoutButton({ shopId }: Props) {
         {loading ? "Redirecting…" : "Upgrade to Premium →"}
       </button>
       {error && (
-        <p style={{ fontSize: 13, color: "var(--clay)", margin: 0 }}>{error}</p>
+        <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>{error}</p>
       )}
     </div>
   );

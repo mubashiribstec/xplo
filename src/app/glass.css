@@ -1,0 +1,209 @@
+/* ─── Warm glass ─────────────────────────────────────────────────────────────
+   Translucent paper over soft colour, in the brand's own palette.
+
+   Rules (see the audit report, section 8.1):
+   - Glass is for chrome and floating layers — navbar, filter panels, sticky
+     bars, chips over photos, dialogs, toasts. Reading surfaces stay solid.
+   - At most two glass layers; anything over glass uses .glass-solid.
+   - Blur ≤ 24px and never animated. Text keeps ≥ 4.5:1 because the fills are
+     mostly opaque paper, not see-through.
+   - Without backdrop-filter, with reduced transparency, or in print, every
+     glass surface falls back to the solid card colour.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --glass-1: rgb(251 250 245 / 0.66);      /* chrome: navbar, sticky bars */
+  --glass-2: rgb(251 250 245 / 0.76);      /* panels and cards over colour */
+  --glass-3: rgb(251 250 245 / 0.92);      /* dialogs, menus, toasts */
+  --glass-chip: rgb(251 250 245 / 0.78);   /* chips over photos */
+  --glass-border: rgb(26 22 19 / 0.09);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.65);
+  --glass-shadow: 0 10px 34px rgb(28 24 21 / 0.09);
+  --aurora-a: rgb(160 78 55 / 0.16);       /* clay */
+  --aurora-b: rgb(50 122 214 / 0.13);      /* blue */
+  --aurora-c: rgb(14 158 110 / 0.12);      /* green */
+  --aurora-d: rgb(144 37 179 / 0.08);      /* purple */
+  --r-panel: 18px;
+  --r-dialog: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-1: rgb(26 22 19 / 0.62);
+    --glass-2: rgb(36 31 26 / 0.7);
+    --glass-3: rgb(36 31 26 / 0.94);
+    --glass-chip: rgb(26 22 19 / 0.7);
+    --glass-border: rgb(244 242 236 / 0.1);
+    --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    --glass-shadow: 0 14px 40px rgb(0 0 0 / 0.42);
+    --aurora-a: rgb(160 78 55 / 0.24);
+    --aurora-b: rgb(50 122 214 / 0.17);
+    --aurora-c: rgb(14 158 110 / 0.14);
+    --aurora-d: rgb(144 37 179 / 0.12);
+  }
+}
+
+:root[data-theme="dark"] {
+  --glass-1: rgb(26 22 19 / 0.62);
+  --glass-2: rgb(36 31 26 / 0.7);
+  --glass-3: rgb(36 31 26 / 0.94);
+  --glass-chip: rgb(26 22 19 / 0.7);
+  --glass-border: rgb(244 242 236 / 0.1);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --glass-shadow: 0 14px 40px rgb(0 0 0 / 0.42);
+  --aurora-a: rgb(160 78 55 / 0.24);
+  --aurora-b: rgb(50 122 214 / 0.17);
+  --aurora-c: rgb(14 158 110 / 0.14);
+  --aurora-d: rgb(144 37 179 / 0.12);
+}
+
+/* ─── Surfaces ─────────────────────────────────────────────────────────────── */
+.glass,
+.glass-chrome,
+.glass-solid,
+.glass-chip {
+  border: 1px solid var(--glass-border);
+}
+
+.glass {
+  background: var(--glass-2);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+.glass-chrome {
+  background: var(--glass-1);
+  box-shadow: var(--glass-highlight);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.glass-solid {
+  background: var(--glass-3);
+  box-shadow: 0 24px 60px rgb(28 24 21 / 0.18), var(--glass-highlight);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+.glass-chip {
+  background: var(--glass-chip);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-chrome, .glass-solid, .glass-chip { background: var(--white); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-chrome, .glass-solid, .glass-chip {
+    background: var(--white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media print {
+  .glass, .glass-chrome, .glass-solid, .glass-chip {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .aurora::before { display: none; }
+}
+
+/* ─── Ambient colour the glass sits on ─────────────────────────────────────── */
+.aurora {
+  position: relative;
+  isolation: isolate;
+}
+.aurora::before {
+  content: "";
+  position: absolute;
+  /* Full viewport width even inside a centred container (body clips the
+     overflow), fading out at the bottom so there is never a hard edge. */
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  background:
+    radial-gradient(40% 70% at 10% 10%, var(--aurora-a), transparent 72%),
+    radial-gradient(38% 65% at 88% 15%, var(--aurora-b), transparent 72%),
+    radial-gradient(42% 60% at 60% 85%, var(--aurora-c), transparent 72%),
+    radial-gradient(30% 50% at 35% 55%, var(--aurora-d), transparent 72%);
+}
+
+/* A faint wash behind every page, so chrome always has something to frost. */
+body {
+  background-image:
+    radial-gradient(60vw 50vh at 0% 0%, var(--aurora-a), transparent 70%),
+    radial-gradient(50vw 45vh at 100% 0%, var(--aurora-b), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* ─── Interaction ──────────────────────────────────────────────────────────── */
+.lift {
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift, .lift:hover { transition: none; transform: none; }
+}
+
+/* ─── Dialog and toast (src/components/ui/feedback.tsx) ────────────────────── */
+.x-dialog {
+  /* Tailwind's reset zeroes every margin; a modal <dialog> centres itself
+     with margin: auto, so put it back. */
+  margin: auto;
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-dialog);
+  padding: 0;
+  width: min(440px, calc(100vw - 32px));
+  color: var(--ink);
+  background: var(--glass-3);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.25), var(--glass-highlight);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+.x-dialog::backdrop {
+  background: rgb(26 22 19 / 0.38);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.x-dialog[open] { animation: scaleIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.x-toast-stack {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.x-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  animation: fadeUp 0.2s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .x-dialog[open], .x-toast { animation: none; }
+}

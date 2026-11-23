@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { confirmAction } from "@/components/ui/feedback";
 
 interface Question {
   id: string;
@@ -115,7 +116,7 @@ export default function TestEditorPage({
   }
 
   async function deleteTemplate() {
-    if (!confirm("Delete this test? This cannot be undone.")) return;
+    if (!(await confirmAction({ title: "Delete this test? This cannot be undone.", danger: true }))) return;
     const res = await fetch(`/api/ats/tests/${templateId}`, { method: "DELETE" });
     const j = await res.json() as { ok: boolean; error?: string };
     if (!j.ok) { setError(j.error ?? "Delete failed"); return; }
@@ -153,7 +154,7 @@ export default function TestEditorPage({
   }
 
   async function deleteQuestion(qId: string) {
-    if (!confirm("Delete this question?")) return;
+    if (!(await confirmAction({ title: "Delete this question?", danger: true }))) return;
     await fetch(`/api/ats/tests/${templateId}/questions/${qId}`, { method: "DELETE" });
     setTemplate((prev) =>
       prev ? { ...prev, questions: prev.questions.filter((q) => q.id !== qId) } : prev
@@ -218,7 +219,7 @@ export default function TestEditorPage({
           </div>
         </div>
 
-        {msg && <p className="text-sm px-3 py-2 rounded-lg" style={{ background: "rgba(14,158,110,.12)", color: "var(--green)" }}>{msg}</p>}
+        {msg && <p className="text-sm px-3 py-2 rounded-lg" style={{ background: "rgba(14,158,110,.12)", color: "var(--green-text)" }}>{msg}</p>}
         {error && <p className="text-sm px-3 py-2 rounded-lg" style={{ background: "rgba(200,60,40,.08)", color: "#C83C28" }}>{error}</p>}
 
         {/* Settings */}
@@ -289,7 +290,7 @@ export default function TestEditorPage({
               <button
                 onClick={() => { setAddingNew(true); }}
                 className="text-sm font-medium hover:opacity-80 transition-opacity"
-                style={{ color: "var(--blue)" }}
+                style={{ color: "var(--blue-text)" }}
               >
                 + Add question
               </button>
@@ -314,7 +315,7 @@ export default function TestEditorPage({
                           <p
                             key={opt.id}
                             className={`text-xs ${q.metadata.correctIds?.includes(opt.id) ? "font-medium" : ""}`}
-                            style={{ color: q.metadata.correctIds?.includes(opt.id) ? "var(--green)" : "var(--ink-faint)" }}
+                            style={{ color: q.metadata.correctIds?.includes(opt.id) ? "var(--green-text)" : "var(--ink-faint)" }}
                           >
                             {OPTION_LETTERS[oi]}. {opt.text}
                             {q.metadata.correctIds?.includes(opt.id) && " ✓"}
@@ -424,7 +425,7 @@ export default function TestEditorPage({
                     type="button"
                     onClick={() => setNewQ((p) => ({ ...p, options: [...p.options, { id: newOptionId(), text: "" }] }))}
                     className="mt-2 text-xs hover:opacity-80 transition-opacity"
-                    style={{ color: "var(--blue)" }}
+                    style={{ color: "var(--blue-text)" }}
                   >
                     + Add option
                   </button>

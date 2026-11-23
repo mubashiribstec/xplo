@@ -106,7 +106,7 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
   }
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
+    <main style={{ minHeight: "100vh", padding: "clamp(24px,4vw,48px) clamp(16px,4vw,32px)" }}>
       <div className="shop-layout" style={{ maxWidth: 1280, margin: "0 auto", display: "flex", gap: 24, alignItems: "flex-start" }}>
 
         <CategorySidebar counts={categoryCounts} />
@@ -114,10 +114,9 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
         <div style={{ flex: 1, minWidth: 0 }}>
 
           {/* Hero */}
-          <div className="reveal" style={{
-            background: "linear-gradient(135deg, var(--paper-2), var(--paper-3))",
-            border: "1px solid var(--line)",
+          <div className="reveal glass aurora" style={{
             borderRadius: 20,
+            overflow: "hidden",
             padding: "clamp(20px,4vw,32px) clamp(20px,4vw,32px)",
             marginBottom: 20,
             display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, flexWrap: "wrap",

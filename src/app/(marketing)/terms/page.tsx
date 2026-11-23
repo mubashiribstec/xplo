@@ -9,7 +9,7 @@ export default function TermsPage() {
   return (
     <>
       <Navbar />
-      <main style={{ minHeight: "100vh", background: "var(--paper)", paddingTop: "calc(62px + clamp(24px,4vw,48px))", paddingBottom: "clamp(24px,4vw,48px)", paddingLeft: "clamp(16px,4vw,40px)", paddingRight: "clamp(16px,4vw,40px)", fontFamily: "var(--body)" }}>
+      <main style={{ minHeight: "100vh", paddingTop: "calc(62px + clamp(24px,4vw,48px))", paddingBottom: "clamp(24px,4vw,48px)", paddingLeft: "clamp(16px,4vw,40px)", paddingRight: "clamp(16px,4vw,40px)", fontFamily: "var(--body)" }}>
       <div style={{ maxWidth: 720, margin: "0 auto" }}>
         <p style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--ink-faint)", marginBottom: 8 }}>
           Legal
@@ -74,7 +74,7 @@ export default function TermsPage() {
 
           <section>
             <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>11. Contact</h2>
-            <p>Questions about these terms? Contact us via the support chat or email <a href="mailto:support@xplosale.com" style={{ color: "var(--clay)", textDecoration: "none" }}>support@xplosale.com</a>.</p>
+            <p>Questions about these terms? Contact us via the support chat or email <a href="mailto:support@xplosale.com" style={{ color: "var(--clay-text)", textDecoration: "none" }}>support@xplosale.com</a>.</p>
           </section>
         </div>
 

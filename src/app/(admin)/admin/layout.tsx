@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getSession, getUserId } from "@/core/auth/session";
@@ -16,7 +17,7 @@ const navLinks = [
   { href: "/admin/partners", label: "Partners" },
   { href: "/admin/listings", label: "Listings" },
   { href: "/admin/jobs", label: "Jobs" },
-  { href: "/admin/escrow", label: "Escrow" },
+  { href: "/admin/escrow", label: "Reservations" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/security", label: "Security" },
   { href: "/admin/reports", label: "Reports" },
@@ -44,27 +45,43 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const dbUser = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (!dbUser || dbUser.role !== "ADMIN") redirect("/admin/login");
 
+  const pathname = (await headers()).get("x-pathname") ?? "/admin";
+  const isActive = (href: string) =>
+    href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+
   return (
     <div className="flex min-h-screen">
-      <aside className="fixed top-0 left-0 h-full w-[220px] bg-gray-900 text-white flex flex-col">
-        <div className="px-5 py-5 border-b border-gray-700">
-          <span className="text-sm font-semibold tracking-wide uppercase text-gray-300">
+      <aside
+        className="glass-chrome fixed top-0 left-0 h-full w-[220px] flex flex-col"
+        style={{ borderWidth: "0 1px 0 0", zIndex: 40 }}
+      >
+        <div className="px-5 py-5" style={{ borderBottom: "1px solid var(--glass-border)" }}>
+          <span className="text-sm font-semibold tracking-wide uppercase" style={{ color: "var(--ink-faint)" }}>
             Admin
           </span>
         </div>
-        <nav className="flex-1 py-4">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="flex items-center px-5 py-2.5 text-sm text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav className="flex-1 py-3 overflow-y-auto" aria-label="Admin">
+          {navLinks.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className="flex items-center mx-2 my-0.5 px-3 py-2 text-sm rounded-lg transition-colors"
+                style={{
+                  color: active ? "var(--clay-text)" : "var(--ink-soft)",
+                  background: active ? "color-mix(in srgb, var(--clay) 12%, transparent)" : "transparent",
+                  fontWeight: active ? 700 : 500,
+                }}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
       </aside>
-      <main className="ml-[220px] flex-1 p-8 bg-gray-50 min-h-screen">{children}</main>
+      <main className="ml-[220px] flex-1 p-8 min-h-screen">{children}</main>
     </div>
   );
 }

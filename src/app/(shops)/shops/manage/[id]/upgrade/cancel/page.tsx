@@ -11,7 +11,7 @@ export default async function UpgradeCancelPage({ params }: PageProps) {
   const { id: shopId } = await params;
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 16px" }}>
+    <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 16px" }}>
       <div style={{ maxWidth: 420, width: "100%", textAlign: "center", fontFamily: "var(--body)" }}>
         <div style={{ fontSize: 48, marginBottom: 16 }}>↩</div>
         <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(20px,4vw,28px)", color: "var(--ink)", margin: "0 0 10px" }}>

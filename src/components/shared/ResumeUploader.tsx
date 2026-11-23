@@ -60,7 +60,7 @@ export default function ResumeUploader({ onUpload, currentKey }: ResumeUploaderP
 
       {uploadedKey && (
         <p className="text-xs flex items-center gap-1" style={{ color: "var(--ink-faint)" }}>
-          <span style={{ color: "var(--green)" }}>&#10003;</span>
+          <span style={{ color: "var(--green-text)" }}>&#10003;</span>
           {displayName(uploadedKey)}
         </p>
       )}

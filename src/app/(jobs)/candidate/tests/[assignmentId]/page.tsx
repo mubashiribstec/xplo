@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, use } from "react";
 import { useRouter } from "next/navigation";
+import { confirmAction } from "@/components/ui/feedback";
 
 interface Option { id: string; text: string }
 interface Question {
@@ -209,7 +210,7 @@ export default function TestTakerPage({ params }: { params: Promise<{ assignment
           <div className="text-4xl">{a?.scorePercent != null ? "🎉" : "📋"}</div>
           <h1 className="text-xl font-bold" style={{ color: "var(--ink)" }}>Test Submitted</h1>
           {a?.scorePercent != null ? (
-            <p className="text-3xl font-bold" style={{ color: "var(--blue)" }}>{a.scorePercent.toFixed(0)}%</p>
+            <p className="text-3xl font-bold" style={{ color: "var(--blue-text)" }}>{a.scorePercent.toFixed(0)}%</p>
           ) : (
             <p className="text-sm" style={{ color: "var(--ink-faint)" }}>Your submission is being reviewed by the team.</p>
           )}
@@ -277,7 +278,7 @@ export default function TestTakerPage({ params }: { params: Promise<{ assignment
         </div>
         <div className="flex items-center gap-4">
           {(focusLoss > 0 || fullscreenExits > 0) && (
-            <span className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(160,78,55,.12)", color: "var(--clay)" }}>
+            <span className="text-xs px-2 py-0.5 rounded" style={{ background: "rgba(160,78,55,.12)", color: "var(--clay-text)" }}>
               Focus events: {focusLoss + fullscreenExits}
             </span>
           )}
@@ -285,7 +286,7 @@ export default function TestTakerPage({ params }: { params: Promise<{ assignment
             {formatTime(timeLeft)}
           </span>
           <button
-            onClick={() => { if (confirm("Submit the test now?")) void handleSubmit(); }}
+            onClick={() => void confirmAction({ title: "Submit the test now?", body: "You can't change your answers after you submit.", confirmLabel: "Submit" }).then((ok) => { if (ok) void handleSubmit(); })}
             disabled={submitting}
             className="px-3 py-1.5 text-sm font-medium rounded-lg disabled:opacity-50 transition-colors"
             style={{ background: "var(--clay)", color: "var(--on-accent)" }}
@@ -304,7 +305,7 @@ export default function TestTakerPage({ params }: { params: Promise<{ assignment
             const navStyle = isCurrent
               ? { background: "var(--clay)", color: "var(--on-accent)" }
               : isAnswered
-              ? { background: "rgba(14,158,110,.12)", color: "var(--green)" }
+              ? { background: "rgba(14,158,110,.12)", color: "var(--green-text)" }
               : { background: "var(--paper-2)", color: "var(--ink-faint)" };
             return (
               <button
@@ -375,7 +376,7 @@ export default function TestTakerPage({ params }: { params: Promise<{ assignment
                 </button>
               ) : (
                 <button
-                  onClick={() => { if (confirm("Submit the test now?")) void handleSubmit(); }}
+                  onClick={() => void confirmAction({ title: "Submit the test now?", body: "You can't change your answers after you submit.", confirmLabel: "Submit" }).then((ok) => { if (ok) void handleSubmit(); })}
                   disabled={submitting}
                   className="px-4 py-2 text-sm rounded-lg disabled:opacity-50 transition-colors hover:opacity-90"
                   style={{ background: "var(--green)", color: "var(--on-accent)" }}

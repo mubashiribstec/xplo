@@ -34,7 +34,7 @@ export default function JobShareButton({ jobId, jobTitle, companyName }: JobShar
         gap: 7,
         width: "100%",
         padding: "10px 18px",
-        background: "#25D366",
+        background: "#0E7A3E",
         color: "#fff",
         borderRadius: 10,
         fontFamily: "var(--body)",

@@ -10,9 +10,9 @@ export default function Error({
   unstable_retry: () => void;
 }) {
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--body)" }}>
+    <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--body)" }}>
       <div style={{ textAlign: "center", padding: "40px 24px", maxWidth: 440 }}>
-        <p style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: 64, color: "var(--clay)", margin: 0, lineHeight: 1 }}>Oops</p>
+        <p style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: 64, color: "var(--clay-text)", margin: 0, lineHeight: 1 }}>Oops</p>
         <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: 28, color: "var(--ink)", margin: "16px 0 8px" }}>
           Something went wrong
         </h1>

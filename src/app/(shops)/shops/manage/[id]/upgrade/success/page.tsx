@@ -23,7 +23,7 @@ export default async function UpgradeSuccessPage({ params }: PageProps) {
   if (!shop || shop.ownerUserId !== userId) redirect("/shops/manage");
 
   return (
-    <main style={{ minHeight: "100vh", background: "var(--paper)", display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 16px" }}>
+    <main style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "32px 16px" }}>
       <div style={{ maxWidth: 480, width: "100%", textAlign: "center", fontFamily: "var(--body)" }}>
         <div style={{ fontSize: 56, marginBottom: 16 }}>🎉</div>
         <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(22px,4vw,30px)", color: "var(--ink)", margin: "0 0 10px" }}>

@@ -134,6 +134,7 @@ export default function ShopsFilterBar({ initialParams }: Props) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {/* Category */}
         <select
+          aria-label="Category"
           value={category}
           onChange={(e) => handleCategoryChange(e.target.value)}
           style={selectStyle}
@@ -143,14 +144,14 @@ export default function ShopsFilterBar({ initialParams }: Props) {
         </select>
 
         {/* Country */}
-        <select value={country} onChange={(e) => handleCountryChange(e.target.value)} style={selectStyle}>
+        <select aria-label="Country" value={country} onChange={(e) => handleCountryChange(e.target.value)} style={selectStyle}>
           <option value="">All countries</option>
           {countries.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
 
         {/* City */}
         {cities.length > 0 && (
-          <select value={city} onChange={(e) => handleCityChange(e.target.value)} style={selectStyle}>
+          <select aria-label="City" value={city} onChange={(e) => handleCityChange(e.target.value)} style={selectStyle}>
             <option value="">All cities</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -158,7 +159,7 @@ export default function ShopsFilterBar({ initialParams }: Props) {
 
         {/* Area */}
         {areas.length > 0 && (
-          <select value={regionId} onChange={(e) => handleAreaChange(e.target.value)} style={selectStyle}>
+          <select aria-label="Area" value={regionId} onChange={(e) => handleAreaChange(e.target.value)} style={selectStyle}>
             <option value="">All areas</option>
             {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
