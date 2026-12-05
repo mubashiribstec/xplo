@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets & local data
+.env
+*.local
+data/
+*.db
+*.sqlite
+*.sqlite3
+xplogent_data/
+~/.xplogent/
+
+# Node / web
+web/node_modules/
+web/dist/
+src/xplogent/web_dist/
+requirements/*.tmp
+web/*.tsbuildinfo
+node_modules/
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
