@@ -1,0 +1,20 @@
+# Netlify deploy config. Next.js runtime (@netlify/plugin-nextjs) is detected
+# and installed automatically — no plugin entry needed.
+
+[build]
+  # Previews/branch deploys only build; they never touch the database.
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Secrets (DATABASE_URL, NEXTAUTH_SECRET, …) live in the Netlify UI, not here.
+
+# Production deploys first check the Supabase connection (verified TLS) and
+# pin the pooler cluster that actually serves this project into the build
+# (src/generated/db-host.json). Connection problems are logged as warnings
+# ("[db-check]" lines) without blocking the deploy.
+# Schema changes are applied separately (see `pnpm db:deploy`).
+[context.production]
+  command = "pnpm exec tsx scripts/netlify-db-check.ts && pnpm build"
