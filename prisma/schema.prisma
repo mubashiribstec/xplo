@@ -1,0 +1,1529 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  USER
+  EMPLOYER
+  ADMIN
+  PARTNER
+  // Legacy EMPLOYER_* values kept for DB compatibility; all users migrated to PARTNER
+  EMPLOYER_RECRUITER
+  EMPLOYER_HIRING_MANAGER
+  EMPLOYER_INTERVIEWER
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  EXPIRED
+  SOLD
+}
+
+enum PropertyType {
+  HOUSE
+  APARTMENT
+  PLOT
+  COMMERCIAL
+  OTHER
+}
+
+enum EscrowStatus {
+  HELD
+  RELEASED
+  REFUNDED
+  DISPUTED
+}
+
+enum AgentTier {
+  NONE
+  BASIC
+  PRO
+}
+
+enum JobStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+  EXPIRED
+}
+
+enum RemoteType {
+  ONSITE
+  HYBRID
+  REMOTE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+enum ExperienceLevel {
+  ENTRY
+  MID
+  SENIOR
+  LEAD
+}
+
+enum JobAnalyticsEventKind {
+  VIEW
+  APPLY_CLICK
+  CONTACT_CLICK
+  SHARE_CLICK
+}
+
+enum ApplicationStatus {
+  APPLIED
+  REVIEWED
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+enum IdentityDocType {
+  CNIC
+  PASSPORT
+}
+
+enum PartnerType {
+  INDIVIDUAL
+  BUSINESS
+  AGENCY
+}
+
+enum PartnerApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ShopStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum ShopImageKind {
+  STOREFRONT_BOARD
+  GENERAL
+}
+
+enum ShopBillingMode {
+  SUBSCRIPTION
+  COMMISSION
+}
+
+enum CommissionEntryType {
+  ACCRUAL
+  SETTLEMENT
+  ADJUSTMENT
+}
+
+enum PlanKey {
+  FREE
+  PREMIUM
+  PROMOTION
+}
+
+enum SubscriptionStatus {
+  NONE
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum OrderDelivery {
+  PICKUP
+  DELIVERY
+}
+
+enum OrderPayment {
+  CASH
+  BANK_TRANSFER
+  JAZZCASH
+  EASYPAISA
+}
+
+enum OrderStatus {
+  PENDING
+  PAYMENT_SUBMITTED
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum ShopReportReason {
+  FRAUD
+  FAKE_PRODUCTS
+  MISLEADING
+  INAPPROPRIATE
+  SPAM
+  OTHER
+}
+
+enum ShopReportStatus {
+  OPEN
+  INVESTIGATING
+  CLOSED_ACTION
+  CLOSED_NO_ACTION
+}
+
+enum AnalyticsEventKind {
+  VIEW
+  PRODUCT_CLICK
+  CONTACT_CLICK
+  WEBSITE_CLICK
+}
+
+enum ChatContext {
+  LISTING
+  JOB_APPLICATION
+  NETWORK_DM
+  ADMIN_DM
+  SHOP_INQUIRY
+}
+
+enum MessageKind {
+  TEXT
+  OFFER
+  VISIT
+  ATTACHMENT
+  SYSTEM
+}
+
+enum NotificationKind {
+  LISTING_APPROVED
+  MESSAGE
+  OFFER
+  JOB_APPLIED
+  CONNECTION_REQ
+  ENDORSEMENT
+  ADMIN
+  MENTION
+  TEST_ASSIGNED
+  INTERVIEW_SCHEDULED
+  INTERVIEW_REMINDER
+  SCORECARD_REQUESTED
+  ADMIN_BROADCAST
+  ADMIN_DM
+  BAN_NOTICE
+  DATA_EXPORT_READY
+  JOB_RECOMMENDED
+  INVITE_TO_APPLY
+  SAVED_SEARCH_DIGEST
+  PRICE_DROP
+}
+
+enum TestKind {
+  MCQ
+  CODING
+  FREE_TEXT
+  VIDEO
+  FILE_UPLOAD
+  MIXED
+}
+
+enum AssignmentStatus {
+  ASSIGNED
+  IN_PROGRESS
+  SUBMITTED
+  PENDING_GRADE
+  EXPIRED
+  GRADED
+}
+
+enum SavedSearchFrequency {
+  DAILY
+  WEEKLY
+  OFF
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum HiringTeamRole {
+  RECRUITER
+  HIRING_MANAGER
+  INTERVIEWER
+  OBSERVER
+}
+
+enum EmailTemplateKind {
+  INTERVIEW_INVITE
+  REJECT
+  OFFER
+  ASSESSMENT_INVITE
+  CUSTOM
+}
+
+enum EmailSendStatus {
+  SENT
+  FAILED
+  MOCKED
+}
+
+enum EmailSendProvider {
+  RESEND
+  CONSOLE
+  SMTP
+}
+
+enum ReportReason {
+  SPAM
+  FRAUD
+  MISLEADING
+  PROHIBITED
+  DUPLICATE
+  OTHER
+}
+
+// ─── Core ────────────────────────────────────────────────────────────────────
+
+model User {
+  id                          String             @id @default(cuid())
+  phone                       String?            @unique
+  email                       String?            @unique
+  emailVerified               DateTime?
+  name                        String?
+  image                       String?
+  secondaryPhone              String?
+  whatsapp                    String?
+  addressLine                 String?
+  city                        String?
+  stateProvince               String?
+  postcode                    String?
+  cnHash                      String?            @unique
+  role                        Role               @default(USER)
+  isPhoneVerified             Boolean            @default(false)
+  verificationStatus          VerificationStatus @default(UNVERIFIED)
+  hasVerifiedBadge            Boolean            @default(false)
+  docType                     IdentityDocType?
+  isPartner                   Boolean            @default(false)
+  canCreateShop               Boolean            @default(false)
+  hasShopkeeperBadge          Boolean            @default(false)
+  isSuperAdmin                Boolean            @default(false)
+  partnerType                 PartnerType?
+  partnerSuspendedAt          DateTime?
+  bannedAt                    DateTime?
+  banReason                   String?
+  bannedUntil                 DateTime?
+  tokenVersion                Int                @default(0)
+  bannedSections              String[]
+  bannedMarketplaceCategories String[]
+  bannedJobCategories         String[]
+  username                    String?            @unique
+  passwordHash                String?
+  lastSeenAt                  DateTime?
+  defaultRegionId             String?
+  languagePref                String             @default("en")
+  createdAt                   DateTime           @default(now())
+  updatedAt                   DateTime           @updatedAt
+
+  defaultRegion          Region?                @relation("UserDefaultRegion", fields: [defaultRegionId], references: [id])
+  sellerProfile          SellerProfile?
+  employerProfile        EmployerProfile?
+  jobSeekerProfile       JobSeekerProfile?
+  sentMessages           Message[]              @relation("SentMessages")
+  notifications          Notification[]
+  adminActions           AdminActionLog[]       @relation("AdminActions")
+  escrowAsBuyer          EscrowTransaction[]    @relation("EscrowBuyer")
+  escrowAsSeller         EscrowTransaction[]    @relation("EscrowSeller")
+  listingReviews         ListingReview[]        @relation("ReviewAuthor")
+  ownedCompanies         Company[]              @relation("CompanyOwner")
+  postedJobPostings      JobPosting[]           @relation("JobPostingPoster")
+  chatRoomsAsA           ChatRoom[]             @relation("ChatParticipantA")
+  chatRoomsAsB           ChatRoom[]             @relation("ChatParticipantB")
+  accounts               Account[]
+  sessions               Session[]
+  partnerApplication     PartnerApplication?
+  shopApplication        ShopApplication?
+  hiringTeamMemberships  HiringTeam[]
+  candidateNotes         CandidateNote[]        @relation("NoteAuthor")
+  testAssignmentsGiven   TestAssignment[]       @relation("TestAssignedBy")
+  savedSearches          SavedSearch[]
+  searchClicks           SearchClickLog[]
+  sentInvites            InviteToApply[]        @relation("InviteSender")
+  receivedInvites        InviteToApply[]        @relation("InviteCandidate")
+  doNotContact           CandidateDoNotContact?
+  shops                  Shop[]                 @relation("ShopOwner")
+  shopOrders             ShopOrder[]            @relation("CustomerOrders")
+  shopReports            ShopReport[]           @relation("ShopReporter")
+  shopReviews            ShopReview[]           @relation("ShopReviewer")
+  shopFavourites         ShopFavourite[]        @relation("ShopFavourites")
+  jobFavourites          JobFavourite[]         @relation("JobFavourites")
+  savedListings          SavedListing[]
+  listingReports         ListingReport[]        @relation("ListingReporter")
+  sellerReviewsWritten   SellerReview[]         @relation("SellerReviewAuthor")
+  listingQuestionsAsked  ListingQuestion[]      @relation("QuestionAsker")
+
+  @@index([role])
+  @@index([verificationStatus])
+  @@index([createdAt])
+  @@index([bannedAt])
+}
+
+model Region {
+  id       String  @id @default(cuid())
+  name     String
+  nameUr   String
+  city     String
+  country  String  @default("PK")
+  slug     String  @unique
+  parentId String?
+  lat      Float?
+  lng      Float?
+
+  parent      Region?      @relation("RegionChildren", fields: [parentId], references: [id])
+  children    Region[]     @relation("RegionChildren")
+  users       User[]       @relation("UserDefaultRegion")
+  listings    Listing[]
+  jobPostings JobPosting[]
+  companies   Company[]
+  shops       Shop[]       @relation("ShopRegion")
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model ChatRoom {
+  id             String      @id @default(cuid())
+  contextType    ChatContext
+  contextId      String
+  participantAId String
+  participantBId String
+  createdAt      DateTime    @default(now())
+
+  participantA User      @relation("ChatParticipantA", fields: [participantAId], references: [id])
+  participantB User      @relation("ChatParticipantB", fields: [participantBId], references: [id])
+  messages     Message[]
+
+  @@unique([contextType, contextId, participantAId, participantBId])
+  @@index([participantAId, participantBId])
+  @@index([participantBId])
+}
+
+model Message {
+  id        String      @id @default(cuid())
+  roomId    String
+  senderId  String
+  body      String
+  kind      MessageKind @default(TEXT)
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  room   ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender User     @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([roomId, createdAt])
+}
+
+model AdminActionLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  admin User @relation("AdminActions", fields: [adminId], references: [id])
+
+  @@index([adminId, createdAt])
+  @@index([targetType, targetId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  kind      NotificationKind
+  payload   Json
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+// ─── Marketplace ─────────────────────────────────────────────────────────────
+
+model SellerProfile {
+  id                String    @id @default(cuid())
+  userId            String    @unique
+  agentTier         AgentTier @default(NONE)
+  bio               String?
+  areasServed       Json?
+  sellerRatingAvg   Float     @default(0)
+  sellerRatingCount Int       @default(0)
+  responseRate      Float?
+  lastActiveAt      DateTime?
+  badges            String[]
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listings      Listing[]
+  sellerReviews SellerReview[]
+}
+
+model Listing {
+  id                String                   @id @default(cuid())
+  sellerProfileId   String
+  category          String
+  title             String
+  description       String
+  price             Decimal
+  currency          String                   @default("PKR")
+  regionId          String
+  lat               Float?
+  lng               Float?
+  status            ListingStatus            @default(DRAFT)
+  featured          Boolean                  @default(false)
+  expiresAt         DateTime?
+  propertyType      PropertyType?
+  beds              Int?
+  baths             Int?
+  areaValue         Float?
+  areaUnit          String?
+  fbrValuationMin   Decimal?
+  fbrValuationMax   Decimal?
+  videoUrl          String?
+  condition         String?
+  negotiable        Boolean                  @default(true)
+  urgent            Boolean                  @default(false)
+  sellerType        String                   @default("PRIVATE")
+  deliveryAvailable Boolean                  @default(false)
+  deliveryCost      Decimal?
+  viewCount         Int                      @default(0)
+  savedCount        Int                      @default(0)
+  contactCount      Int                      @default(0)
+  renewedAt         DateTime?
+  bumpedAt          DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
+  searchVector      Unsupported("tsvector")?
+
+  sellerProfile      SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  region             Region                @relation(fields: [regionId], references: [id])
+  images             ListingImage[]
+  escrowTransactions EscrowTransaction[]
+  reviews            ListingReview[]
+  savedBy            SavedListing[]
+  questions          ListingQuestion[]
+  reports            ListingReport[]
+  priceHistory       ListingPriceHistory[]
+
+  @@index([status, regionId, createdAt])
+  @@index([status, featured])
+  @@index([status, bumpedAt])
+  @@index([sellerProfileId, status])
+}
+
+model ListingImage {
+  id        String @id @default(cuid())
+  listingId String
+  url       String
+  order     Int
+  width     Int
+  height    Int
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, order])
+}
+
+model EscrowTransaction {
+  id         String       @id @default(cuid())
+  listingId  String
+  buyerId    String
+  sellerId   String
+  amount     Decimal
+  currency   String       @default("PKR")
+  status     EscrowStatus @default(HELD)
+  createdAt  DateTime     @default(now())
+  releasedAt DateTime?
+  refundedAt DateTime?
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyer   User    @relation("EscrowBuyer", fields: [buyerId], references: [id])
+  seller  User    @relation("EscrowSeller", fields: [sellerId], references: [id])
+
+  @@index([buyerId, listingId])
+  @@index([sellerId])
+  @@index([listingId])
+}
+
+model ListingReview {
+  id        String   @id @default(cuid())
+  listingId String
+  authorId  String
+  rating    Int
+  body      String?
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  author  User    @relation("ReviewAuthor", fields: [authorId], references: [id])
+
+  @@unique([listingId, authorId])
+}
+
+model SellerReview {
+  id              String   @id @default(cuid())
+  sellerProfileId String
+  authorId        String
+  rating          Int
+  body            String?  @db.VarChar(1000)
+  transactionRef  String?
+  createdAt       DateTime @default(now())
+
+  sellerProfile SellerProfile @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  author        User          @relation("SellerReviewAuthor", fields: [authorId], references: [id])
+
+  @@unique([sellerProfileId, authorId, transactionRef])
+}
+
+model SavedListing {
+  id        String   @id @default(cuid())
+  userId    String
+  listingId String
+  savedAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId, savedAt])
+}
+
+model ListingQuestion {
+  id         String    @id @default(cuid())
+  listingId  String
+  askerId    String
+  question   String    @db.VarChar(500)
+  answer     String?   @db.VarChar(1000)
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  asker   User    @relation("QuestionAsker", fields: [askerId], references: [id])
+
+  @@index([listingId, createdAt])
+}
+
+model ListingReport {
+  id         String       @id @default(cuid())
+  listingId  String
+  reporterId String
+  reason     ReportReason
+  details    String?      @db.VarChar(500)
+  resolved   Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter User    @relation("ListingReporter", fields: [reporterId], references: [id])
+
+  @@unique([listingId, reporterId])
+  @@index([resolved, createdAt])
+}
+
+model ListingPriceHistory {
+  id        String   @id @default(cuid())
+  listingId String
+  oldPrice  Decimal
+  newPrice  Decimal
+  changedAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@index([listingId, changedAt])
+}
+
+// ─── Jobs ────────────────────────────────────────────────────────────────────
+
+model Company {
+  id               String                   @id @default(cuid())
+  ownerId          String
+  name             String
+  industry         String?
+  size             String?
+  websiteUrl       String?
+  logoUrl          String?
+  regionId         String
+  verifiedEmployer Boolean                  @default(false)
+  jobPlanKey       String                   @default("FREE")
+  jobPostLimit     Int                      @default(3)
+  jobPlanExpiresAt DateTime?
+  jobPostCredits   Int                      @default(0)
+  createdAt        DateTime                 @default(now())
+  searchVector     Unsupported("tsvector")?
+
+  owner            User              @relation("CompanyOwner", fields: [ownerId], references: [id])
+  region           Region            @relation(fields: [regionId], references: [id])
+  employerProfiles EmployerProfile[]
+  jobPostings      JobPosting[]
+  pipelineStages   PipelineStage[]
+  candidateTags    CandidateTag[]
+  emailTemplates   EmailTemplate[]
+  testTemplates    TestTemplate[]
+  invitesSent      InviteToApply[]
+
+  @@index([ownerId])
+}
+
+model EmployerProfile {
+  id            String  @id @default(cuid())
+  userId        String  @unique
+  companyId     String
+  roleAtCompany String?
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+model JobSeekerProfile {
+  id                String  @id @default(cuid())
+  userId            String  @unique
+  headline          String?
+  summary           String?
+  currentRoleTitle  String?
+  openToWork        Boolean @default(true)
+  resumeUrl         String?
+  expectedSalaryMin Int?
+  expectedSalaryMax Int?
+  currency          String?
+
+  recruiterDiscoverable    Boolean     @default(false)
+  preferredRemoteType      RemoteType?
+  preferredRegionIds       Json        @default("[]")
+  doNotRecommendCompanyIds Json        @default("[]")
+
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications    Application[]       @relation("JobSeekerApplications")
+  jobAlerts       JobAlert[]
+  resumeParsed    ResumeParsed?
+  recommendations JobRecommendation[]
+}
+
+model ResumeParsed {
+  id                 String   @id @default(cuid())
+  jobSeekerProfileId String   @unique
+  source             String   @default("UPLOAD")
+  rawText            String
+  extracted          Json?
+  parsedAt           DateTime @default(now())
+
+  jobSeekerProfile JobSeekerProfile @relation(fields: [jobSeekerProfileId], references: [id], onDelete: Cascade)
+}
+
+model JobPosting {
+  id               String                   @id @default(cuid())
+  companyId        String
+  postedByUserId   String
+  title            String
+  description      String
+  regionId         String
+  remoteType       RemoteType               @default(ONSITE)
+  employmentType   EmploymentType?
+  experienceLevel  ExperienceLevel?
+  salaryMin        Int?
+  salaryMax        Int?
+  currency         String                   @default("PKR")
+  country          String?
+  city             String?
+  postCode         String?
+  companyAddress   String?
+  status           JobStatus                @default(DRAFT)
+  expiresAt        DateTime?
+  requiredSkills   Json                     @default("[]")
+  niceToHaveSkills Json                     @default("[]")
+  requiredKeywords Json                     @default("[]")
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  searchVector     Unsupported("tsvector")?
+
+  company          Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  postedBy         User                @relation("JobPostingPoster", fields: [postedByUserId], references: [id])
+  region           Region              @relation(fields: [regionId], references: [id])
+  applications     Application[]
+  hiringTeam       HiringTeam[]
+  candidateMatches CandidateMatch[]
+  recommendations  JobRecommendation[]
+  invites          InviteToApply[]
+  favourites       JobFavourite[]
+  analyticsEvents  JobAnalyticsEvent[]
+
+  @@index([status, regionId, createdAt])
+  @@index([companyId, status])
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  jobPostingId    String
+  jobSeekerId     String
+  applicantUserId String?
+  resumeUrl       String
+  coverLetter     String?
+  status          ApplicationStatus @default(APPLIED)
+  currentStageId  String?
+  createdAt       DateTime          @default(now())
+
+  jobPosting      JobPosting       @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  jobSeeker       JobSeekerProfile @relation("JobSeekerApplications", fields: [jobSeekerId], references: [id], onDelete: Cascade)
+  currentStage    PipelineStage?   @relation("ApplicationStage", fields: [currentStageId], references: [id])
+  notes           CandidateNote[]
+  applicationTags ApplicationTag[]
+  emailsSent      EmailSendLog[]
+  candidateMatch  CandidateMatch?
+  testAssignments TestAssignment[]
+
+  @@unique([jobPostingId, jobSeekerId])
+  @@index([jobSeekerId, createdAt])
+}
+
+model CandidateMatch {
+  id                String   @id @default(cuid())
+  jobPostingId      String
+  applicationId     String   @unique
+  score             Int
+  requiredMatched   Int
+  requiredTotal     Int
+  niceToHaveMatched Int
+  niceToHaveTotal   Int
+  keywordMatched    Int
+  keywordTotal      Int
+  matchedTerms      Json
+  missedTerms       Json
+  computedAt        DateTime @default(now())
+
+  jobPosting  JobPosting  @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@unique([jobPostingId, applicationId])
+  @@index([jobPostingId, score])
+}
+
+model JobAlert {
+  id          String   @id @default(cuid())
+  jobSeekerId String
+  queryJson   Json
+  frequency   String   @default("daily")
+  createdAt   DateTime @default(now())
+
+  jobSeeker JobSeekerProfile @relation(fields: [jobSeekerId], references: [id], onDelete: Cascade)
+}
+
+model PipelineStage {
+  id         String   @id @default(cuid())
+  companyId  String
+  name       String
+  order      Int
+  color      String   @default("#6B7280")
+  isInitial  Boolean  @default(false)
+  isHired    Boolean  @default(false)
+  isRejected Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications Application[] @relation("ApplicationStage")
+
+  @@unique([companyId, order])
+  @@index([companyId])
+}
+
+model HiringTeam {
+  id           String         @id @default(cuid())
+  jobPostingId String
+  userId       String
+  role         HiringTeamRole
+  addedAt      DateTime       @default(now())
+
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([jobPostingId, userId])
+  @@index([jobPostingId])
+}
+
+model CandidateNote {
+  id            String   @id @default(cuid())
+  applicationId String
+  authorId      String
+  body          String
+  mentions      Json?
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  author      User        @relation("NoteAuthor", fields: [authorId], references: [id])
+
+  @@index([applicationId, createdAt])
+}
+
+model CandidateTag {
+  id        String @id @default(cuid())
+  companyId String
+  name      String
+  color     String @default("#6B7280")
+
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applicationTags ApplicationTag[]
+
+  @@unique([companyId, name])
+}
+
+model ApplicationTag {
+  id            String @id @default(cuid())
+  applicationId String
+  tagId         String
+
+  application Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  tag         CandidateTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, tagId])
+}
+
+model EmailTemplate {
+  id        String            @id @default(cuid())
+  companyId String
+  name      String
+  subject   String
+  body      String
+  kind      EmailTemplateKind @default(CUSTOM)
+  createdAt DateTime          @default(now())
+
+  company  Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sendLogs EmailSendLog[]
+}
+
+model EmailSendLog {
+  id            String            @id @default(cuid())
+  applicationId String?
+  templateId    String?
+  sentByUserId  String
+  toEmail       String
+  subject       String
+  body          String
+  status        EmailSendStatus
+  provider      EmailSendProvider
+  sentAt        DateTime          @default(now())
+
+  application Application?   @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  template    EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId])
+  @@index([sentAt])
+}
+
+// ─── NextAuth Adapter ─────────────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Partner ──────────────────────────────────────────────────────────────────
+
+model PartnerApplication {
+  id           String                   @id @default(cuid())
+  userId       String                   @unique
+  partnerType  PartnerType
+  businessName String?
+  website      String?
+  description  String
+  status       PartnerApplicationStatus @default(PENDING)
+  reviewedAt   DateTime?
+  reviewedById String?
+  reason       String?
+  createdAt    DateTime                 @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ShopApplication {
+  id           String                   @id @default(cuid())
+  userId       String                   @unique
+  businessName String?
+  description  String
+  status       PartnerApplicationStatus @default(PENDING)
+  reviewedAt   DateTime?
+  reviewedById String?
+  reason       String?
+  createdAt    DateTime                 @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Assessments ─────────────────────────────────────────────────────────────
+
+model TestTemplate {
+  id                  String   @id @default(cuid())
+  companyId           String
+  name                String
+  description         String?
+  kind                TestKind @default(MCQ)
+  durationMin         Int
+  passingScorePercent Int?
+  isPublished         Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  questions   TestQuestion[]
+  assignments TestAssignment[]
+
+  @@index([companyId, isPublished])
+}
+
+model TestQuestion {
+  id         String   @id @default(cuid())
+  templateId String
+  order      Int
+  kind       TestKind @default(MCQ)
+  body       String
+  points     Int      @default(1)
+  metadata   Json
+
+  template    TestTemplate     @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  submissions TestSubmission[]
+
+  @@index([templateId, order])
+}
+
+model TestAssignment {
+  id               String           @id @default(cuid())
+  applicationId    String
+  templateId       String
+  assignedByUserId String
+  dueAt            DateTime
+  status           AssignmentStatus @default(ASSIGNED)
+  startedAt        DateTime?
+  submittedAt      DateTime?
+  scorePercent     Float?
+  autoGraded       Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+
+  application Application      @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  template    TestTemplate     @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  assignedBy  User             @relation("TestAssignedBy", fields: [assignedByUserId], references: [id])
+  submissions TestSubmission[]
+  session     TestSession?
+
+  @@index([applicationId, status])
+}
+
+model TestSubmission {
+  id             String    @id @default(cuid())
+  assignmentId   String
+  questionId     String
+  answer         Json
+  autoScore      Float?
+  manualScore    Float?
+  graderNotes    String?
+  gradedByUserId String?
+  gradedAt       DateTime?
+
+  assignment TestAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  question   TestQuestion   @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, questionId])
+}
+
+model TestSession {
+  id              String   @id @default(cuid())
+  assignmentId    String   @unique
+  startedAt       DateTime @default(now())
+  endsAt          DateTime
+  focusLossCount  Int      @default(0)
+  fullscreenExits Int      @default(0)
+  ipAddress       String?
+  userAgent       String?
+
+  assignment TestAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+}
+
+// ─── Phase 26: Saved Searches + Click Logging ─────────────────────────────────
+
+model SavedSearch {
+  id         String               @id @default(cuid())
+  userId     String
+  vertical   String
+  name       String
+  queryJson  Json
+  frequency  SavedSearchFrequency @default(OFF)
+  lastSentAt DateTime?
+  createdAt  DateTime             @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([frequency, lastSentAt])
+}
+
+model SearchClickLog {
+  id          String   @id @default(cuid())
+  userId      String?
+  query       String
+  vertical    String
+  clickedId   String
+  clickedType String
+  position    Int
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([clickedId, createdAt])
+  @@index([userId, createdAt])
+}
+
+// ─── Phase 27: Job Recommendations ───────────────────────────────────────────
+
+model JobRecommendation {
+  id           String    @id @default(cuid())
+  jobSeekerId  String
+  jobPostingId String
+  score        Float
+  reasons      Json
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  jobSeeker  JobSeekerProfile @relation(fields: [jobSeekerId], references: [id], onDelete: Cascade)
+  jobPosting JobPosting       @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+
+  @@unique([jobSeekerId, jobPostingId])
+  @@index([jobSeekerId])
+}
+
+// ─── Phase 28: Invite to Apply ───────────────────────────────────────────────
+
+model InviteToApply {
+  id              String       @id @default(cuid())
+  companyId       String
+  jobPostingId    String
+  senderUserId    String
+  candidateUserId String
+  message         String?
+  status          InviteStatus @default(PENDING)
+  sentAt          DateTime     @default(now())
+  respondedAt     DateTime?
+  expiresAt       DateTime
+
+  company    Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  sender     User       @relation("InviteSender", fields: [senderUserId], references: [id])
+  candidate  User       @relation("InviteCandidate", fields: [candidateUserId], references: [id])
+
+  @@unique([jobPostingId, candidateUserId])
+  @@index([candidateUserId, status, sentAt])
+  @@index([companyId, sentAt])
+}
+
+model CandidateDoNotContact {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Shops ────────────────────────────────────────────────────────────────────
+
+model Plan {
+  id                  String  @id @default(cuid())
+  key                 PlanKey @unique
+  name                String
+  priceMonthly        Decimal
+  currency            String  @default("PKR")
+  maxShops            Int
+  maxProducts         Int
+  maxImagesPerProduct Int
+  featuredPlacement   Boolean @default(false)
+  analytics           Boolean @default(false)
+  customBanner        Boolean @default(false)
+}
+
+model Shop {
+  id           String                   @id @default(cuid())
+  ownerUserId  String
+  name         String
+  slug         String                   @unique
+  category     String
+  type         String
+  description  String
+  addressLine  String
+  regionId     String
+  countryCode  String                   @default("PK")
+  website      String?
+  contactPhone String?
+  lat          Float?
+  lng          Float?
+  status       ShopStatus               @default(DRAFT)
+  verifiedShop Boolean                  @default(false)
+  featured     Boolean                  @default(false)
+  billingMode    ShopBillingMode        @default(SUBSCRIPTION)
+  commissionRate Decimal?               @db.Decimal(5, 2)
+  bannerUrl    String?
+  searchVector Unsupported("tsvector")?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  // Payment & ordering
+  bankName          String?
+  bankAccountTitle  String?
+  bankAccountNumber String?
+  jazzcashNumber    String?
+  easipaisaNumber   String?
+  acceptsCash       Boolean @default(false)
+  acceptsDelivery   Boolean @default(false)
+  deliveryNotes     String?
+  workingHours      Json?
+
+  owner        User                 @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  region       Region               @relation("ShopRegion", fields: [regionId], references: [id])
+  images       ShopImage[]
+  products     ShopProduct[]
+  subscription Subscription?
+  analytics    ShopAnalyticsEvent[]
+  orders       ShopOrder[]
+  reports      ShopReport[]
+  reviews      ShopReview[]
+  favourites   ShopFavourite[]
+  commissionLedger CommissionLedgerEntry[]
+
+  @@index([status, regionId, featured, createdAt])
+  @@index([ownerUserId, status])
+}
+
+model CommissionLedgerEntry {
+  id          String              @id @default(cuid())
+  shopId      String
+  orderId     String?             @unique
+  type        CommissionEntryType
+  amount      Decimal             @db.Decimal(12, 2)
+  rate        Decimal?            @db.Decimal(5, 2)
+  orderTotal  Decimal?            @db.Decimal(12, 2)
+  note        String?
+  createdById String?
+  createdAt   DateTime            @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, createdAt])
+}
+
+model ShopImage {
+  id     String        @id @default(cuid())
+  shopId String
+  url    String
+  kind   ShopImageKind
+  order  Int
+  width  Int
+  height Int
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, kind])
+}
+
+model ShopProduct {
+  id           String                   @id @default(cuid())
+  shopId       String
+  name         String
+  description  String?
+  priceMin     Decimal?
+  priceMax     Decimal?
+  currency     String                   @default("PKR")
+  order        Int                      @default(0)
+  isHidden     Boolean                  @default(false)
+  searchVector Unsupported("tsvector")?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  inStock    Boolean @default(true)
+  stockCount Int?
+
+  shop       Shop               @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  images     ShopProductImage[]
+  orderItems ShopOrderItem[]
+
+  @@index([shopId, isHidden, order])
+}
+
+model ShopProductImage {
+  id        String @id @default(cuid())
+  productId String
+  url       String
+  order     Int
+  width     Int
+  height    Int
+
+  product ShopProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, order])
+}
+
+model Subscription {
+  id                String             @id @default(cuid())
+  shopId            String             @unique
+  planKey           PlanKey
+  status            SubscriptionStatus @default(NONE)
+  provider          String
+  externalRef       String?
+  startedAt         DateTime?
+  currentPeriodEnd  DateTime?
+  cancelAtPeriodEnd Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+}
+
+model ShopAnalyticsEvent {
+  id        String             @id @default(cuid())
+  shopId    String
+  kind      AnalyticsEventKind
+  productId String?
+  day       DateTime           @db.Date
+  count     Int                @default(1)
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, day])
+}
+
+model ProcessedWebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique
+  provider    String
+  processedAt DateTime @default(now())
+
+  @@index([processedAt])
+}
+
+// ─── Shop commerce ────────────────────────────────────────────────────────────
+
+model ShopOrder {
+  id              String        @id @default(cuid())
+  shopId          String
+  customerId      String
+  deliveryType    OrderDelivery
+  paymentMethod   OrderPayment
+  deliveryAddress String?
+  customerNote    String?
+  screenshotUrl   String?
+  status          OrderStatus   @default(PENDING)
+  totalAmount     Decimal
+  currency        String        @default("PKR")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  shop     Shop            @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  customer User            @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Cascade)
+  items    ShopOrderItem[]
+
+  @@index([shopId, status, createdAt])
+  @@index([customerId, createdAt])
+}
+
+model ShopOrderItem {
+  id            String  @id @default(cuid())
+  orderId       String
+  productId     String
+  name          String
+  priceSnapshot Decimal
+  quantity      Int     @default(1)
+
+  order   ShopOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product ShopProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model ShopReport {
+  id         String           @id @default(cuid())
+  shopId     String
+  reporterId String
+  reason     ShopReportReason
+  details    String?
+  status     ShopReportStatus @default(OPEN)
+  createdAt  DateTime         @default(now())
+
+  shop     Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  reporter User @relation("ShopReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@index([shopId, status])
+  @@index([status, createdAt])
+}
+
+model ShopReview {
+  id        String   @id @default(cuid())
+  shopId    String
+  authorId  String
+  orderId   String?
+  rating    Int
+  body      String?
+  createdAt DateTime @default(now())
+
+  shop   Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  author User @relation("ShopReviewer", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, authorId])
+  @@index([shopId, createdAt])
+}
+
+model ShopFavourite {
+  id        String   @id @default(cuid())
+  shopId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  user User @relation("ShopFavourites", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([shopId, userId])
+  @@index([userId, createdAt])
+}
+
+model JobFavourite {
+  id           String   @id @default(cuid())
+  jobPostingId String
+  userId       String
+  createdAt    DateTime @default(now())
+
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+  user       User       @relation("JobFavourites", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([jobPostingId, userId])
+  @@index([userId, createdAt])
+}
+
+model JobAnalyticsEvent {
+  id           String                @id @default(cuid())
+  jobPostingId String
+  kind         JobAnalyticsEventKind
+  day          DateTime              @db.Date
+  count        Int                   @default(1)
+
+  jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
+
+  @@index([jobPostingId, day])
+}
+
+// ─── Error capture ────────────────────────────────────────────────────────────
+
+enum ErrorSource {
+  CLIENT
+  SERVER
+}
+
+enum ErrorLevel {
+  ERROR
+  WARN
+  DEAD_CLICK
+}
+
+enum ErrorStatus {
+  OPEN
+  RESOLVED
+  IGNORED
+}
+
+model ErrorLog {
+  id              String      @id @default(cuid())
+  fingerprint     String      @unique
+  source          ErrorSource
+  level           ErrorLevel  @default(ERROR)
+  message         String
+  stack           String?
+  route           String?
+  httpMethod      String?
+  httpStatus      Int?
+  requestPath     String?
+  component       String?
+  elementLabel    String?
+  elementSelector String?
+  userRole        String?
+  sessionHash     String?
+  breadcrumbs     Json?
+  userAgent       String?
+  appVersion      String?
+  count           Int         @default(1)
+  firstSeenAt     DateTime    @default(now())
+  lastSeenAt      DateTime    @default(now())
+  status          ErrorStatus @default(OPEN)
+  createdAt       DateTime    @default(now())
+
+  @@index([status, level, lastSeenAt(sort: Desc)])
+  @@index([route])
+  @@index([lastSeenAt(sort: Desc)])
+}

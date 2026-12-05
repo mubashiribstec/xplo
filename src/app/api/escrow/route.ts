@@ -1,0 +1,76 @@
+import { type NextRequest } from "next/server";
+import { z } from "zod";
+import { ok, err, parseError } from "@/lib/http";
+import { getSession, getUserId } from "@/core/auth/session";
+import { prisma } from "@/lib/prisma";
+import { rateLimit } from "@/lib/rate-limit";
+
+const schema = z.object({
+  listingId: z.string().min(1).max(64),
+});
+
+export async function POST(req: NextRequest) {
+  try {
+    const session = await getSession();
+    if (!session) return err("Unauthorized", 401);
+    const buyerId = getUserId(session);
+
+    // Escrows lock a listing, so cap how many a user can open.
+    const limited = await rateLimit(`escrow:create:${buyerId}`, 5, 3600);
+    if (!limited.allowed) return err("Too many requests", 429);
+
+    const body = await req.json() as unknown;
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) return err("Validation error", 422, parsed.error.flatten().fieldErrors);
+
+    const { listingId } = parsed.data;
+
+    const listing = await prisma.listing.findUnique({
+      where: { id: listingId },
+      include: {
+        sellerProfile: {
+          select: { user: { select: { id: true } } },
+        },
+      },
+    });
+
+    if (!listing) return err("Listing not found", 404);
+    if (listing.status !== "ACTIVE") return err("Listing is not active", 422);
+
+    const sellerId = listing.sellerProfile.user.id;
+    if (buyerId === sellerId) return err("Cannot escrow your own listing", 422);
+
+    const existing = await prisma.escrowTransaction.findFirst({
+      where: { listingId, status: { in: ["HELD", "DISPUTED"] } },
+    });
+    if (existing) return err("An active escrow already exists for this listing", 422);
+
+    let escrow;
+    try {
+      escrow = await prisma.escrowTransaction.create({
+        data: {
+          listingId,
+          buyerId,
+          sellerId,
+          amount: listing.price,
+          currency: listing.currency,
+        },
+        select: { id: true, status: true, amount: true, currency: true },
+      });
+    } catch (e) {
+      // Partial unique index (listingId WHERE status='HELD') backstops the
+      // findFirst check above against concurrent creates.
+      if (e && typeof e === "object" && (e as { code?: string }).code === "P2002") {
+        return err("An active escrow already exists for this listing", 422);
+      }
+      throw e;
+    }
+
+    return ok(
+      { escrow: { id: escrow.id, status: escrow.status, amount: escrow.amount.toString(), currency: escrow.currency } },
+      201
+    );
+  } catch (e) {
+    return parseError(e);
+  }
+}
