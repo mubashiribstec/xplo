@@ -1,5 +1,6 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
+import Resend from "next-auth/providers/resend";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
@@ -7,6 +8,8 @@ import { verifyPassword } from "@/lib/password";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/client-ip";
 import { sessionUserFromToken } from "./session-user";
+import { signInMethods } from "./sign-in-methods";
+import { getEmailClient } from "@/core/adapters/email";
 
 /** How long after passing /admin/2fa the session may pick the result up. */
 const MFA_HANDOFF_SECS = 120;
@@ -25,12 +28,34 @@ function normalizeRole(role: string): string {
 
 const providers: NextAuthConfig["providers"] = [];
 
+const methods = signInMethods();
+
 // Google provider — only active when credentials are configured
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+if (methods.google) {
   providers.push(
     Google({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    })
+  );
+}
+
+// Email sign-in link — only active when the app can send mail (Resend).
+// The link is sent through the app's own mail client, so it uses EMAIL_FROM.
+if (methods.email) {
+  providers.push(
+    Resend({
+      apiKey: process.env.RESEND_API_KEY,
+      from: process.env.EMAIL_FROM ?? "noreply@xplosale.com",
+      maxAge: 30 * 60,
+      async sendVerificationRequest({ identifier, url }) {
+        const result = await getEmailClient().send({
+          to: identifier,
+          subject: "Your Xplosale sign-in link",
+          html: signInEmailHtml(url),
+        });
+        if (result.status === "FAILED") throw new Error("Could not send the sign-in email");
+      },
     })
   );
 }
@@ -79,6 +104,16 @@ providers.push(
   })
 );
 
+function signInEmailHtml(url: string): string {
+  const safeUrl = url.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1a1613">
+  <h1 style="font-size:20px;margin:0 0 12px">Sign in to Xplosale</h1>
+  <p style="font-size:15px;line-height:1.5;margin:0 0 20px">Click the button to sign in. The link works once and expires in 30 minutes.</p>
+  <p style="margin:0 0 24px"><a href="${safeUrl}" style="display:inline-block;background:#A04E37;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Sign in</a></p>
+  <p style="font-size:13px;color:#6B6258;line-height:1.5;margin:0">If you didn't ask for this, you can ignore this email.</p>
+</div>`;
+}
+
 const REFRESH_SECS = 300;
 const ADMIN_REFRESH_SECS = 30;
 
@@ -93,6 +128,7 @@ export const authConfig: NextAuthConfig = {
   pages: {
     signIn: "/login",
     error: "/login",
+    verifyRequest: "/login?sent=1",
   },
   logger: {
     error(err) {

@@ -93,7 +93,7 @@ export default function GlobalSearchBar({ placeholder = "Search...", initialQ = 
       setOpen(false);
     } else if (e.key === "Enter" && value.trim().length >= 2) {
       setOpen(false);
-      router.push(`/search?q=${encodeURIComponent(value.trim())}`);
+      router.push(`/m?q=${encodeURIComponent(value.trim())}`);
     }
   }
 
@@ -205,7 +205,7 @@ export default function GlobalSearchBar({ placeholder = "Search...", initialQ = 
           {value.trim().length >= 2 && (
             <div className="border-t border-gray-100">
               <Link
-                href={`/search?q=${encodeURIComponent(value.trim())}`}
+                href={`/m?q=${encodeURIComponent(value.trim())}`}
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-center gap-2 px-4 py-3 text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
               >

@@ -13,10 +13,10 @@ import { MARKETPLACE_CATEGORIES, toMarketplaceCategory } from "@/lib/marketplace
 export const metadata: Metadata = {
   title: "Marketplace — Xplosale",
   description:
-    "Browse thousands of verified listings across Pakistan. Buy and sell with confidence — identity-verified sellers and dispute support.",
+    "Browse listings across Pakistan, filter by city, price and category, and message the seller directly.",
   openGraph: {
     title: "Marketplace — Xplosale",
-    description: "Verified listings across Pakistan. Identity-verified sellers and dispute support.",
+    description: "Listings across Pakistan. Filter by city, price and category, and message the seller directly.",
     type: "website",
   },
   alternates: { canonical: "/m" },
@@ -103,7 +103,24 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
     countWhere.price = priceFilter;
   }
 
-  const total = await prisma.listing.count({ where: countWhere as Prisma.ListingWhereInput });
+  const q = sp.q?.trim() ?? "";
+  const now = new Date();
+  // Searching from the header lands here; say when jobs or shops match too.
+  const [total, jobMatches, shopMatches] = await Promise.all([
+    prisma.listing.count({ where: countWhere as Prisma.ListingWhereInput }),
+    q.length >= 2
+      ? prisma.jobPosting.count({
+          where: {
+            status: "ACTIVE",
+            title: { contains: q, mode: "insensitive" },
+            OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+          },
+        })
+      : 0,
+    q.length >= 2
+      ? prisma.shop.count({ where: { status: "ACTIVE", name: { contains: q, mode: "insensitive" } } })
+      : 0,
+  ]);
   const pages = Math.ceil(total / PAGE_SIZE);
 
   // Map ListingHit to the shape MarketplaceShell / ListingCard expects
@@ -150,6 +167,22 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
               Post a listing →
             </Link>
           </div>
+        </div>
+      )}
+      {(jobMatches > 0 || shopMatches > 0) && (
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "12px clamp(16px,4vw,32px) 0" }}>
+          <p data-testid="other-matches" style={{ margin: 0, fontSize: 14, color: "var(--ink-soft)", fontFamily: "var(--body)", display: "flex", gap: 14, flexWrap: "wrap" }}>
+            {jobMatches > 0 && (
+              <Link href={`/jobs?keyword=${encodeURIComponent(q)}`} style={{ color: "var(--clay-text)", fontWeight: 700 }}>
+                {jobMatches === 1 ? "1 job" : `${jobMatches} jobs`} also match “{q}” →
+              </Link>
+            )}
+            {shopMatches > 0 && (
+              <Link href={`/shops?q=${encodeURIComponent(q)}`} style={{ color: "var(--clay-text)", fontWeight: 700 }}>
+                {shopMatches === 1 ? "1 shop" : `${shopMatches} shops`} also match “{q}” →
+              </Link>
+            )}
+          </p>
         </div>
       )}
       <MarketplaceShell
