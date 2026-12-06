@@ -11,16 +11,19 @@ const log: ("query" | "error" | "warn")[] =
 
 /**
  * One client per server process (Docker) or per warm function instance
- * (Vercel). On Vercel with Supabase, DATABASE_URL should be the transaction
- * pooler URL (port 6543) so many short-lived instances share few connections;
- * `max` keeps each instance's pool small for the same reason.
+ * (Vercel, AWS Amplify). On serverless hosts with Supabase, DATABASE_URL
+ * should be the transaction pooler URL (port 6543) so many short-lived
+ * instances share few connections; `max` keeps each instance's pool small for
+ * the same reason.
  */
+const SERVERLESS = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
 function createPrismaClient(): PrismaClient {
   const connectionString = process.env.DATABASE_URL!;
   const adapter = new PrismaPg({
     connectionString,
     ssl: sslForDatabaseUrl(connectionString),
-    max: process.env.VERCEL ? 5 : 10,
+    max: SERVERLESS ? 5 : 10,
   });
   return new PrismaClient({ adapter, log });
 }

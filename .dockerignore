@@ -15,3 +15,4 @@ e2e/report
 e2e/.auth
 *.log
 README.md
+.pnpm-store

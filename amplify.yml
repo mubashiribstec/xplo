@@ -1,0 +1,32 @@
+# AWS Amplify Hosting build settings (Next.js SSR).
+#
+# A file in the repository takes precedence over the build settings stored in
+# the Amplify console. The project uses pnpm (pnpm-lock.yaml); there is no
+# package-lock.json, so `npm ci` cannot be used.
+#
+# Amplify makes the console's environment variables available during the
+# build, but Next.js server code only sees them at runtime if they are written
+# to .env.production before `next build` — that is what the grep line does.
+# It copies only the variables this app reads (see src/lib/env.ts).
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22 && nvm use 22
+        - corepack enable
+        - corepack prepare pnpm@10.34.6 --activate
+        - pnpm config set store-dir .pnpm-store
+        - pnpm install --frozen-lockfile
+    build:
+      commands:
+        - env | grep -E '^(DATABASE_URL|DIRECT_URL|NEXTAUTH_|AUTH_|SESSION_MAX_AGE_DAYS|STORAGE_|BLOB_READ_WRITE_TOKEN|SUPABASE_|UPSTASH_|CNIC_HASH_SALT|CRON_SECRET|RECOMMENDATION_|ADMIN_|INVITE_TO_APPLY_|SEARCH_|GOOGLE_CLIENT_|EMAIL_|RESEND_API_KEY|PAYMENT_|PREMIUM_PRICE_PKR|DEFAULT_COMMISSION_RATE_PCT|BILLING_|NEXT_PUBLIC_|LOG_|EXPORT_DIR|ERRORLOG_RETENTION_DAYS|ALERT_WEBHOOK_URL|TRUSTED_IP_HEADER)' >> .env.production || true
+        - pnpm build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .pnpm-store/**/*
+      - .next/cache/**/*

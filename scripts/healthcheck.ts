@@ -1,46 +1,56 @@
 /**
- * Phase 2 provisioning healthcheck.
- * Run: pnpm tsx scripts/healthcheck.ts
+ * Deployment healthcheck: can this environment reach what the app needs?
+ * Run: pnpm healthcheck   (reads .env when there is one)
  *
- * Checks:
- *  1. Prisma → Supabase Postgres (raw query)
- *  2. AWS SDK v3 → headBucket on xplosale-public  (expects: public-read)
- *  3. AWS SDK v3 → headBucket on xplosale-private (expects: no public access)
- *  4. ioredis → PING Upstash Redis (expects: PONG)
+ *  1. Postgres, through the same Prisma adapter the app uses
+ *  2. File storage for the configured STORAGE_MODE (local / blob / s3)
+ *  3. Redis, when UPSTASH_REDIS_URL is set (optional: the app falls back to
+ *     per-instance memory without it)
+ *
+ * Exits 1 if a required check fails.
  */
 
-import "dotenv/config";
+import { existsSync, accessSync, mkdirSync, constants } from "node:fs";
+import path from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { S3Client, HeadBucketCommand, GetBucketAclCommand } from "@aws-sdk/client-s3";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { S3Client, HeadBucketCommand } from "@aws-sdk/client-s3";
 import Redis from "ioredis";
+import { sslForDatabaseUrl } from "../src/lib/db-ssl";
 
-const PASS = "✅";
-const FAIL = "❌";
-const WARN = "⚠️ ";
+if (existsSync(".env")) process.loadEnvFile(".env");
 
 let exitCode = 0;
 
 function pass(label: string, detail = "") {
-  console.log(`  ${PASS}  ${label}${detail ? `  — ${detail}` : ""}`);
+  console.log(`  ✅  ${label}${detail ? `  — ${detail}` : ""}`);
 }
 
 function fail(label: string, err: unknown) {
-  console.log(`  ${FAIL}  ${label}  — ${err instanceof Error ? err.message : String(err)}`);
+  console.log(`  ❌  ${label}  — ${err instanceof Error ? err.message : String(err)}`);
   exitCode = 1;
 }
 
-function warn(label: string, detail: string) {
-  console.log(`  ${WARN}  ${label}  — ${detail}`);
+function skip(label: string, detail: string) {
+  console.log(`  ➖  ${label}  — ${detail}`);
 }
 
-// ─── 1. Prisma / Postgres ─────────────────────────────────────────────────────
-
-async function checkPrisma() {
-  console.log("\n[1] Prisma → Supabase Postgres");
-  const prisma = new PrismaClient();
+async function checkDatabase() {
+  console.log("\n[1] Postgres");
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    fail("DATABASE_URL", "not set");
+    return;
+  }
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString, ssl: sslForDatabaseUrl(connectionString), max: 1 }),
+  });
   try {
-    const result = await prisma.$queryRaw<[{ now: Date }]>`SELECT NOW() as now`;
-    pass("Connected", `server time = ${result[0].now.toISOString()}`);
+    const [row] = await prisma.$queryRaw<[{ now: Date }]>`SELECT NOW() AS now`;
+    pass("Connected", `server time ${row.now.toISOString()}`);
+    const regions = await prisma.region.count();
+    if (regions > 0) pass("Reference data", `${regions} regions`);
+    else fail("Reference data", "no regions — run `pnpm db:deploy`");
   } catch (e) {
     fail("Connection failed", e);
   } finally {
@@ -48,126 +58,86 @@ async function checkPrisma() {
   }
 }
 
-// ─── 2 & 3. Supabase Storage (S3) ────────────────────────────────────────────
-
 async function checkStorage() {
-  console.log("\n[2 & 3] AWS SDK v3 → Supabase Storage");
+  const mode = process.env.STORAGE_MODE ?? "local";
+  console.log(`\n[2] File storage (STORAGE_MODE=${mode})`);
 
-  const endpoint = process.env.SUPABASE_S3_ENDPOINT;
-  const region = process.env.SUPABASE_S3_REGION ?? "ap-southeast-1";
-  const accessKeyId = process.env.SUPABASE_S3_ACCESS_KEY;
-  const secretAccessKey = process.env.SUPABASE_S3_SECRET_KEY;
-  const publicBucket = process.env.SUPABASE_PUBLIC_BUCKET ?? "xplosale-public";
-  const privateBucket = process.env.SUPABASE_PRIVATE_BUCKET ?? "xplosale-private";
-
-  if (!endpoint || !accessKeyId || !secretAccessKey) {
-    fail("Storage config missing", "SUPABASE_S3_ENDPOINT / ACCESS_KEY / SECRET_KEY not set");
+  if (mode === "local") {
+    const dir = path.resolve("uploads");
+    try {
+      mkdirSync(dir, { recursive: true });
+      accessSync(dir, constants.W_OK);
+      pass("Upload folder is writable", dir);
+    } catch (e) {
+      fail(`Upload folder ${dir}`, e);
+    }
     return;
   }
 
+  if (mode === "blob") {
+    if (process.env.BLOB_READ_WRITE_TOKEN) pass("BLOB_READ_WRITE_TOKEN is set");
+    else fail("Vercel Blob", "BLOB_READ_WRITE_TOKEN not set");
+    return;
+  }
+
+  const endpoint = process.env.SUPABASE_S3_ENDPOINT;
+  const accessKeyId = process.env.SUPABASE_S3_ACCESS_KEY;
+  const secretAccessKey = process.env.SUPABASE_S3_SECRET_KEY;
+  if (!endpoint || !accessKeyId || !secretAccessKey) {
+    fail("S3 config", "SUPABASE_S3_ENDPOINT / SUPABASE_S3_ACCESS_KEY / SUPABASE_S3_SECRET_KEY not set");
+    return;
+  }
   const s3 = new S3Client({
     endpoint,
-    region,
+    region: process.env.SUPABASE_S3_REGION ?? "ap-southeast-1",
     credentials: { accessKeyId, secretAccessKey },
     forcePathStyle: true,
   });
-
-  // Public bucket
-  try {
-    await s3.send(new HeadBucketCommand({ Bucket: publicBucket }));
-    pass(`Bucket '${publicBucket}' exists`);
-
-    // Try to verify public-read ACL (Supabase may not support GetBucketAcl — just warn if unavailable)
+  for (const bucket of [
+    process.env.SUPABASE_PUBLIC_BUCKET ?? "xplosale-public",
+    process.env.SUPABASE_PRIVATE_BUCKET ?? "xplosale-private",
+  ]) {
     try {
-      const acl = await s3.send(new GetBucketAclCommand({ Bucket: publicBucket }));
-      const isPublic = acl.Grants?.some(
-        (g) => g.Grantee?.URI?.includes("AllUsers") && g.Permission === "READ"
-      );
-      if (isPublic) {
-        pass(`Bucket '${publicBucket}' has public-read ACL`);
-      } else {
-        warn(`Bucket '${publicBucket}' ACL`, "public-read grant not detected — verify in Supabase dashboard");
-      }
-    } catch {
-      warn(`Bucket '${publicBucket}' ACL check`, "GetBucketAcl not supported — verify public policy in Supabase dashboard");
+      await s3.send(new HeadBucketCommand({ Bucket: bucket }));
+      pass(`Bucket '${bucket}' exists`);
+    } catch (e) {
+      fail(`Bucket '${bucket}'`, e);
     }
-  } catch (e) {
-    fail(`Bucket '${publicBucket}'`, e);
   }
-
-  // Private bucket
-  try {
-    await s3.send(new HeadBucketCommand({ Bucket: privateBucket }));
-    pass(`Bucket '${privateBucket}' exists`);
-    pass(`Bucket '${privateBucket}' is private (no public access by default)`);
-  } catch (e) {
-    fail(`Bucket '${privateBucket}'`, e);
-  }
-
   s3.destroy();
 }
 
-// ─── 4. Upstash Redis ─────────────────────────────────────────────────────────
-
 async function checkRedis() {
-  console.log("\n[4] ioredis → Upstash Redis");
-
-  const redisUrl = process.env.UPSTASH_REDIS_URL;
-  if (!redisUrl) {
-    fail("Redis config missing", "UPSTASH_REDIS_URL not set");
+  console.log("\n[3] Redis");
+  const url = process.env.UPSTASH_REDIS_URL;
+  if (!url) {
+    skip("Not configured", "optional; rate limits and live updates stay per instance");
     return;
   }
-
-  const redis = new Redis(redisUrl, {
-    tls: redisUrl.startsWith("rediss://") ? {} : undefined,
+  const redis = new Redis(url, {
+    tls: url.startsWith("rediss://") ? {} : undefined,
     connectTimeout: 8000,
     maxRetriesPerRequest: 2,
+    lazyConnect: true,
   });
-
   try {
+    await redis.connect();
     const pong = await redis.ping();
-    if (pong === "PONG") {
-      pass("PING → PONG");
-    } else {
-      warn("PING response unexpected", pong);
-    }
-
-    // Bonus: round-trip a test key
-    const testKey = `healthcheck:${Date.now()}`;
-    await redis.set(testKey, "ok", "EX", 10);
-    const val = await redis.get(testKey);
-    await redis.del(testKey);
-    if (val === "ok") {
-      pass("SET/GET/DEL round-trip");
-    } else {
-      warn("SET/GET round-trip", `unexpected value: ${val}`);
-    }
+    if (pong === "PONG") pass("PING → PONG");
+    else fail("PING", `unexpected reply ${pong}`);
   } catch (e) {
-    fail("Redis connection failed", e);
+    fail("Connection failed", e);
   } finally {
     redis.disconnect();
   }
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
-
 async function main() {
-  console.log("═══════════════════════════════════════════");
-  console.log("  Xplosale Phase 2 — Provisioning Healthcheck");
-  console.log("═══════════════════════════════════════════");
-
-  await checkPrisma();
+  console.log("Xplosale healthcheck");
+  await checkDatabase();
   await checkStorage();
   await checkRedis();
-
-  console.log("\n═══════════════════════════════════════════");
-  if (exitCode === 0) {
-    console.log("  ✅  All checks passed — ready for Phase 3");
-  } else {
-    console.log("  ❌  Some checks failed — fix above errors before proceeding");
-  }
-  console.log("═══════════════════════════════════════════\n");
-
+  console.log(exitCode === 0 ? "\nAll required checks passed.\n" : "\nSome checks failed (see above).\n");
   process.exit(exitCode);
 }
 
