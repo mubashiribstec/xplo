@@ -8,7 +8,9 @@ allowBuilds:
   unrs-resolver: true
 # Same-major security patches for pinned transitive dependencies:
 # effect <=3.22.0 (ReDoS, via @prisma/config); zod <4.6.6 (memory exhaustion,
-# via @vercel/blob > @vercel/oidc > @vercel/cli-config).
+# via @vercel/blob > @vercel/oidc > @vercel/cli-config); cross-spawn <7.1.1
+# (Windows command injection, via prisma > @prisma/dev > foreground-child).
 overrides:
   effect@<3.22.1: ^3.22.5
   zod@>=4.0.0 <4.6.6: ^4.6.7
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
