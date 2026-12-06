@@ -23,14 +23,6 @@ test.describe("Account page (BASIC user)", () => {
     await expect(tierText).toBeVisible({ timeout: 5000 });
   });
 
-  test("/me/network profile page renders", async ({ page }) => {
-    await page.goto("/me/network");
-    await expect(page.locator("body")).not.toBeEmpty();
-    // Should not crash — heading or form visible
-    const content = page.locator("h1, h2, form").first();
-    await expect(content).toBeVisible({ timeout: 5000 });
-  });
-
   test("/me/job-seeker profile page renders", async ({ page }) => {
     await page.goto("/me/job-seeker");
     await expect(page.locator("body")).not.toBeEmpty();

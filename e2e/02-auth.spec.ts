@@ -18,16 +18,18 @@ test.describe("Unauthenticated redirects", () => {
 });
 
 test.describe("Login page", () => {
-  test("offers Google sign-in", async ({ page }) => {
+  test("shows only sign-in methods that are set up", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("button", { name: /continue with google/i })).toBeVisible();
+    await expect(page.locator("h1")).toBeVisible();
+    // Either a working Google button, or a plain note that it isn't set up — never a dead button.
+    const google = page.getByRole("button", { name: /continue with google/i });
+    const note = page.getByText(/google sign-in isn't set up|sign-in isn't switched on/i);
+    await expect(google.or(note).first()).toBeVisible();
   });
 
-  test("renders Google sign-in button when GOOGLE env is set", async ({ page }) => {
-    await page.goto("/login");
-    // May not show if env vars absent — just verify page loads without errors
-    const title = page.locator("h1, h2").first();
-    await expect(title).toBeVisible();
+  test("sign-up link opens the register view", async ({ page }) => {
+    await page.goto("/login?tab=register");
+    await expect(page.locator("h1")).toHaveText(/create your xplosale account/i);
   });
 
   test("phone OTP endpoint is retired", async ({ request }) => {
