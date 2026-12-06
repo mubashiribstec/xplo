@@ -42,3 +42,18 @@ VALUES
   ('plan-premium-xps01',   'PREMIUM',   'Premium',   1500, 'PKR', 5, 30, 5, true,  true,  true),
   ('plan-promotion-xps01', 'PROMOTION', 'Promotion', 2500, 'PKR', 5, 50, 8, true,  true,  true)
 ON CONFLICT (key) DO NOTHING;
+
+-- ─── Regions: Pakistani cities (mirrors prisma/demo-data.ts PK_CITY_REGIONS) ─
+INSERT INTO "Region" (id, name, "nameUr", slug, city, country, lat, lng)
+VALUES
+  ('pk-karachi-xps01', 'Karachi', 'کراچی', 'karachi', 'Karachi', 'PK', 24.8607, 67.0011),
+  ('pk-islamabad-xps01', 'Islamabad', 'اسلام آباد', 'islamabad', 'Islamabad', 'PK', 33.6844, 73.0479),
+  ('pk-rawalpindi-xps01', 'Rawalpindi', 'راولپنڈی', 'rawalpindi', 'Rawalpindi', 'PK', 33.5651, 73.0169),
+  ('pk-faisalabad-xps01', 'Faisalabad', 'فیصل آباد', 'faisalabad', 'Faisalabad', 'PK', 31.4504, 73.135),
+  ('pk-multan-xps01', 'Multan', 'ملتان', 'multan', 'Multan', 'PK', 30.1575, 71.5249),
+  ('pk-peshawar-xps01', 'Peshawar', 'پشاور', 'peshawar', 'Peshawar', 'PK', 34.0151, 71.5249),
+  ('pk-quetta-xps01', 'Quetta', 'کوئٹہ', 'quetta', 'Quetta', 'PK', 30.1798, 66.975),
+  ('pk-sialkot-xps01', 'Sialkot', 'سیالکوٹ', 'sialkot', 'Sialkot', 'PK', 32.4945, 74.5229),
+  ('pk-gujranwala-xps01', 'Gujranwala', 'گوجرانوالہ', 'gujranwala', 'Gujranwala', 'PK', 32.1877, 74.1945),
+  ('pk-hyderabad-xps01', 'Hyderabad', 'حیدرآباد', 'hyderabad', 'Hyderabad', 'PK', 25.396, 68.3578)
+ON CONFLICT (slug) DO NOTHING;

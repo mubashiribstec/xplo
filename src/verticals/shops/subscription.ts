@@ -56,7 +56,7 @@ export async function deactivateSubscription(
   });
 
   const freePlan = await client.plan.findUnique({ where: { key: "FREE" } });
-  const limit = freePlan?.maxProducts ?? 4;
+  const limit = freePlan?.maxProducts ?? 2; // FREE plan in reference-data.sql
 
   const visible = await client.shopProduct.findMany({
     where: { shopId, isHidden: false },

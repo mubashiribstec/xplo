@@ -12,6 +12,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts",
+    "db:wipe-demo": "tsx scripts/wipe-demo-data.ts",
     "prisma:studio": "prisma studio",
     "db:deploy": "prisma migrate deploy && prisma db execute --file prisma/reference-data.sql",
     "healthcheck": "tsx scripts/healthcheck.ts",

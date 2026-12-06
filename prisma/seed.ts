@@ -1,9 +1,26 @@
+/**
+ * Demo data for test deployments. Safe to re-run: everything is an upsert or
+ * is skipped when it already exists. Remove it all with `pnpm db:wipe-demo`.
+ *
+ *   pnpm prisma:seed
+ *
+ * Needs DATABASE_URL (or DIRECT_URL) in the environment or in .env.
+ * Reference data (regions, plans) comes from `pnpm db:deploy`; the seed also
+ * upserts the regions it uses, so it works on its own.
+ */
+import { existsSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { sslForDatabaseUrl } from "../src/lib/db-ssl";
+import { hashPassword } from "../src/lib/password";
+import { seedDemoExtras } from "./seed-demo";
+import { DEMO_ADMIN_USERNAME } from "./demo-data";
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL ?? process.env.DIRECT_URL ?? "",
-});
+if (existsSync(".env")) process.loadEnvFile(".env");
+
+const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "";
+const adapter = new PrismaPg({ connectionString, ssl: sslForDatabaseUrl(connectionString) });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
@@ -294,7 +311,50 @@ async function main() {
   });
 
   console.log("Seeded FREE + PREMIUM + PROMOTION plans");
+
+  await seedDemoAdminSignIn(admin.id);
+  await seedDemoExtras(prisma, createdRegions);
+
   console.log("Seed complete!");
+}
+
+/**
+ * The demo admin signs in at /admin/login with a username and password (the
+ * phone number is a placeholder, so no code could ever reach it). Only the
+ * scrypt hash is stored. A new password is generated the first time, and again
+ * only with SEED_RESET_ADMIN_PASSWORD=1; it is printed once, here.
+ */
+async function seedDemoAdminSignIn(adminId: string) {
+  const current = await prisma.user.findUnique({
+    where: { id: adminId },
+    select: { username: true, passwordHash: true },
+  });
+  const reset = process.env.SEED_RESET_ADMIN_PASSWORD === "1";
+  if (current?.passwordHash && current.username && !reset) {
+    console.log(`Demo admin '${current.username}' already has a password (SEED_RESET_ADMIN_PASSWORD=1 to replace it)`);
+    return;
+  }
+  const password = randomBytes(18).toString("base64url"); // 24 characters
+  await prisma.user.update({
+    where: { id: adminId },
+    data: {
+      username: DEMO_ADMIN_USERNAME,
+      passwordHash: hashPassword(password),
+      isSuperAdmin: true,
+      hasVerifiedBadge: true,
+      // A new password also needs a fresh authenticator enrolment.
+      totpSecretEnc: null,
+      totpEnabledAt: null,
+      totpLastCounter: null,
+      tokenVersion: { increment: 1 },
+    },
+  });
+  console.log("");
+  console.log("  Demo admin sign-in — shown once, store it now and change it after testing:");
+  console.log(`    URL:      /admin/login`);
+  console.log(`    Username: ${DEMO_ADMIN_USERNAME}`);
+  console.log(`    Password: ${password}`);
+  console.log("");
 }
 
 main()
