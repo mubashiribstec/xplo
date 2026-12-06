@@ -1,33 +1,42 @@
 import Link from "next/link";
 import { Mail, MessageCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { RTL_LOCALES } from "@/i18n/locales";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
-const PRODUCT_LINKS = [
-  { label: "Marketplace", href: "/m" },
-  { label: "Jobs", href: "/jobs" },
-  { label: "Shops", href: "/shops" },
-  { label: "Verify identity", href: "/me/verify-identity" },
+type FooterKey =
+  | "marketplace" | "jobs" | "shops" | "verifyIdentity"
+  | "partners" | "guide" | "faq"
+  | "terms" | "privacy" | "cookies";
+
+const PRODUCT_LINKS: { key: FooterKey; href: string }[] = [
+  { key: "marketplace", href: "/m" },
+  { key: "jobs", href: "/jobs" },
+  { key: "shops", href: "/shops" },
+  { key: "verifyIdentity", href: "/me/verify-identity" },
 ];
 
-const COMPANY_LINKS = [
-  { label: "For Partners", href: "/partner/register" },
-  { label: "Guide", href: "/guide" },
-  { label: "FAQ", href: "/faq" },
+const COMPANY_LINKS: { key: FooterKey; href: string }[] = [
+  { key: "partners", href: "/partner/register" },
+  { key: "guide", href: "/guide" },
+  { key: "faq", href: "/faq" },
 ];
 
-const LEGAL_LINKS = [
-  { label: "Terms", href: "/terms" },
-  { label: "Privacy", href: "/privacy" },
-  { label: "Cookie preferences", href: "/cookies" },
+const LEGAL_LINKS: { key: FooterKey; href: string }[] = [
+  { key: "terms", href: "/terms" },
+  { key: "privacy", href: "/privacy" },
+  { key: "cookies", href: "/cookies" },
 ];
 
 // WhatsApp shows only when a number is configured (digits, international format).
 const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
 const SOCIAL_LINKS = [
-  { label: "Email us", href: "mailto:hello@xplosale.com", icon: Mail },
-  ...(WHATSAPP ? [{ label: "WhatsApp", href: `https://wa.me/${WHATSAPP}`, icon: MessageCircle }] : []),
+  { key: "emailUs" as const, href: `mailto:${SUPPORT_EMAIL}`, icon: Mail },
+  ...(WHATSAPP ? [{ key: "whatsapp" as const, href: `https://wa.me/${WHATSAPP}`, icon: MessageCircle }] : []),
 ];
 
-function FooterColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+function FooterColumn({ title, links }: { title: string; links: { key: FooterKey; href: string }[] }) {
+  const t = useTranslations("footer");
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <p
@@ -36,13 +45,13 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
       >
         {title}
       </p>
-      {links.map(({ label, href }) => (
+      {links.map(({ key, href }) => (
         <Link
-          key={label}
+          key={key}
           href={href}
           style={{ fontSize: 14, color: "var(--on-dark-soft)", textDecoration: "none" }}
         >
-          {label}
+          {t(key)}
         </Link>
       ))}
     </div>
@@ -50,8 +59,12 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
 }
 
 export default function Footer() {
+  const t = useTranslations("footer");
+  const locale = useLocale();
   return (
     <footer
+      lang={locale}
+      dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"}
       style={{
         background: "var(--surface-dark)",
         color: "var(--on-dark-faint)",
@@ -83,14 +96,14 @@ export default function Footer() {
             Xplosale
           </span>
           <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--on-dark-faint)", margin: 0 }}>
-            The marketplace where everyone is who they say they are — identity-verified buyers, sellers, employers, and professionals.
+            {t("about")}
           </p>
           <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
-            {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+            {SOCIAL_LINKS.map(({ key, href, icon: Icon }) => (
               <Link
-                key={label}
+                key={key}
                 href={href}
-                aria-label={label}
+                aria-label={t(key)}
                 style={{
                   width: 36,
                   height: 36,
@@ -107,9 +120,9 @@ export default function Footer() {
           </div>
         </div>
 
-        <FooterColumn title="Product" links={PRODUCT_LINKS} />
-        <FooterColumn title="Company" links={COMPANY_LINKS} />
-        <FooterColumn title="Legal" links={LEGAL_LINKS} />
+        <FooterColumn title={t("product")} links={PRODUCT_LINKS} />
+        <FooterColumn title={t("company")} links={COMPANY_LINKS} />
+        <FooterColumn title={t("legal")} links={LEGAL_LINKS} />
       </div>
 
       <div
@@ -125,10 +138,13 @@ export default function Footer() {
         }}
       >
         <p style={{ fontSize: 12, margin: 0, color: "var(--on-dark-faint)" }}>
-          &copy; {new Date().getFullYear()} Xplosale. All rights reserved.
+          {t("rights", { year: new Date().getFullYear() })}
         </p>
         <p style={{ fontSize: 12, margin: 0, color: "var(--on-dark-faint)" }}>
-          Made for buyers, sellers &amp; professionals who value trust.
+          {t("contact")}{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" style={{ color: "var(--on-dark-soft)" }}>
+            {SUPPORT_EMAIL}
+          </a>
         </p>
       </div>
     </footer>

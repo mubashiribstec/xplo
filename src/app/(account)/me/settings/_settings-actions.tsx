@@ -7,11 +7,6 @@ import { signOutAndClear } from "@/lib/sw-client";
 const LANGUAGES: { code: string; label: string }[] = [
   { code: "en", label: "English" },
   { code: "ur", label: "اردو (Urdu)" },
-  { code: "ar", label: "العربية (Arabic)" },
-  { code: "hi", label: "हिन्दी (Hindi)" },
-  { code: "fr", label: "Français" },
-  { code: "es", label: "Español" },
-  { code: "zh", label: "中文" },
 ];
 
 const cardStyle: React.CSSProperties = {
@@ -23,7 +18,7 @@ const cardStyle: React.CSSProperties = {
 };
 
 export default function SettingsActions({ initialLocale }: { initialLocale: string }) {
-  const [locale, setLocale] = useState(initialLocale);
+  const [locale, setLocale] = useState(LANGUAGES.some((l) => l.code === initialLocale) ? initialLocale : "en");
   const [langSaved, setLangSaved] = useState(false);
   const [langSaving, setLangSaving] = useState(false);
 

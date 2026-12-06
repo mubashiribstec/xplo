@@ -5,6 +5,7 @@ import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { reservationExpiry } from "@/verticals/marketplace/escrow";
+import { RESERVATIONS_ENABLED } from "@/lib/features";
 
 const schema = z.object({
   listingId: z.string().min(1).max(64),
@@ -12,6 +13,9 @@ const schema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    // New reservations only while the feature is switched on; existing ones
+    // can still be confirmed, disputed or resolved through the other routes.
+    if (!RESERVATIONS_ENABLED) return err("Reservations are not available", 404);
     const session = await getSession();
     if (!session) return err("Unauthorized", 401);
     const buyerId = getUserId(session);

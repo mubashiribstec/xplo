@@ -6,7 +6,7 @@ import Footer from "@/components/layout/Footer";
 export const metadata: Metadata = {
   title: "How to Use Xplosale — Buyer, Shopkeeper, Job Seeker & Employer Guide",
   description:
-    "Step-by-step guide to Xplosale: order from local shops, pay with cash, JazzCash or EasyPaisa, list a shop and get orders online, find and apply for verified jobs, and post jobs with a built-in hiring pipeline.",
+    "Step-by-step guide to Xplosale: order from local shops, pay with cash, JazzCash or EasyPaisa, list a shop and get orders online, find and apply for jobs, and post jobs with a built-in hiring pipeline.",
   alternates: { canonical: "/guide" },
   openGraph: {
     title: "How to Use Xplosale — Buyer, Shopkeeper, Job Seeker & Employer Guide",
@@ -31,7 +31,7 @@ const BUYER_STEPS: Step[] = [
 ];
 
 const SHOPKEEPER_STEPS: Step[] = [
-  { title: "Create your free account", body: "Sign up with your phone or email. Listing a shop is free — no card needed." },
+  { title: "Create your free account", body: "Sign in with Google or an email link. Listing a shop is free — no card needed." },
   { title: "Open your shop in 4 steps", body: "Go to Shops → Open a Shop. The wizard walks you through basics, location, and details. It takes about 3 minutes, and your progress saves automatically." },
   { title: "Upload your storefront photo", body: "A clear photo of your shop board builds instant trust — it's required before your shop can go live." },
   { title: "Add your products", body: "Add names, prices, photos, and stock for your best-selling items. You can start with 2 products free and upgrade any time for more." },
@@ -39,7 +39,7 @@ const SHOPKEEPER_STEPS: Step[] = [
   { title: "Submit for review", body: "Hit Submit and our team activates most shops within 24 hours. You'll see the live link right away." },
   { title: "Print your QR poster & share", body: "Print the free QR poster for your counter and share your shop link in WhatsApp groups — that's how your regulars start ordering online." },
   { title: "Manage orders daily", body: "Confirm new orders, verify payment screenshots, and move orders through Preparing → Ready → Completed." },
-  { title: "Grow with Premium", body: "When you're ready, upgrade for up to 30–50 products, the analytics dashboard, and featured placement in the directory." },
+  { title: "More products later", body: "Paid shop plans aren't on sale yet. When they are, they'll add room for 30–50 products, an analytics dashboard and featured placement. Until then you can't be charged for anything." },
 ];
 
 const JOB_SEEKER_STEPS: Step[] = [
@@ -54,12 +54,12 @@ const JOB_SEEKER_STEPS: Step[] = [
 
 const EMPLOYER_STEPS: Step[] = [
   { title: "Post a job in 4 steps", body: "Go to Account → My Job Postings → Post a Job. The wizard covers role basics, location, skills & compensation, and review. Drafts autosave as you go." },
-  { title: "Publish within your plan", body: "Free allows up to 3 active postings; the Monthly plan raises your limit and unlocks analytics. Extra post credits can be granted if you need more." },
+  { title: "Publish within your plan", body: "The free plan allows up to 3 active postings. A paid plan with a higher limit and analytics isn't on sale yet; if you need more postings, ask us and an admin can add post credits." },
   { title: "Set up your hiring pipeline", body: "Customise your stages under Pipeline Settings, then manage every applicant on a drag-and-drop Kanban board with notes, ratings, and tags." },
   { title: "Test candidates' skills", body: "Build reusable test templates and assign them from the pipeline. Candidates take the test in-browser and scores show on their application." },
   { title: "Email candidates with templates", body: "Reach candidates directly from the board using reusable email templates — keep your whole hiring team in sync." },
   { title: "Invite great candidates", body: "Invite matching candidates to apply to your roles; they accept or decline from their Invites inbox." },
-  { title: "Track performance with analytics", body: "On the Monthly plan, each posting shows daily views, apply clicks, shares, and an applicant funnel so you know what's working." },
+  { title: "Track performance with analytics", body: "Posting analytics (daily views, apply clicks, shares and an applicant funnel) come with the paid plan, which isn't on sale yet." },
 ];
 
 function StepList({ steps, accent }: { steps: Step[]; accent: string }) {
@@ -161,7 +161,7 @@ export default function GuidePage() {
               🧑‍💼 For job seekers
             </h2>
             <p style={{ fontSize: 14, color: "var(--ink-faint)", margin: "0 0 16px" }}>
-              Find verified jobs and apply with confidence — know exactly who you&rsquo;re applying to.
+              Find jobs, check the company and apply. Employers can verify their company, and verified ones carry a badge.
             </p>
             <StepList steps={JOB_SEEKER_STEPS} accent="var(--green)" />
             <Link

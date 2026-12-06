@@ -13,7 +13,6 @@ type SavedSearch = {
 const VERTICAL_COLORS: Record<string, string> = {
   jobs: "bg-blue-100 text-blue-700",
   marketplace: "bg-purple-100 text-purple-700",
-  network: "bg-green-100 text-green-700",
   companies: "bg-orange-100 text-orange-700",
 };
 

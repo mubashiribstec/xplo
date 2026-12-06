@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { SUPPORT_EMAIL, siteHost } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy Policy — Xplosale" };
 
@@ -22,8 +23,8 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold mb-2">1. Who we are</h2>
           <p>
             Xplosale (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) operates the platform
-            at xplosale.com — a verified marketplace and jobs board connecting buyers, sellers, and
-            employers.
+            at {siteHost()}: a marketplace, jobs board and local shops directory connecting buyers,
+            sellers, shops and employers.
           </p>
         </div>
 
@@ -64,7 +65,7 @@ export default function PrivacyPage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>To provide, maintain, and improve the platform.</li>
             <li>To verify your identity and display your verified status to other users.</li>
-            <li>To send account-related notifications (sign-in OTPs, listing alerts).</li>
+            <li>To send account-related notifications (sign-in links, listing alerts).</li>
             <li>To detect fraud, enforce our terms of service, and keep the platform safe.</li>
             <li>To analyse usage patterns and improve the user experience — only with your consent.</li>
           </ul>
@@ -106,8 +107,8 @@ export default function PrivacyPage() {
           <p>
             Depending on your jurisdiction you have the right to access, correct, or delete your
             personal data. To exercise these rights, contact us at{" "}
-            <a href="mailto:privacy@xplosale.com" className="text-blue-600 hover:underline">
-              privacy@xplosale.com
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-blue-600 hover:underline">
+              {SUPPORT_EMAIL}
             </a>
             .
           </p>

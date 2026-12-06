@@ -4,6 +4,8 @@ import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { RTL_LOCALES } from "@/i18n/locales";
 import { useSession, signOut } from "next-auth/react";
 import { signOutAndClear } from "@/lib/sw-client";
 import { NotificationBell } from "@/components/shared/NotificationBell";
@@ -12,8 +14,9 @@ import ThemeToggle from "@/components/shared/ThemeToggle";
 
 /* ─── Logo ───────────────────────────────────────────────────────────────── */
 function Logo() {
+  const t = useTranslations("nav");
   return (
-    <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
+    <Link href="/" aria-label={t("home")} style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "inherit" }}>
       <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--clay)", display: "grid", placeItems: "center", flexShrink: 0 }}>
         <span style={{ fontFamily: "var(--display)", fontSize: 20, fontWeight: 800, color: "var(--white)", lineHeight: 1 }}>X</span>
       </div>
@@ -26,17 +29,23 @@ function Logo() {
 
 /* ─── Nav links ──────────────────────────────────────────────────────────── */
 const NAV_LINKS = [
-  { href: "/m",     label: "Marketplace" },
-  { href: "/jobs",  label: "Jobs" },
-  { href: "/shops", label: "Shops" },
-];
+  { href: "/m",     key: "marketplace" },
+  { href: "/jobs",  key: "jobs" },
+  { href: "/shops", key: "shops" },
+] as const;
+
+/** Anyone can start posting a job: visitors sign in first, then land on the form. */
+function postJobHref(signedIn: boolean) {
+  return signedIn ? "/me/employer/jobs/new" : "/login?callbackUrl=/me/employer/jobs/new";
+}
 
 function MessagesLink() {
+  const t = useTranslations("nav");
   return (
     <Link
       href="/chat"
-      aria-label="Messages"
-      title="Messages"
+      aria-label={t("messages")}
+      title={t("messages")}
       style={{ display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 999, color: "var(--ink-soft)", textDecoration: "none" }}
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -53,6 +62,7 @@ const drawerLink: React.CSSProperties = {
 
 /* ─── User dropdown ─────────────────────────────────────────────────────── */
 function UserDropdown({ name, image, role }: { name: string; image?: string | null; role: string }) {
+  const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -104,7 +114,7 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
           style={{
             position: "absolute",
             top: "calc(100% + 8px)",
-            right: 0,
+            insetInlineEnd: 0,
             minWidth: 180,
             background: "var(--white)",
             border: "1px solid var(--line)",
@@ -119,21 +129,21 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
             onClick={() => setOpen(false)}
             style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--ink)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 500 }}
           >
-            My Profile
+            {t("myProfile")}
           </Link>
           <Link
             href="/shops/manage"
             onClick={() => setOpen(false)}
             style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--ink-soft)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 500, borderTop: "1px solid var(--line)" }}
           >
-            My Shops
+            {t("myShops")}
           </Link>
           <Link
             href="/me/settings"
             onClick={() => setOpen(false)}
             style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--ink-soft)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 500, borderTop: "1px solid var(--line)" }}
           >
-            Account &amp; Settings
+            {t("settings")}
           </Link>
           {role === "PARTNER" && (
             <Link
@@ -141,7 +151,7 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
               onClick={() => setOpen(false)}
               style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--clay-text)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 600, borderTop: "1px solid var(--line)" }}
             >
-              Partner Dashboard
+              {t("partnerDashboard")}
             </Link>
           )}
           {role === "ADMIN" && (
@@ -150,7 +160,7 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
               onClick={() => setOpen(false)}
               style={{ display: "block", padding: "11px 16px", fontSize: 14, color: "var(--clay-text)", textDecoration: "none", fontFamily: "var(--body)", fontWeight: 600, borderTop: "1px solid var(--line)" }}
             >
-              Admin Panel
+              {t("adminPanel")}
             </Link>
           )}
           <button
@@ -165,13 +175,13 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
               background: "none",
               border: "none",
               borderTop: "1px solid var(--line)",
-              textAlign: "left",
+              textAlign: "start",
               cursor: "pointer",
               fontFamily: "var(--body)",
               fontWeight: 500,
             }}
           >
-            Sign out
+            {t("signOut")}
           </button>
         </div>
       )}
@@ -181,6 +191,10 @@ function UserDropdown({ name, image, role }: { name: string; image?: string | nu
 
 /* ─── Navbar ─────────────────────────────────────────────────────────────── */
 export default function Navbar() {
+  const t = useTranslations("nav");
+  // The bar is translated, so it follows the visitor's language even inside
+  // a page that is still English-only.
+  const locale = useLocale();
   const pathname = usePathname();
   const { data: session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -204,6 +218,8 @@ export default function Navbar() {
 
   return (
     <nav
+      lang={locale}
+      dir={RTL_LOCALES.includes(locale) ? "rtl" : "ltr"}
       style={{
         position: "fixed",
         top: 0, left: 0, right: 0,
@@ -236,7 +252,7 @@ export default function Navbar() {
 
         {/* Center — desktop nav */}
         <div style={{ alignItems: "center", gap: 4 }} className="hidden md:flex">
-          {NAV_LINKS.map(({ href, label }) => {
+          {NAV_LINKS.map(({ href, key }) => {
             const active = pathname.startsWith(href);
             return (
               <Link
@@ -253,10 +269,16 @@ export default function Navbar() {
                   transition: "all .2s",
                 }}
               >
-                {label}
+                {t(key)}
               </Link>
             );
           })}
+          <Link
+            href={postJobHref(!!user)}
+            style={{ padding: "7px 14px", borderRadius: 8, fontSize: 14.5, fontWeight: 500, color: "var(--ink-soft)", textDecoration: "none", whiteSpace: "nowrap" }}
+          >
+            {t("postJob")}
+          </Link>
         </div>
 
         {/* Right — language + auth */}
@@ -267,7 +289,7 @@ export default function Navbar() {
             href={user ? "/me/listings/new" : "/login?callbackUrl=/me/listings/new"}
             style={{ padding: "8px 16px", borderRadius: 999, background: "var(--clay)", color: "var(--on-accent)", fontSize: 14, fontWeight: 700, textDecoration: "none" }}
           >
-            + Sell
+            {t("sell")}
           </Link>
           {user ? (
             <>
@@ -277,11 +299,11 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login" style={{ padding: "8px 18px", borderRadius: 999, border: "1.5px solid var(--line)", fontSize: 14, fontWeight: 600, color: "var(--ink)", textDecoration: "none" }}>
-                Log in
+              <Link href="/login" style={{ padding: "8px 18px", borderRadius: 999, border: "1.5px solid var(--line)", fontSize: 14, fontWeight: 600, color: "var(--ink)", textDecoration: "none", whiteSpace: "nowrap" }}>
+                {t("logIn")}
               </Link>
-              <Link href="/login" style={{ padding: "8px 18px", borderRadius: 999, background: "var(--ink)", fontSize: 14, fontWeight: 600, color: "var(--paper)", textDecoration: "none" }}>
-                Sign up
+              <Link href="/login?tab=register" style={{ padding: "8px 18px", borderRadius: 999, background: "var(--ink)", fontSize: 14, fontWeight: 600, color: "var(--paper)", textDecoration: "none", whiteSpace: "nowrap" }}>
+                {t("signUp")}
               </Link>
             </>
           )}
@@ -299,7 +321,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle menu"
+          aria-label={t("toggleMenu")}
           aria-expanded={mobileOpen}
           className="flex md:hidden"
           style={{ background: "none", border: "none", cursor: "pointer", padding: 8, color: "var(--ink)" }}
@@ -322,12 +344,15 @@ export default function Navbar() {
           style={{ position: "absolute", top: 62, left: 0, right: 0, background: "var(--white)", borderBottom: "1px solid var(--line)", padding: "12px 20px 20px", gap: 4 }}
           className="flex flex-col md:hidden"
         >
-          {NAV_LINKS.map(({ href, label }) => (
+          {NAV_LINKS.map(({ href, key }) => (
             <Link key={href} href={href} onClick={() => setMobileOpen(false)}
               style={{ ...drawerLink, fontWeight: 500 }}>
-              {label}
+              {t(key)}
             </Link>
           ))}
+          <Link href={postJobHref(!!user)} onClick={() => setMobileOpen(false)} style={{ ...drawerLink, fontWeight: 500 }}>
+            {t("postJob")}
+          </Link>
           <div style={{ borderTop: "1px solid var(--line)", marginTop: 8, paddingTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <ThemeToggle />
@@ -335,26 +360,26 @@ export default function Navbar() {
             </div>
             {user ? (
               <>
-                <Link href="/me" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--ink)" }}>My Profile</Link>
-                <Link href="/chat" onClick={() => setMobileOpen(false)} style={drawerLink}>Messages</Link>
-                <Link href="/me/listings/new" onClick={() => setMobileOpen(false)} style={drawerLink}>Sell something</Link>
-                <Link href="/me/orders" onClick={() => setMobileOpen(false)} style={drawerLink}>My Orders</Link>
-                <Link href="/shops/manage" onClick={() => setMobileOpen(false)} style={drawerLink}>My Shops</Link>
-                <Link href="/me/settings" onClick={() => setMobileOpen(false)} style={drawerLink}>Account &amp; Settings</Link>
+                <Link href="/me" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--ink)" }}>{t("myProfile")}</Link>
+                <Link href="/chat" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("messages")}</Link>
+                <Link href="/me/listings/new" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("sellSomething")}</Link>
+                <Link href="/me/orders" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("myOrders")}</Link>
+                <Link href="/shops/manage" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("myShops")}</Link>
+                <Link href="/me/settings" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("settings")}</Link>
                 {user.role === "PARTNER" && (
-                  <Link href="/partner" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay-text)" }}>Partner Dashboard</Link>
+                  <Link href="/partner" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay-text)" }}>{t("partnerDashboard")}</Link>
                 )}
                 {user.role === "ADMIN" && (
-                  <Link href="/admin" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay-text)" }}>Admin Panel</Link>
+                  <Link href="/admin" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--clay-text)" }}>{t("adminPanel")}</Link>
                 )}
                 <button type="button" onClick={() => { setMobileOpen(false); void signOutAndClear(signOut); }}
-                  style={{ ...drawerLink, background: "none", border: "none", textAlign: "left", cursor: "pointer", fontFamily: "var(--body)", width: "100%" }}>
-                  Sign out
+                  style={{ ...drawerLink, background: "none", border: "none", textAlign: "start", cursor: "pointer", fontFamily: "var(--body)", width: "100%" }}>
+                  {t("signOut")}
                 </button>
               </>
             ) : (
               <Link href="/login" onClick={() => setMobileOpen(false)} style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 44, borderRadius: 999, background: "var(--ink)", fontSize: 15, fontWeight: 600, color: "var(--paper)", textDecoration: "none" }}>
-                Log in or sign up
+                {t("logInOrSignUp")}
               </Link>
             )}
           </div>

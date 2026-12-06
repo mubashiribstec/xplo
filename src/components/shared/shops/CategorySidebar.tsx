@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CATEGORIES } from "@/lib/shop-categories";
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 }
 
 export default function CategorySidebar({ counts, activeSlug }: Props) {
+  const t = useTranslations("shops");
   return (
     <aside
       className="shop-sidebar glass"
@@ -26,7 +28,7 @@ export default function CategorySidebar({ counts, activeSlug }: Props) {
         fontSize: 11, fontWeight: 700, letterSpacing: ".06em", textTransform: "uppercase",
         color: "var(--ink-faint)", margin: "4px 8px 8px",
       }}>
-        Categories
+        {t("categories")}
       </p>
 
       <Link
@@ -41,7 +43,7 @@ export default function CategorySidebar({ counts, activeSlug }: Props) {
           fontSize: 13,
         }}
       >
-        <span>🏬 All Shops</span>
+        <span>🏬 {t("allShops")}</span>
       </Link>
 
       {CATEGORIES.map((cat) => {
@@ -63,7 +65,7 @@ export default function CategorySidebar({ counts, activeSlug }: Props) {
           >
             <span style={{ display: "flex", alignItems: "center", gap: 7, overflow: "hidden" }}>
               <span style={{ fontSize: 14, flexShrink: 0 }}>{cat.icon}</span>
-              <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{cat.label}</span>
+              <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.has(`cat.${cat.label}`) ? t(`cat.${cat.label}`) : cat.label}</span>
             </span>
             <span style={{ fontSize: 11, color: "var(--ink-faint)", flexShrink: 0 }}>{count}</span>
           </Link>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { getCategoryIcon } from "@/lib/shop-categories";
 import FavouriteButton from "./FavouriteButton";
 
@@ -23,6 +24,7 @@ interface ShopCardProps {
 
 export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }: ShopCardProps) {
   const boardImg = shop.images[0]?.url;
+  const t = useTranslations("shops");
   const categoryIcon = getCategoryIcon(shop.category);
   const isPremiumActive =
     shop.subscription?.status === "ACTIVE" &&
@@ -69,7 +71,7 @@ export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }:
               fontSize: 10, fontWeight: 700, padding: "2px 7px",
               borderRadius: 6, letterSpacing: ".04em",
             }}>
-              🔥 Top
+              {t("top")}
             </span>
           )}
           {/* Featured badge */}
@@ -80,7 +82,7 @@ export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }:
               fontSize: 10, fontWeight: 700, padding: "2px 7px",
               borderRadius: 6, letterSpacing: ".04em", textTransform: "uppercase",
             }}>
-              Featured
+              {t("featured")}
             </span>
           )}
           {/* Verified badge */}
@@ -91,7 +93,7 @@ export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }:
               fontSize: 10, fontWeight: 700, padding: "2px 7px",
               borderRadius: 6, letterSpacing: ".04em",
             }}>
-              ✓ Verified
+              {t("verified")}
             </span>
           )}
           {/* Favourite heart */}
@@ -123,7 +125,7 @@ export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }:
             display: "inline-flex", alignItems: "center", gap: 4,
           }}>
             <span style={{ fontSize: 13 }}>{categoryIcon}</span>
-            {shop.category}
+            {t.has(`cat.${shop.category}`) ? t(`cat.${shop.category}`) : shop.category}
           </span>
           {/* Rating */}
           {shop.averageRating != null && shop.averageRating > 0 && (
@@ -141,7 +143,7 @@ export default function ShopCard({ shop, shopId, isFavourite, isAuthenticated }:
               {shop.region.name}, {shop.region.city}
             </p>
             <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>
-              {shop._count.products} product{shop._count.products !== 1 ? "s" : ""}
+              {t("products", { count: shop._count.products })}
             </p>
           </div>
         </div>

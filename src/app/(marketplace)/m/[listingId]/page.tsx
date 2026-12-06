@@ -16,6 +16,7 @@ import SimilarListings from "@/components/shared/marketplace/SimilarListings";
 import ViewTracker from "@/components/shared/marketplace/ViewTracker";
 import ListingGallery from "@/components/shared/marketplace/ListingGallery";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { RESERVATIONS_ENABLED } from "@/lib/features";
 
 interface PageProps {
   params: Promise<{ listingId: string }>;
@@ -443,7 +444,8 @@ export default async function ListingDetailPage({ params }: PageProps) {
                   <ShareButton url={`/m/${listing.id}`} title={listing.title} text={`${listing.currency} ${price} — ${listing.title}`} />
                 </div>
 
-                {listing.status === "ACTIVE" && (
+                {/* Reservations are off unless NEXT_PUBLIC_RESERVATIONS_ENABLED=true (src/lib/features.ts). */}
+                {RESERVATIONS_ENABLED && listing.status === "ACTIVE" && (
                   <EscrowWidget
                     listingId={listing.id}
                     listingPrice={price}

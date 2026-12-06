@@ -8,18 +8,17 @@ import { encodeCursor } from "@/core/search/query";
 import type { JobHit } from "@/core/search/postgres";
 import SaveSearchButton from "@/components/shared/SaveSearchButton";
 import { getSession } from "@/core/auth/session";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Jobs — Xplosale",
-  description:
-    "Find jobs at verified Pakistani companies. Apply with a verified identity — know exactly who you are applying to.",
-  openGraph: {
-    title: "Jobs — Xplosale",
-    description: "Verified jobs at Pakistani companies. Apply with confidence.",
-    type: "website",
-  },
-  alternates: { canonical: "/jobs" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("jobs");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    openGraph: { title: t("metaTitle"), description: t("metaDescription"), type: "website" },
+    alternates: { canonical: "/jobs" },
+  };
+}
 
 interface SearchParams {
   regionSlug?: string;
@@ -34,50 +33,51 @@ interface SearchParams {
   verified?: string;
 }
 
-const REMOTE_TYPES = ["All", "Onsite", "Hybrid", "Remote"] as const;
+const REMOTE_TYPES = ["All", "ONSITE", "HYBRID", "REMOTE"] as const;
+const REMOTE_LABEL_KEYS = { All: "all", ONSITE: "onsite", HYBRID: "hybrid", REMOTE: "remote" } as const;
 const EMPLOYMENT_TYPES = ["All", "FULL_TIME", "PART_TIME", "CONTRACT", "INTERNSHIP", "FREELANCE"] as const;
-const EMPLOYMENT_TYPE_LABELS: Record<string, string> = {
-  All: "All",
-  FULL_TIME: "Full-time",
-  PART_TIME: "Part-time",
-  CONTRACT: "Contract",
-  INTERNSHIP: "Internship",
-  FREELANCE: "Freelance",
-};
+const EMPLOYMENT_LABEL_KEYS = {
+  All: "all",
+  FULL_TIME: "fullTime",
+  PART_TIME: "partTime",
+  CONTRACT: "contract",
+  INTERNSHIP: "internship",
+  FREELANCE: "freelance",
+} as const;
 const EXPERIENCE_LEVELS = ["All", "ENTRY", "MID", "SENIOR", "LEAD"] as const;
-const EXPERIENCE_LEVEL_LABELS: Record<string, string> = {
-  All: "All",
-  ENTRY: "Entry",
-  MID: "Mid",
-  SENIOR: "Senior",
-  LEAD: "Lead",
-};
+const EXPERIENCE_LABEL_KEYS = { All: "all", ENTRY: "entry", MID: "mid", SENIOR: "senior", LEAD: "lead" } as const;
 const SORT_OPTIONS = [
-  { key: "newest", label: "Newest" },
-  { key: "relevance", label: "Relevance" },
-  { key: "salary_asc", label: "Salary ↑" },
-  { key: "salary_desc", label: "Salary ↓" },
-];
-
-async function resolveRegionId(slug: string | undefined): Promise<string | undefined> {
-  if (!slug) return undefined;
-  const r = await prisma.region.findUnique({ where: { slug }, select: { id: true } });
-  return r?.id;
-}
+  { key: "newest", label: "sortNewest" },
+  { key: "relevance", label: "sortRelevance" },
+  { key: "salary_asc", label: "sortSalaryAsc" },
+  { key: "salary_desc", label: "sortSalaryDesc" },
+] as const;
 
 export default async function JobsPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const [sp, session] = await Promise.all([searchParams, getSession()]);
+  // Everything that doesn't depend on another query runs at once: this page
+  // used to wait on five round trips in a row, which is slow against a
+  // remote database.
+  const [sp, session, t, regions] = await Promise.all([
+    searchParams,
+    getSession(),
+    getTranslations("jobs"),
+    prisma.region.findMany({
+      select: { id: true, name: true, slug: true, city: true },
+      orderBy: [{ city: "asc" }, { name: "asc" }],
+    }),
+  ]);
   const sessionUser = session?.user as { role?: string; id?: string } | undefined;
-  const canPostJobs = sessionUser?.role === "PARTNER" || sessionUser?.role === "ADMIN";
   const isAuthenticated = !!sessionUser;
+  // Anyone may start a job post; visitors sign in first and come back to the form.
+  const postJobHref = isAuthenticated ? "/me/employer/jobs/new" : "/login?callbackUrl=/me/employer/jobs/new";
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const limit = 20;
 
-  const regionId = await resolveRegionId(sp.regionSlug);
+  const regionId = sp.regionSlug ? regions.find((r) => r.slug === sp.regionSlug)?.id : undefined;
 
   const filters: Record<string, unknown> = {};
   if (regionId) filters.regionId = regionId;
@@ -93,18 +93,11 @@ export default async function JobsPage({
   const sort: JobSort = (VALID_SORTS as readonly string[]).includes(sp.sort ?? "") ? (sp.sort as JobSort) : "newest";
   const cursor = page > 1 ? encodeCursor((page - 1) * limit) : undefined;
 
-  // Fetch search results
-  const result = await searchClient.search<JobHit>({
-    vertical: "jobs",
-    query: sp.keyword ?? "",
-    filters,
-    sort,
-    cursor,
-    limit,
-  });
-
-  // Keep a separate count query for pagination total
-  const countWhere: Record<string, unknown> = { status: "ACTIVE" };
+  // Count with the same rules as the search: active and not past its expiry date.
+  const countWhere: Record<string, unknown> = {
+    status: "ACTIVE",
+    OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+  };
   if (regionId) countWhere.regionId = regionId;
   if (sp.remoteType && sp.remoteType !== "All") countWhere.remoteType = sp.remoteType.toUpperCase();
   if (sp.employmentType && sp.employmentType !== "All") countWhere.employmentType = sp.employmentType;
@@ -118,24 +111,36 @@ export default async function JobsPage({
     countWhere.salaryMin = salaryFilter;
   }
 
-  const [regions, total] = await Promise.all([
-    prisma.region.findMany({
-      select: { id: true, name: true, slug: true },
-      orderBy: [{ city: "asc" }, { name: "asc" }],
+  const [result, total] = await Promise.all([
+    searchClient.search<JobHit>({
+      vertical: "jobs",
+      query: sp.keyword ?? "",
+      filters,
+      sort,
+      cursor,
+      limit,
     }),
     prisma.jobPosting.count({ where: countWhere as Prisma.JobPostingWhereInput }),
   ]);
 
   const pages = Math.ceil(total / limit);
 
-  // Batch-load which of these jobs the current user has saved
+  // Which of these jobs the signed-in user has saved
   let favouritedIds = new Set<string>();
-  if (sessionUser?.id) {
+  if (sessionUser?.id && result.hits.length > 0) {
     const favRows = await prisma.jobFavourite.findMany({
       where: { userId: sessionUser.id, jobPostingId: { in: result.hits.map((h) => h.id) } },
       select: { jobPostingId: true },
     });
     favouritedIds = new Set(favRows.map((f) => f.jobPostingId));
+  }
+
+  // Location select: cities in order, each with its areas.
+  const regionsByCity = new Map<string, typeof regions>();
+  for (const r of regions) {
+    const list = regionsByCity.get(r.city) ?? [];
+    list.push(r);
+    regionsByCity.set(r.city, list);
   }
 
   // Map JobHit to the shape JobCard expects
@@ -178,7 +183,7 @@ export default async function JobsPage({
           padding: "40px 0 28px",
         }}
       >
-        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 clamp(16px, 4vw, 24px)" }}>
           <p
             style={{
               fontFamily: "var(--body)",
@@ -190,7 +195,7 @@ export default async function JobsPage({
               marginBottom: 8,
             }}
           >
-            Jobs · Verified employers
+            {t("eyebrow")}
           </p>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
             <div>
@@ -198,21 +203,22 @@ export default async function JobsPage({
                 style={{
                   fontFamily: "var(--display)",
                   fontWeight: 800,
-                  fontSize: 36,
+                  fontSize: "clamp(28px, 5vw, 36px)",
                   color: "var(--ink)",
                   lineHeight: 1.1,
                   margin: 0,
                 }}
               >
-                Hire. Get hired. Verified.
+                {t("title")}
               </h1>
               <p style={{ fontFamily: "var(--body)", fontSize: 15, color: "var(--ink-soft)", marginTop: 8 }}>
-                {total.toLocaleString()} position{total !== 1 ? "s" : ""} from verified employers
+                {t("count", { count: total })}
               </p>
             </div>
-            {canPostJobs && (
+            {(
               <Link
-                href="/me/employer/jobs/new"
+                href={postJobHref}
+                data-testid="post-job"
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
@@ -233,7 +239,7 @@ export default async function JobsPage({
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                   <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                 </svg>
-                Post a Job
+                {t("postJob")}
               </Link>
             )}
           </div>
@@ -258,14 +264,15 @@ export default async function JobsPage({
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
               </svg>
               <input
-                type="text"
+                type="search"
                 name="keyword"
                 defaultValue={sp.keyword ?? ""}
-                placeholder="Search job title..."
+                aria-label={t("searchLabel")}
+                placeholder={t("searchPlaceholder")}
                 style={{
                   width: "100%",
                   paddingInlineStart: 38,
-                  paddingRight: 14,
+                  paddingInlineEnd: 14,
                   paddingTop: 10,
                   paddingBottom: 10,
                   border: "1.5px solid var(--line)",
@@ -281,7 +288,7 @@ export default async function JobsPage({
             </div>
             <select
               name="regionSlug"
-              aria-label="Region"
+              aria-label={t("location")}
               defaultValue={sp.regionSlug ?? ""}
               style={{
                 padding: "10px 14px",
@@ -292,18 +299,29 @@ export default async function JobsPage({
                 color: sp.regionSlug ? "var(--ink)" : "var(--ink-faint)",
                 background: "var(--paper)",
                 outline: "none",
-                flex: "0 0 auto",
+                flex: "1 1 160px",
+                minWidth: 0,
+                maxWidth: "100%",
               }}
             >
-              <option value="">All regions</option>
-              {regions.map((r) => (
-                <option key={r.id} value={r.slug}>{r.name}</option>
-              ))}
+              <option value="">{t("anyLocation")}</option>
+              {[...regionsByCity.entries()].map(([city, list]) =>
+                list.length === 1 && (list[0].name === city || list[0].slug === "remote-worldwide") ? (
+                  <option key={list[0].id} value={list[0].slug}>
+                    {list[0].slug === "remote-worldwide" ? t("remoteWorldwide") : city}
+                  </option>
+                ) : (
+                  <optgroup key={city} label={city}>
+                    {list.map((r) => (
+                      <option key={r.id} value={r.slug}>{r.name}</option>
+                    ))}
+                  </optgroup>
+                ),
+              )}
             </select>
             {/* Remote type chips in search bar */}
-            <div style={{ display: "flex", gap: 6 }}>
-              {(["All", "ONSITE", "HYBRID", "REMOTE"] as const).map((rt) => {
-                const labels: Record<string, string> = { All: "All", ONSITE: "Onsite", HYBRID: "Hybrid", REMOTE: "Remote" };
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {REMOTE_TYPES.map((rt) => {
                 const isActive = (sp.remoteType ?? "All").toUpperCase() === rt;
                 return (
                   <Link
@@ -322,7 +340,7 @@ export default async function JobsPage({
                       whiteSpace: "nowrap",
                     }}
                   >
-                    {labels[rt]}
+                    {t(REMOTE_LABEL_KEYS[rt])}
                   </Link>
                 );
               })}
@@ -342,7 +360,7 @@ export default async function JobsPage({
                 flexShrink: 0,
               }}
             >
-              Search
+              {t("search")}
             </button>
             <SaveSearchButton
               vertical="jobs"
@@ -356,7 +374,7 @@ export default async function JobsPage({
                 maxSalary: sp.maxSalary,
                 sort: sp.sort,
               }}
-              defaultName={sp.keyword ? sp.keyword : "Job search"}
+              defaultName={sp.keyword ? sp.keyword : t("saveSearchDefault")}
             />
           </form>
 
@@ -381,7 +399,7 @@ export default async function JobsPage({
                     textDecoration: "none",
                   }}
                 >
-                  {EMPLOYMENT_TYPE_LABELS[type]}
+                  {t(EMPLOYMENT_LABEL_KEYS[type])}
                 </Link>
               );
             })}
@@ -390,11 +408,11 @@ export default async function JobsPage({
       </div>
 
       {/* Main layout: sidebar + feed */}
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 24px" }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px clamp(16px, 4vw, 24px)" }}>
         <div className="x-grid-sidebar" style={{ display: "grid", gridTemplateColumns: "256px 1fr", gap: 24, alignItems: "start" }}>
           {/* Mobile: filters collapse behind a toggle (CSS-only, see globals.css .jf-*) */}
-          <input type="checkbox" id="jobs-filters-toggle" className="jf-toggle" aria-label="Show filters" />
-          <label htmlFor="jobs-filters-toggle" className="jf-label">Filters</label>
+          <input type="checkbox" id="jobs-filters-toggle" className="jf-toggle" aria-label={t("showFilters")} />
+          <label htmlFor="jobs-filters-toggle" className="jf-label">{t("filters")}</label>
 
           {/* Sidebar */}
           <aside className="jf-panel" style={{ position: "sticky", top: "calc(62px + 24px)" }}>
@@ -409,13 +427,13 @@ export default async function JobsPage({
               }}
             >
               <p style={{ fontFamily: "var(--body)", fontWeight: 700, fontSize: 13, color: "var(--ink)", margin: 0 }}>
-                Filters
+                {t("filters")}
               </p>
 
               {/* Salary range */}
               <div>
                 <p style={{ fontFamily: "var(--body)", fontSize: 11, fontWeight: 600, color: "var(--ink-faint)", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 8 }}>
-                  Salary Range (PKR)
+                  {t("salaryRange")}
                 </p>
                 <form method="GET" action="/jobs" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {Object.entries(spRecord).filter(([k]) => k !== "minSalary" && k !== "maxSalary").map(([k, v]) => (
@@ -425,7 +443,8 @@ export default async function JobsPage({
                     type="number"
                     name="minSalary"
                     defaultValue={sp.minSalary ?? ""}
-                    placeholder="Min salary"
+                    placeholder={t("minSalary")}
+                    aria-label={t("minSalary")}
                     style={{
                       padding: "8px 10px",
                       border: "1.5px solid var(--line)",
@@ -443,7 +462,8 @@ export default async function JobsPage({
                     type="number"
                     name="maxSalary"
                     defaultValue={sp.maxSalary ?? ""}
-                    placeholder="Max salary"
+                    placeholder={t("maxSalary")}
+                    aria-label={t("maxSalary")}
                     style={{
                       padding: "8px 10px",
                       border: "1.5px solid var(--line)",
@@ -471,7 +491,7 @@ export default async function JobsPage({
                       cursor: "pointer",
                     }}
                   >
-                    Apply
+                    {t("apply")}
                   </button>
                 </form>
               </div>
@@ -479,11 +499,11 @@ export default async function JobsPage({
               {/* Remote type */}
               <div>
                 <p style={{ fontFamily: "var(--body)", fontSize: 11, fontWeight: 600, color: "var(--ink-faint)", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 8 }}>
-                  Work Type
+                  {t("workType")}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {REMOTE_TYPES.map((rt) => {
-                    const val = rt === "All" ? "" : rt.toUpperCase();
+                    const val = rt === "All" ? "" : rt;
                     const isActive = (sp.remoteType ?? "") === val;
                     return (
                       <Link
@@ -504,7 +524,7 @@ export default async function JobsPage({
                           textDecoration: "none",
                         }}
                       >
-                        {rt}
+                        {t(REMOTE_LABEL_KEYS[rt])}
                       </Link>
                     );
                   })}
@@ -514,7 +534,7 @@ export default async function JobsPage({
               {/* Employment type */}
               <div>
                 <p style={{ fontFamily: "var(--body)", fontSize: 11, fontWeight: 600, color: "var(--ink-faint)", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 8 }}>
-                  Employment Type
+                  {t("employmentType")}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {EMPLOYMENT_TYPES.map((type) => {
@@ -538,7 +558,7 @@ export default async function JobsPage({
                           textDecoration: "none",
                         }}
                       >
-                        {EMPLOYMENT_TYPE_LABELS[type]}
+                        {t(EMPLOYMENT_LABEL_KEYS[type])}
                       </Link>
                     );
                   })}
@@ -548,7 +568,7 @@ export default async function JobsPage({
               {/* Experience level */}
               <div>
                 <p style={{ fontFamily: "var(--body)", fontSize: 11, fontWeight: 600, color: "var(--ink-faint)", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 8 }}>
-                  Experience Level
+                  {t("experience")}
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {EXPERIENCE_LEVELS.map((lvl) => {
@@ -572,7 +592,7 @@ export default async function JobsPage({
                           textDecoration: "none",
                         }}
                       >
-                        {EXPERIENCE_LEVEL_LABELS[lvl]}
+                        {t(EXPERIENCE_LABEL_KEYS[lvl])}
                       </Link>
                     );
                   })}
@@ -582,7 +602,7 @@ export default async function JobsPage({
               {/* Verified employers only */}
               <div>
                 <p style={{ fontFamily: "var(--body)", fontSize: 11, fontWeight: 600, color: "var(--ink-faint)", letterSpacing: ".08em", textTransform: "uppercase", marginBottom: 8 }}>
-                  Employer
+                  {t("employer")}
                 </p>
                 <Link
                   href={`/jobs?${new URLSearchParams({ ...spRecord, verified: sp.verified === "true" ? "" : "true", page: "1" }).toString()}`}
@@ -605,7 +625,7 @@ export default async function JobsPage({
                     <path d="M8 1L14 3.5V9C14 12.3 11.4 15.3 8 17C4.6 15.3 2 12.3 2 9V3.5L8 1Z" strokeLinejoin="round" />
                     <path d="M5.5 9L7 10.5L10.5 7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  Verified only
+                  {t("verifiedOnly")}
                 </Link>
               </div>
 
@@ -624,7 +644,7 @@ export default async function JobsPage({
                   textDecoration: "none",
                 }}
               >
-                Reset filters
+                {t("reset")}
               </Link>
             </div>
           </aside>
@@ -632,9 +652,9 @@ export default async function JobsPage({
           {/* Main feed */}
           <section>
             {/* Sort chips */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-              <span style={{ fontFamily: "var(--body)", fontSize: 13, color: "var(--ink-faint)", marginRight: 4 }}>
-                Sort:
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
+              <span style={{ fontFamily: "var(--body)", fontSize: 13, color: "var(--ink-faint)", marginInlineEnd: 4 }}>
+                {t("sort")}
               </span>
               {SORT_OPTIONS.map((opt) => (
                 <Link
@@ -652,7 +672,7 @@ export default async function JobsPage({
                     textDecoration: "none",
                   }}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </Link>
               ))}
             </div>
@@ -671,12 +691,12 @@ export default async function JobsPage({
                   <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
                 </svg>
                 <p style={{ fontFamily: "var(--display)", fontWeight: 600, fontSize: 18, color: "var(--ink)", marginBottom: 8 }}>
-                  No jobs found
+                  {t("emptyTitle")}
                 </p>
                 <p style={{ fontFamily: "var(--body)", fontSize: 14, color: "var(--ink-faint)" }}>
-                  Try adjusting your filters or{" "}
+                  {t("emptyBody")}{" "}
                   <Link href="/jobs" style={{ color: "var(--clay-text)", textDecoration: "none", fontWeight: 600 }}>
-                    clear all
+                    {t("emptyClear")}
                   </Link>
                 </p>
               </div>
@@ -710,11 +730,11 @@ export default async function JobsPage({
                       textDecoration: "none",
                     }}
                   >
-                    Previous
+                    {t("previous")}
                   </Link>
                 )}
                 <span style={{ fontFamily: "var(--body)", fontSize: 13, color: "var(--ink-faint)" }}>
-                  Page {page} of {pages}
+                  {t("page", { current: page, total: pages })}
                 </span>
                 {page < pages && (
                   <Link
@@ -731,7 +751,7 @@ export default async function JobsPage({
                       textDecoration: "none",
                     }}
                   >
-                    Next
+                    {t("next")}
                   </Link>
                 )}
               </div>

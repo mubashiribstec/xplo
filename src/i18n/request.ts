@@ -1,14 +1,14 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
+import { DEFAULT_LOCALE, isLocale, type Locale } from './locales';
 
-export const LOCALES = ['en', 'ur', 'ar', 'hi', 'fr', 'es', 'zh'] as const;
-export type Locale = (typeof LOCALES)[number];
-export const RTL_LOCALES: readonly string[] = ['ur', 'ar'];
+export { LOCALES, RTL_LOCALES, type Locale } from './locales';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
-  const raw = cookieStore.get('NEXT_LOCALE')?.value ?? 'en';
-  const locale: Locale = (LOCALES as readonly string[]).includes(raw) ? (raw as Locale) : 'en';
+  const raw = cookieStore.get('NEXT_LOCALE')?.value;
+  // An old cookie for a language we no longer offer (e.g. "es") falls back to English.
+  const locale: Locale = isLocale(raw) ? raw : DEFAULT_LOCALE;
 
   return {
     locale,

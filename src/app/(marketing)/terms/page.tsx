@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { SUPPORT_EMAIL, siteHost } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Terms of Service — Xplosale" };
 
@@ -18,7 +19,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p style={{ fontSize: 13, color: "var(--ink-faint)", marginBottom: 40 }}>
-          Last updated: June 2026
+          Last updated: December 2026 · applies to {siteHost()}
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 32, fontSize: 15, color: "var(--ink-soft)", lineHeight: 1.7 }}>
@@ -39,12 +40,12 @@ export default function TermsPage() {
 
           <section>
             <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>4. Listings and Transactions</h2>
-            <p>Sellers are responsible for the accuracy of their listings. Xplosale lets a buyer reserve a listing for a limited time and offers dispute mediation as a convenience. Xplosale does not hold, process or guarantee payments between buyers and sellers, and does not guarantee the condition or delivery of any goods. All sales are between the buyer and seller.</p>
+            <p>Sellers are responsible for the accuracy of their listings. Xplosale is a place to find each other: the buyer pays the seller directly, in whatever way the two of you agree. Xplosale does not take, hold, process or guarantee payments, and does not guarantee the condition or delivery of any goods. Every sale is between the buyer and the seller. If something goes wrong, use the Report button and our team will review the listing or account; we can remove listings and suspend accounts, but we cannot refund or settle a payment.</p>
           </section>
 
           <section>
             <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>5. Shop Orders and Payments</h2>
-            <p>Xplosale Shops is a venue connecting local shops with customers. When you place an order with a shop, the sale contract is between you and that shop — Xplosale is not a party to the transaction. Payments (cash, bank transfer, JazzCash, EasyPaisa) are made directly to the shop; Xplosale does not process, hold, or guarantee these payments. Payment screenshots you upload serve as evidence shared with the shop owner and our moderators — they are not payment processing. Refunds, exchanges, and delivery disputes must be resolved between the buyer and the shop; you may report misconduct through the platform&rsquo;s reporting tools and we may suspend shops that violate these terms. Shop reviews may only be left by customers with completed orders (one review per shop per customer); we may remove reviews we reasonably believe are fake, incentivised, or abusive.</p>
+            <p>Xplosale Shops lists local shops so customers can order from them. When you place an order with a shop, the sale is between you and that shop; Xplosale is not a party to it. You pay the shop directly (cash, bank transfer, JazzCash or Easypaisa); Xplosale does not process, hold or guarantee these payments. Payment screenshots you upload serve as evidence shared with the shop owner and our moderators — they are not payment processing. Refunds, exchanges, and delivery disputes must be resolved between the buyer and the shop; you may report misconduct through the platform&rsquo;s reporting tools and we may suspend shops that violate these terms. Shop reviews may only be left by customers with completed orders (one review per shop per customer); we may remove reviews we reasonably believe are fake, incentivised, or abusive.</p>
           </section>
 
           <section>
@@ -53,8 +54,8 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>7. Subscriptions and Premium Plans</h2>
-            <p>Premium plans are billed monthly. You may cancel at any time; access continues until the end of the current billing period. Refunds are issued at our discretion for billing errors.</p>
+            <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>7. Paid Plans</h2>
+            <p>Paid plans for shops and employers (such as Premium) are not on sale yet, and nobody is charged for them. Before we start selling them we will update these terms with the price, billing period, cancellation and refund rules, and tell you in the app.</p>
           </section>
 
           <section>
@@ -74,7 +75,7 @@ export default function TermsPage() {
 
           <section>
             <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>11. Contact</h2>
-            <p>Questions about these terms? Contact us via the support chat or email <a href="mailto:support@xplosale.com" style={{ color: "var(--clay-text)", textDecoration: "none" }}>support@xplosale.com</a>.</p>
+            <p>Questions about these terms? If you are signed in, use the support chat; otherwise email <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: "var(--clay-text)", textDecoration: "none" }}>{SUPPORT_EMAIL}</a>.</p>
           </section>
         </div>
 

@@ -50,7 +50,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen" lang="en" dir="ltr">
       <aside
         className="glass-chrome fixed top-0 left-0 h-full w-[220px] flex flex-col"
         style={{ borderWidth: "0 1px 0 0", zIndex: 40 }}

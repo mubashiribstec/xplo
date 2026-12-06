@@ -2,9 +2,10 @@ import { z } from 'zod';
 import { ok, err, parseError } from '@/lib/http';
 import { requireSession, getUserId } from '@/core/auth/session';
 import { prisma } from '@/lib/prisma';
+import { LOCALES } from '@/i18n/locales';
 
 const LanguageSchema = z.object({
-  locale: z.enum(['en', 'ur', 'ar', 'hi', 'fr', 'es', 'zh']),
+  locale: z.enum(LOCALES),
 });
 
 export async function PATCH(request: Request) {

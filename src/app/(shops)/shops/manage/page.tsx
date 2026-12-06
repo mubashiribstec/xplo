@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getEffectivePlanForUser } from "@/verticals/shops/tier";
 import UpgradePrompt from "@/components/shared/shops/UpgradePrompt";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -270,7 +271,7 @@ export default async function ShopsManagePage() {
             </p>
           </div>
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(`List your shop free on Xplosale and get orders online — ${process.env.NEXT_PUBLIC_APP_URL ?? "https://app.xplosale.com"}/shops/manage/new`)}`}
+            href={`https://wa.me/?text=${encodeURIComponent(`List your shop free on Xplosale and get orders online — ${siteUrl()}/shops/manage/new`)}`}
             target="_blank"
             rel="noopener noreferrer"
             style={{

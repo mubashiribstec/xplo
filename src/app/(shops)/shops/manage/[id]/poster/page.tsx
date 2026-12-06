@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession, getUserId } from "@/core/auth/session";
 import { qrSvg } from "@/lib/qr";
 import PrintButton from "@/components/shared/shops/PrintButton";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Shop QR Poster — Xplosale",
@@ -51,7 +52,7 @@ export default async function ShopPosterPage({ params }: PageProps) {
     );
   }
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.xplosale.com";
+  const base = siteUrl();
   const shopUrl = `${base}/shops/${shop.slug}`;
   const displayUrl = shopUrl.replace(/^https?:\/\//, "");
   const svg = qrSvg(shopUrl, { moduleSize: 8, margin: 2 });

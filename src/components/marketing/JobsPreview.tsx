@@ -2,10 +2,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import JobCard from "@/components/shared/JobCard";
 import Reveal from "@/components/marketing/Reveal";
+import { getTranslations } from "next-intl/server";
 
 export default async function JobsPreview() {
+  const t = await getTranslations("home");
   const jobs = await prisma.jobPosting.findMany({
-    where: { status: "ACTIVE" },
+    where: { status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
     orderBy: { createdAt: "desc" },
     take: 6,
     include: {
@@ -40,14 +42,14 @@ export default async function JobsPreview() {
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, marginBottom: 32, flexWrap: "wrap" }}>
           <div>
             <p className="eyebrow" style={{ color: "var(--ink)", marginBottom: 12 }}>
-              Jobs
+              {t("jobsEyebrow")}
             </p>
             <h2 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(28px, 3.5vw, 44px)", letterSpacing: "-0.03em", margin: 0 }}>
-              Open roles from verified employers.
+              {t("jobsTitle")}
             </h2>
           </div>
           <Link href="/jobs" style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", textDecoration: "none", whiteSpace: "nowrap" }}>
-            View all jobs →
+            {t("jobsAll")}
           </Link>
         </div>
       </Reveal>
@@ -64,7 +66,7 @@ export default async function JobsPreview() {
             }}
           >
             <p style={{ fontSize: 16, color: "var(--ink-soft)", margin: "0 0 16px" }}>
-              No open roles yet — be the first employer to post a job.
+              {t("jobsEmpty")}
             </p>
             <Link
               href="/me/employer/jobs/new"
@@ -79,7 +81,7 @@ export default async function JobsPreview() {
                 textDecoration: "none",
               }}
             >
-              Post the first job
+              {t("jobsEmptyCta")}
             </Link>
           </div>
         </Reveal>

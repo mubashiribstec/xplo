@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 interface ListingHit {
   id: string;
@@ -38,7 +39,8 @@ interface GlobalSearchBarProps {
   initialQ?: string;
 }
 
-export default function GlobalSearchBar({ placeholder = "Search...", initialQ = "" }: GlobalSearchBarProps) {
+export default function GlobalSearchBar({ placeholder, initialQ = "" }: GlobalSearchBarProps) {
+  const t = useTranslations("search");
   const router = useRouter();
   const [value, setValue] = useState(initialQ);
   const [data, setData] = useState<SearchData | null>(null);
@@ -112,9 +114,9 @@ export default function GlobalSearchBar({ placeholder = "Search...", initialQ = 
           onFocus={() => {
             if (data && value.length >= 2) setOpen(true);
           }}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("placeholder")}
           className="w-full px-4 py-3 pr-10 rounded-xl border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-          aria-label="Search"
+          aria-label={t("label")}
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls="global-search-results"
@@ -146,14 +148,14 @@ export default function GlobalSearchBar({ placeholder = "Search...", initialQ = 
         <div id="global-search-results" role="listbox" className="absolute z-50 top-full mt-1.5 w-full bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden">
           {!hasResults && !loading && (
             <div className="px-4 py-6 text-center text-sm text-gray-400">
-              No results for &ldquo;{value}&rdquo;
+              {t("noResults", { q: value })}
             </div>
           )}
 
           {data && data.listings.length > 0 && (
             <div>
               <p className="px-4 pt-3 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                Properties
+                {t("listings")}
               </p>
               {data.listings.map((item) => (
                 <Link
@@ -179,7 +181,7 @@ export default function GlobalSearchBar({ placeholder = "Search...", initialQ = 
           {data && data.jobs.length > 0 && (
             <div>
               <p className="px-4 pt-3 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wide">
-                Jobs
+                {t("jobs")}
               </p>
               {data.jobs.map((item) => (
                 <Link
@@ -209,7 +211,7 @@ export default function GlobalSearchBar({ placeholder = "Search...", initialQ = 
                 onClick={() => setOpen(false)}
                 className="flex items-center justify-center gap-2 px-4 py-3 text-sm text-blue-600 hover:bg-blue-50 transition-colors font-medium"
               >
-                See all results for &ldquo;{value}&rdquo; →
+                {t("seeAll", { q: value })}
               </Link>
             </div>
           )}

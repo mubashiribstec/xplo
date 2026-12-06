@@ -2,7 +2,20 @@
 
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { CATEGORIES } from "@/lib/shop-categories";
+import { getCountryName } from "@/lib/countries";
+
+/** "PK" → "Pakistan" (or "پاکستان" in Urdu). Falls back to our own list, then the code. */
+function countryLabel(code: string, locale: string): string {
+  try {
+    const name = new Intl.DisplayNames([locale, "en"], { type: "region" }).of(code);
+    if (name && name !== code) return name;
+  } catch {
+    // older browsers: fall through
+  }
+  return getCountryName(code) || code;
+}
 
 interface Props {
   initialParams: {
@@ -15,6 +28,8 @@ interface Props {
 }
 
 export default function ShopsFilterBar({ initialParams }: Props) {
+  const t = useTranslations("shops");
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -88,19 +103,21 @@ export default function ShopsFilterBar({ initialParams }: Props) {
     router.push(pathname);
   }
 
-  const hasFilters = q || category || country;
+  const hasFilters = q || category || country || city || regionId;
+  const catLabel = (label: string) => (t.has(`cat.${label}`) ? t(`cat.${label}`) : label);
 
   return (
     <div style={{ fontFamily: "var(--body)", display: "flex", flexDirection: "column", gap: 12 }}>
       {/* Search row */}
-      <form onSubmit={handleSearch} style={{ display: "flex", gap: 8 }}>
+      <form onSubmit={handleSearch} role="search" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input
-          type="text"
+          type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search shops…"
+          aria-label={t("searchLabel")}
+          placeholder={t("searchPlaceholder")}
           style={{
-            flex: 1, padding: "10px 14px", border: "1.5px solid var(--line)",
+            flex: "1 1 180px", minWidth: 0, padding: "10px 14px", border: "1.5px solid var(--line)",
             borderRadius: 10, fontSize: 14, fontFamily: "var(--body)",
             color: "var(--ink)", background: "var(--white)", outline: "none",
           }}
@@ -113,7 +130,7 @@ export default function ShopsFilterBar({ initialParams }: Props) {
             fontFamily: "var(--body)", cursor: "pointer",
           }}
         >
-          Search
+          {t("search")}
         </button>
         {hasFilters && (
           <button
@@ -125,7 +142,7 @@ export default function ShopsFilterBar({ initialParams }: Props) {
               fontFamily: "var(--body)", cursor: "pointer",
             }}
           >
-            Clear
+            {t("clear")}
           </button>
         )}
       </form>
@@ -134,33 +151,33 @@ export default function ShopsFilterBar({ initialParams }: Props) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {/* Category */}
         <select
-          aria-label="Category"
+          aria-label={t("category")}
           value={category}
           onChange={(e) => handleCategoryChange(e.target.value)}
           style={selectStyle}
         >
-          <option value="">All categories</option>
-          {CATEGORIES.map((c) => <option key={c.label} value={c.label}>{c.icon} {c.label}</option>)}
+          <option value="">{t("allCategories")}</option>
+          {CATEGORIES.map((c) => <option key={c.label} value={c.label}>{c.icon} {catLabel(c.label)}</option>)}
         </select>
 
         {/* Country */}
-        <select aria-label="Country" value={country} onChange={(e) => handleCountryChange(e.target.value)} style={selectStyle}>
-          <option value="">All countries</option>
-          {countries.map((c) => <option key={c} value={c}>{c}</option>)}
+        <select aria-label={t("country")} value={country} onChange={(e) => handleCountryChange(e.target.value)} style={selectStyle}>
+          <option value="">{t("allCountries")}</option>
+          {countries.map((c) => <option key={c} value={c}>{countryLabel(c, locale)}</option>)}
         </select>
 
         {/* City */}
         {cities.length > 0 && (
-          <select aria-label="City" value={city} onChange={(e) => handleCityChange(e.target.value)} style={selectStyle}>
-            <option value="">All cities</option>
+          <select aria-label={t("city")} value={city} onChange={(e) => handleCityChange(e.target.value)} style={selectStyle}>
+            <option value="">{t("allCities")}</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
 
         {/* Area */}
         {areas.length > 0 && (
-          <select aria-label="Area" value={regionId} onChange={(e) => handleAreaChange(e.target.value)} style={selectStyle}>
-            <option value="">All areas</option>
+          <select aria-label={t("area")} value={regionId} onChange={(e) => handleAreaChange(e.target.value)} style={selectStyle}>
+            <option value="">{t("allAreas")}</option>
             {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
         )}
@@ -179,5 +196,6 @@ const selectStyle: React.CSSProperties = {
   background: "var(--white)",
   outline: "none",
   cursor: "pointer",
-  appearance: "none",
+  maxWidth: "100%",
+  minWidth: 0,
 };

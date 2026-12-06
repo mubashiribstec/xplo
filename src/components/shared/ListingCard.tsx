@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { RESERVATIONS_ENABLED } from "@/lib/features";
 import { MapPin, Clock, Home, Car, Smartphone, Monitor, Sofa, Shirt, Gamepad, Tag, Zap } from "lucide-react";
 import { KhatamPattern } from "@/components/ui/XplosaleUI";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
@@ -87,24 +89,25 @@ function getCategoryTheme(category: string, propertyType?: string | null, title?
   };
 }
 
-function timeAgo(date: Date | string | undefined): string {
+function timeAgo(t: ReturnType<typeof useTranslations<"cards">>, date: Date | string | undefined): string {
   if (!date) return "";
   const d = typeof date === "string" ? new Date(date) : date;
   const diff = Date.now() - d.getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
+  const mins = Math.max(0, Math.floor(diff / 60000));
+  if (mins < 60) return t("minutesAgo", { n: mins });
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t("hoursAgo", { n: hours });
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return t("daysAgo", { n: days });
   const months = Math.floor(days / 30);
-  return `${months}mo ago`;
+  return t("monthsAgo", { n: months });
 }
 
 export default function ListingCard({ listing }: ListingCardProps) {
   const firstImage = listing.images[0];
   const price = Number(listing.price).toLocaleString("en-PK");
-  const ago = timeAgo(listing.createdAt);
+  const t = useTranslations("cards");
+  const ago = timeAgo(t, listing.createdAt);
   const isVerified = listing.sellerProfile?.agentTier === "PRO" || listing.sellerProfile?.agentTier === "ELITE";
   const { gradient, icon } = getCategoryTheme(listing.category, listing.propertyType, listing.title);
 
@@ -170,10 +173,10 @@ export default function ListingCard({ listing }: ListingCardProps) {
           )}
 
           {/* Top-right badges */}
-          <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-end" }}>
+          <div style={{ position: "absolute", top: 10, insetInlineEnd: 10, display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-end" }}>
             {isVerified && <VerifiedBadge size="sm" />}
-            {/* Reservable badge: any active listing can be reserved for 48 h */}
-            <span
+            {/* Reservable badge: only while reservations are switched on (src/lib/features.ts) */}
+            {RESERVATIONS_ENABLED && <span
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -198,8 +201,8 @@ export default function ListingCard({ listing }: ListingCardProps) {
                   fill="rgba(22,197,136,.2)"
                 />
               </svg>
-              Reservable
-            </span>
+              {t("reservable")}
+            </span>}
           </div>
         </div>
 

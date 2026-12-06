@@ -8,6 +8,7 @@ import { encodeCursor } from "@/core/search/query";
 import { getSession } from "@/core/auth/session";
 import type { ListingHit } from "@/core/search/postgres";
 import MarketplaceShell from "./_components/MarketplaceShell";
+import { getTranslations } from "next-intl/server";
 import { MARKETPLACE_CATEGORIES, toMarketplaceCategory } from "@/lib/marketplace-categories";
 
 export const metadata: Metadata = {
@@ -44,14 +45,13 @@ const PAGE_SIZE = 24;
 
 const CATEGORIES = ["All", ...MARKETPLACE_CATEGORIES];
 
-async function resolveRegionId(slug: string | undefined): Promise<string | undefined> {
-  if (!slug) return undefined;
-  const r = await prisma.region.findUnique({ where: { slug }, select: { id: true } });
-  return r?.id;
-}
-
 export default async function MarketplacePage({ searchParams }: PageProps) {
-  const [sp, session] = await Promise.all([searchParams, getSession()]);
+  const [sp, session, t, regions] = await Promise.all([
+    searchParams,
+    getSession(),
+    getTranslations("marketplace"),
+    prisma.region.findMany({ select: { id: true, slug: true, name: true, city: true }, orderBy: [{ city: "asc" }, { name: "asc" }] }),
+  ]);
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
 
   // Map URL sort param to search engine sort values
@@ -61,7 +61,7 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
     urlSort === "price_desc" ? "price_desc" :
     "newest"; // "recent" → "newest"
 
-  const regionId = await resolveRegionId(sp.region);
+  const regionId = sp.region ? regions.find((r) => r.slug === sp.region)?.id : undefined;
   // Accept legacy slugs from old links (?category=cars) as well as labels.
   const category = sp.category && sp.category !== "All" ? toMarketplaceCategory(sp.category) ?? sp.category : undefined;
 
@@ -154,17 +154,17 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
             display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap",
           }}>
             <p style={{ fontSize: 14, fontWeight: 600, color: "var(--ink)", margin: 0, fontFamily: "var(--body)" }}>
-              📦 Got something to sell? List it for free in minutes.
+              {t("sellBanner")}
             </p>
             <Link
-              href={session ? "/me/listings/new" : "/login?redirect=/me/listings/new"}
+              href={session ? "/me/listings/new" : "/login?callbackUrl=/me/listings/new"}
               style={{
                 padding: "9px 18px", background: "var(--clay)", color: "var(--on-accent)",
                 borderRadius: 10, fontSize: 13, fontWeight: 700, textDecoration: "none",
                 fontFamily: "var(--body)", whiteSpace: "nowrap", flexShrink: 0,
               }}
             >
-              Post a listing →
+              {t("sellCta")}
             </Link>
           </div>
         </div>
@@ -174,19 +174,23 @@ export default async function MarketplacePage({ searchParams }: PageProps) {
           <p data-testid="other-matches" style={{ margin: 0, fontSize: 14, color: "var(--ink-soft)", fontFamily: "var(--body)", display: "flex", gap: 14, flexWrap: "wrap" }}>
             {jobMatches > 0 && (
               <Link href={`/jobs?keyword=${encodeURIComponent(q)}`} style={{ color: "var(--clay-text)", fontWeight: 700 }}>
-                {jobMatches === 1 ? "1 job" : `${jobMatches} jobs`} also match “{q}” →
+                {t("alsoJobs", { count: jobMatches, q })}
               </Link>
             )}
             {shopMatches > 0 && (
               <Link href={`/shops?q=${encodeURIComponent(q)}`} style={{ color: "var(--clay-text)", fontWeight: 700 }}>
-                {shopMatches === 1 ? "1 shop" : `${shopMatches} shops`} also match “{q}” →
+                {t("alsoShops", { count: shopMatches, q })}
               </Link>
             )}
           </p>
         </div>
       )}
       <MarketplaceShell
+        // Remount on every URL change so the search box and sidebar always
+        // show what the URL says (e.g. empty after "Clear all").
+        key={new URLSearchParams(sp as Record<string, string>).toString()}
         categories={CATEGORIES}
+        regions={regions.map(({ slug, name, city }) => ({ slug, name, city }))}
         listings={serialisedListings}
         total={total}
         pages={pages}

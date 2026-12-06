@@ -11,29 +11,32 @@ import MarketplacePreview from "@/components/marketing/MarketplacePreview";
 import JobsPreview from "@/components/marketing/JobsPreview";
 import { prisma } from "@/lib/prisma";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { siteUrl } from "@/lib/site";
+import { getTranslations } from "next-intl/server";
 
 // Live counts + latest listings/jobs — render per request so stats never go stale.
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Xplosale — The marketplace where everyone is who they say they are",
-  description:
-    "Identity-verified marketplace, jobs, and local shops. Buy, sell, hire, apply, and shop with confidence — every account is reviewed by our team.",
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: "Xplosale — Identity-verified marketplace, jobs & shops",
-    description: "Buy, sell, hire, apply, and shop with confidence — every account is reviewed by our team.",
-    type: "website",
-  },
-  twitter: { card: "summary_large_image", title: "Xplosale", description: "Identity-verified marketplace, jobs, and shops." },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true },
+    openGraph: { title: t("metaTitle"), description: t("metaDescription"), type: "website" },
+    twitter: { card: "summary_large_image", title: "Xplosale", description: t("metaDescription") },
+  };
+}
 
 export default async function MarketingHome() {
+  const t = await getTranslations("home");
   const [verifiedCount, activeListings, activeJobs, activeShops] = await Promise.all([
     prisma.user.count({ where: { hasVerifiedBadge: true } }),
     prisma.listing.count({ where: { status: "ACTIVE" } }),
-    prisma.jobPosting.count({ where: { status: "ACTIVE" } }),
+    prisma.jobPosting.count({
+      where: { status: "ACTIVE", OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+    }),
     prisma.shop.count({ where: { status: "ACTIVE" } }),
   ]);
 
@@ -41,14 +44,14 @@ export default async function MarketingHome() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Xplosale",
-    url: "https://xplosale.com",
-    description: "Identity-verified marketplace, jobs, and shops platform.",
+    url: siteUrl(),
+    description: t("metaDescription"),
   };
   const siteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Xplosale",
-    url: "https://xplosale.com",
+    url: siteUrl(),
   };
 
   // Public sections — every visitor is funnelled into all three.
@@ -57,53 +60,53 @@ export default async function MarketingHome() {
       num: "01",
       href: "/m",
       color: "var(--blue-text)",
-      title: "Buy & sell anything.",
-      desc: "Post listings, negotiate, and reserve items while you pay — every counterparty is identity-verified, so no scams and no time-wasters.",
-      stat: activeListings > 0 ? `${activeListings.toLocaleString()} active listings` : "Post the first listing",
-      cta: "Browse marketplace",
+      title: t("s1Title"),
+      desc: t("s1Desc"),
+      stat: activeListings > 0 ? t("s1Stat", { count: activeListings }) : t("s1Zero"),
+      cta: t("s1Cta"),
     },
     {
       num: "02",
       href: "/jobs",
       color: "var(--ink)",
-      title: "Real jobs, real employers.",
-      desc: "Every role comes from a company with a confirmed identity. Apply with confidence — no ghost postings, no fake recruiters.",
-      stat: activeJobs > 0 ? `${activeJobs.toLocaleString()} open roles` : "Post the first job",
-      cta: "Find jobs",
+      title: t("s2Title"),
+      desc: t("s2Desc"),
+      stat: activeJobs > 0 ? t("s2Stat", { count: activeJobs }) : t("s2Zero"),
+      cta: t("s2Cta"),
     },
     {
       num: "03",
       href: "/shops",
       color: "var(--clay-text)",
-      title: "Discover local shops.",
-      desc: "Order from verified local storefronts and pay your way — cash, JazzCash, EasyPaisa, or bank. Your neighbourhood, online.",
-      stat: activeShops > 0 ? `${activeShops.toLocaleString()} shops open` : "Open the first shop",
-      cta: "Explore shops",
+      title: t("s3Title"),
+      desc: t("s3Desc"),
+      stat: activeShops > 0 ? t("s3Stat", { count: activeShops }) : t("s3Zero"),
+      cta: t("s3Cta"),
     },
   ];
 
-  // The problems Xplosale exists to solve.
+  // What Xplosale does and doesn't do — no promises the product can't keep.
   const problems = [
     {
       color: "var(--clay-text)",
-      title: "No more fake accounts",
-      desc: "Every identity document is reviewed by a real person before a badge is issued — you always know who you're dealing with.",
+      title: t("w1Title"),
+      desc: t("w1Desc"),
       icon: (
         <path d="M8 1.5L2 4v4c0 3.3 2.5 6.2 6 7 3.5-.8 6-3.7 6-7V4L8 1.5z M5.5 8l1.8 1.8 3.2-3.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
       ),
     },
     {
       color: "var(--blue-text)",
-      title: "No scams or ghost listings",
-      desc: "Sellers, employers, and shopkeepers are verified, so listings and roles are real — not bait from anonymous accounts.",
+      title: t("w2Title"),
+      desc: t("w2Desc"),
       icon: (
         <path d="M8 1.5l5.5 2v3.2c0 3.4-2.3 6.5-5.5 7.3-3.2-.8-5.5-3.9-5.5-7.3V3.5L8 1.5z M8 5v3.5 M8 11h.01" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
       ),
     },
     {
       color: "var(--green-text)",
-      title: "Reserve, then pay with confidence",
-      desc: "Reserve a listing for 48 hours while you meet the seller and pay. If something goes wrong, raise a dispute and our team steps in.",
+      title: t("w3Title"),
+      desc: t("w3Desc"),
       icon: (
         <path d="M2.5 5.5h11v7h-11z M2.5 8h11 M5 10.5h2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
       ),
@@ -117,7 +120,7 @@ export default async function MarketingHome() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd([orgJsonLd, siteJsonLd]) }}
       />
       <noscript>
-        Xplosale is an identity-verified marketplace, jobs, and shops platform. Enable JavaScript for the full experience.
+        {t("noscript")}
       </noscript>
 
       <Navbar />
@@ -164,7 +167,7 @@ export default async function MarketingHome() {
               />
               <path d="M5.5 8l1.8 1.8 3.2-3.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            Now live &middot; Identity-verified marketplace worldwide
+            {t("pill")}
           </div>
 
           {/* H1 */}
@@ -179,7 +182,7 @@ export default async function MarketingHome() {
               margin: 0,
             }}
           >
-            The marketplace where everyone is{" "}
+            {t("heroBefore")}{" "}
             <em
               style={{
                 fontStyle: "italic",
@@ -191,30 +194,29 @@ export default async function MarketingHome() {
                 textUnderlineOffset: 8,
               }}
             >
-              who they say
-            </em>{" "}
-            they are.
+              {t("heroEm")}
+            </em>
+            {t("heroAfter")}
           </h1>
 
           {/* Subtitle */}
           <p style={{ fontSize: 19, lineHeight: 1.6, color: "var(--ink-soft)", maxWidth: 540, margin: 0 }}>
-            Buy &amp; sell, find jobs, and shop local — with one verified identity that everyone can trust.
-            We review every account by hand, so you always know who&apos;s on the other side.
+            {t("heroBody")}
           </p>
 
           {/* Search bar */}
           <div style={{ maxWidth: 540, borderRadius: 16, boxShadow: "var(--shadow)" }}>
-            <GlobalSearchBar placeholder="Search cars, mobiles, jobs, local shops…" />
+            <GlobalSearchBar placeholder={t("searchPlaceholder")} />
           </div>
 
           {/* Quick-link pills */}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {[
-              { label: "Vehicles", href: "/m?category=Vehicles" },
-              { label: "Mobiles", href: "/m?category=Mobiles" },
-              { label: "Property", href: "/m?category=Property" },
-              { label: "Remote jobs", href: "/jobs?remote=true" },
-              { label: "Shops", href: "/shops" },
+              { label: t("pillVehicles"), href: "/m?category=Vehicles" },
+              { label: t("pillMobiles"), href: "/m?category=Mobiles" },
+              { label: t("pillProperty"), href: "/m?category=Property" },
+              { label: t("pillRemote"), href: "/jobs?remoteType=REMOTE" },
+              { label: t("pillShops"), href: "/shops" },
             ].map(({ label, href }) => (
               <Link
                 key={label}
@@ -253,7 +255,7 @@ export default async function MarketingHome() {
                 gap: 8,
               }}
             >
-              Get verified — it&apos;s free
+              {t("ctaVerify")}
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -271,7 +273,7 @@ export default async function MarketingHome() {
                 textDecoration: "none",
               }}
             >
-              Explore marketplace
+              {t("ctaExplore")}
             </Link>
           </div>
 
@@ -287,13 +289,13 @@ export default async function MarketingHome() {
                     borderRadius: "50%",
                     background: c,
                     border: "2px solid var(--paper)",
-                    marginLeft: i === 0 ? 0 : -8,
+                    marginInlineStart: i === 0 ? 0 : -8,
                   }}
                 />
               ))}
             </div>
             <p className="eyebrow" style={{ color: "var(--ink-faint)", margin: 0 }}>
-              {verifiedCount > 0 ? `${verifiedCount.toLocaleString()} verified accounts` : "Be the first verified account"}
+              {verifiedCount > 0 ? t("verifiedCount", { count: verifiedCount }) : t("verifiedZero")}
             </p>
           </div>
         </div>
@@ -313,6 +315,13 @@ export default async function MarketingHome() {
         >
           <KhatamPattern opacity={0.07} />
           <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 24 }}>
+            {/* This card is an illustration, not a real account. */}
+            <span
+              className="eyebrow"
+              style={{ alignSelf: "flex-start", padding: "3px 10px", borderRadius: 999, border: "1px solid rgba(251,250,245,.25)", color: "var(--on-dark-soft)" }}
+            >
+              {t("exampleLabel")}
+            </span>
             {/* Seal */}
             <div style={{ display: "flex", justifyContent: "center", padding: "12px 0 4px" }}>
               <VerificationSeal size={104} />
@@ -348,10 +357,10 @@ export default async function MarketingHome() {
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontWeight: 700, fontSize: 14, color: "var(--on-dark)" }}>Verified seller</span>
+                  <span style={{ fontWeight: 700, fontSize: 14, color: "var(--on-dark)" }}>{t("exampleName")}</span>
                   <VerifiedBadge size="sm" />
                 </div>
-                <span style={{ fontSize: 12, color: "var(--on-dark-faint)" }}>Documents reviewed by our team</span>
+                <span style={{ fontSize: 12, color: "var(--on-dark-faint)" }}>{t("exampleSub")}</span>
               </div>
               <div style={{ flexShrink: 0 }}>
                 <TrustGauge value={92} size={56} stroke={5} />
@@ -361,9 +370,9 @@ export default async function MarketingHome() {
             {/* Micro trust points */}
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {[
-                "Government ID checked by a human reviewer",
-                "Trust score visible on every transaction",
-                "Reservations and dispute support on marketplace deals",
+                t("point1"),
+                t("point2"),
+                t("point3"),
               ].map((point) => (
                 <div key={point} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ marginTop: 2, flexShrink: 0, color: "var(--green-bright)" }}>
@@ -396,10 +405,10 @@ export default async function MarketingHome() {
           }}
         >
           {[
-            { value: verifiedCount, label: "Identities verified", sub: "documents reviewed by our team", zero: "Just launched" },
-            { value: activeListings, label: "Active listings", sub: "on the marketplace", zero: "Post yours first" },
-            { value: activeJobs, label: "Open roles", sub: "hiring now", zero: "Post the first job" },
-            { value: activeShops, label: "Shops open", sub: "ready to take orders", zero: "Open the first shop" },
+            { value: verifiedCount, label: t("statVerified"), sub: t("statVerifiedSub"), zero: t("statZero") },
+            { value: activeListings, label: t("statListings"), sub: t("statListingsSub"), zero: t("statZero") },
+            { value: activeJobs, label: t("statJobs"), sub: t("statJobsSub"), zero: t("statZero") },
+            { value: activeShops, label: t("statShops"), sub: t("statShopsSub"), zero: t("statZero") },
           ].map(({ value, label, sub, zero }) => (
             <div key={label} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {value === 0 ? (
@@ -430,7 +439,7 @@ export default async function MarketingHome() {
               )}
               <span
                 style={{ fontSize: 14, fontWeight: 600, color: "var(--on-dark-soft)", lineHeight: 1.3 }}
-                aria-label={value > 0 ? `${value.toLocaleString()} ${label.toLowerCase()}` : undefined}
+                aria-label={value > 0 ? `${value.toLocaleString()} ${label}` : undefined}
               >
                 {label}
               </span>
@@ -450,7 +459,7 @@ export default async function MarketingHome() {
       >
         <div style={{ marginBottom: 40, textAlign: "center" }}>
           <p className="eyebrow" style={{ color: "var(--ink-faint)", marginBottom: 12 }}>
-            What you can do
+            {t("sectionsEyebrow")}
           </p>
           <h2
             style={{
@@ -461,7 +470,7 @@ export default async function MarketingHome() {
               margin: 0,
             }}
           >
-            Three ways to use your verified identity.
+            {t("sectionsTitle")}
           </h2>
         </div>
 
@@ -524,7 +533,7 @@ export default async function MarketingHome() {
           <Reveal>
             <div style={{ marginBottom: 40, textAlign: "center" }}>
               <p className="eyebrow" style={{ color: "var(--clay-text)", marginBottom: 12 }}>
-                Why Xplosale
+                {t("whyEyebrow")}
               </p>
               <h2
                 style={{
@@ -537,7 +546,7 @@ export default async function MarketingHome() {
                   lineHeight: 1.15,
                 }}
               >
-                Online deals are full of strangers. We fix that.
+                {t("whyTitle")}
               </h2>
             </div>
           </Reveal>
@@ -628,7 +637,7 @@ export default async function MarketingHome() {
             {/* Left: steps */}
             <div style={{ padding: "clamp(32px, 4vw, 56px)" }}>
               <p className="eyebrow" style={{ color: "var(--green-text)", marginBottom: 14 }}>
-                Verification
+                {t("verifyEyebrow")}
               </p>
               <h2
                 style={{
@@ -640,26 +649,14 @@ export default async function MarketingHome() {
                   lineHeight: 1.15,
                 }}
               >
-                How we verify every identity
+                {t("verifyTitle")}
               </h2>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 {[
-                  {
-                    num: "01",
-                    title: "Email verification",
-                    desc: "Confirm your email address to create a base layer of accountability.",
-                  },
-                  {
-                    num: "02",
-                    title: "Document upload",
-                    desc: "Upload a photo of your CNIC or passport — our team reviews it manually.",
-                  },
-                  {
-                    num: "03",
-                    title: "Trust score issued",
-                    desc: "Once verified, your profile carries a public trust score visible to everyone you transact with.",
-                  },
+                  { num: "01", title: t("v1Title"), desc: t("v1Desc") },
+                  { num: "02", title: t("v2Title"), desc: t("v2Desc") },
+                  { num: "03", title: t("v3Title"), desc: t("v3Desc") },
                 ].map(({ num, title, desc }) => (
                   <div
                     key={num}
@@ -712,7 +709,7 @@ export default async function MarketingHome() {
                   textDecoration: "none",
                 }}
               >
-                Start verification
+                {t("verifyCta")}
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -739,7 +736,7 @@ export default async function MarketingHome() {
 
                 {/* Step indicator dots mirroring the left steps */}
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  {["Email", "Documents", "Trust score"].map((label) => (
+                  {[t("dotSignIn"), t("dotDocuments"), t("dotBadge")].map((label) => (
                     <div key={label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                       <span
                         className="verify-step-dot"
@@ -757,7 +754,7 @@ export default async function MarketingHome() {
                 </div>
 
                 <p style={{ fontSize: 13, color: "var(--on-dark-faint)", margin: 0, maxWidth: 220 }}>
-                  Your badge appears on every listing, application, and connection request.
+                  {t("verifyNote")}
                 </p>
               </div>
             </div>
@@ -789,7 +786,7 @@ export default async function MarketingHome() {
           <KhatamPattern opacity={0.08} />
           <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
             <p className="eyebrow" style={{ color: "rgba(251,250,245,.7)" }}>
-              Join Xplosale
+              {t("ctaEyebrow")}
             </p>
             <h2
               style={{
@@ -802,14 +799,14 @@ export default async function MarketingHome() {
                 lineHeight: 1.1,
               }}
             >
-              Your verified identity is your advantage.
+              {t("ctaTitle")}
             </h2>
             <p style={{ fontSize: 17, color: "rgba(251,250,245,.75)", maxWidth: 480, margin: 0, lineHeight: 1.6 }}>
-              Every transaction is safer when both sides are verified. Create your account and get your badge today — free, forever.
+              {t("ctaBody")}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", marginTop: 10 }}>
               <Link
-                href="/me/verify-identity"
+                href="/me/listings/new"
                 style={{
                   fontSize: 16,
                   fontWeight: 700,
@@ -823,7 +820,7 @@ export default async function MarketingHome() {
                   gap: 8,
                 }}
               >
-                Create verified account
+                {t("ctaPrimary")}
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -841,7 +838,7 @@ export default async function MarketingHome() {
                   textDecoration: "none",
                 }}
               >
-                Explore first
+                {t("ctaSecondary")}
               </Link>
             </div>
           </div>

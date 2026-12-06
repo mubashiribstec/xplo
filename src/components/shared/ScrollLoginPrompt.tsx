@@ -2,6 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+/*
+ * Not mounted anywhere at the moment: browsing never needs an account, so
+ * visitors aren't interrupted. Sign-in is asked for at the action that needs
+ * it (save, message, save search, post). Kept for a possible later use; if it
+ * is shown again its links bring the visitor back to the page they were on.
+ */
 
 interface ScrollLoginPromptProps {
   isAuthenticated: boolean;
@@ -9,6 +17,8 @@ interface ScrollLoginPromptProps {
 
 export default function ScrollLoginPrompt({ isAuthenticated }: ScrollLoginPromptProps) {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+  const back = encodeURIComponent(pathname || "/");
 
   useEffect(() => {
     if (isAuthenticated) return;
@@ -50,7 +60,7 @@ export default function ScrollLoginPrompt({ isAuthenticated }: ScrollLoginPrompt
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Join Xplosale"
+      aria-label="Sign in"
       style={{
         position: "fixed",
         bottom: 80,
@@ -67,6 +77,7 @@ export default function ScrollLoginPrompt({ isAuthenticated }: ScrollLoginPrompt
       }}
     >
       <button
+        type="button"
         onClick={dismiss}
         aria-label="Dismiss"
         style={{ position: "absolute", top: 14, right: 16, background: "none", border: "none", cursor: "pointer", color: "var(--ink-faint)", fontSize: 18, lineHeight: 1 }}
@@ -74,14 +85,15 @@ export default function ScrollLoginPrompt({ isAuthenticated }: ScrollLoginPrompt
         ✕
       </button>
       <p style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: 18, color: "var(--ink)", margin: "0 0 6px" }}>
-        Join Xplosale to keep browsing
+        Want to save or message?
       </p>
       <p style={{ fontSize: 13, color: "var(--ink-faint)", margin: "0 0 18px", lineHeight: 1.5 }}>
-        Buy, sell, and connect with verified sellers and employers across Pakistan.
+        Browsing is free without an account. Sign in to save listings, message sellers and post your own.
       </p>
       <div style={{ display: "flex", gap: 10 }}>
         <Link
-          href="/login"
+          href={`/login?callbackUrl=${back}`}
+          onClick={dismiss}
           style={{
             flex: 1, textAlign: "center",
             padding: "11px 16px",
@@ -96,7 +108,8 @@ export default function ScrollLoginPrompt({ isAuthenticated }: ScrollLoginPrompt
           Log in
         </Link>
         <Link
-          href="/login?tab=register"
+          href={`/login?tab=register&callbackUrl=${back}`}
+          onClick={dismiss}
           style={{
             flex: 1, textAlign: "center",
             padding: "11px 16px",

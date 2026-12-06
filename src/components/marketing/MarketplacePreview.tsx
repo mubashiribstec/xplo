@@ -3,8 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { getPublicUrl } from "@/core/adapters/storage";
 import ListingCard from "@/components/shared/ListingCard";
 import Reveal from "@/components/marketing/Reveal";
+import { getTranslations } from "next-intl/server";
 
 export default async function MarketplacePreview() {
+  const t = await getTranslations("home");
   const listings = await prisma.listing.findMany({
     where: { status: "ACTIVE" },
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
@@ -43,14 +45,14 @@ export default async function MarketplacePreview() {
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, marginBottom: 32, flexWrap: "wrap" }}>
             <div>
               <p className="eyebrow" style={{ color: "var(--blue-text)", marginBottom: 12 }}>
-                Marketplace
+                {t("mpEyebrow")}
               </p>
               <h2 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(28px, 3.5vw, 44px)", letterSpacing: "-0.03em", margin: 0 }}>
-                Fresh listings from verified sellers.
+                {t("mpTitle")}
               </h2>
             </div>
             <Link href="/m" style={{ fontSize: 15, fontWeight: 700, color: "var(--blue-text)", textDecoration: "none", whiteSpace: "nowrap" }}>
-              View all listings →
+              {t("mpAll")}
             </Link>
           </div>
         </Reveal>
@@ -67,7 +69,7 @@ export default async function MarketplacePreview() {
               }}
             >
               <p style={{ fontSize: 16, color: "var(--ink-soft)", margin: "0 0 16px" }}>
-                No listings yet — be the first to post on the marketplace.
+                {t("mpEmpty")}
               </p>
               <Link
                 href="/me/listings/new"
@@ -82,7 +84,7 @@ export default async function MarketplacePreview() {
                   textDecoration: "none",
                 }}
               >
-                Post the first listing
+                {t("mpEmptyCta")}
               </Link>
             </div>
           </Reveal>

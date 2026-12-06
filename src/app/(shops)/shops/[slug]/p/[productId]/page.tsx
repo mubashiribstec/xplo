@@ -8,6 +8,7 @@ import { waShareUrl } from "@/lib/whatsapp";
 import BuyButton from "@/components/shared/shops/BuyButton";
 import ProductGallery from "@/components/shared/shops/ProductGallery";
 import ShareButton from "@/components/shared/ShareButton";
+import { siteUrl } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ slug: string; productId: string }>;
@@ -124,7 +125,7 @@ export default async function ProductPage({ params }: PageProps) {
     }).catch(() => { /* non-fatal */ });
   }
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.xplosale.com";
+  const base = siteUrl();
   const productUrl = `${base}/shops/${shop.slug}/p/${product.id}`;
 
   const jsonLd = {

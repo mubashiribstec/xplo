@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import JobFavouriteButton from "@/components/shared/jobs/JobFavouriteButton";
 
@@ -27,12 +28,13 @@ interface JobCardProps {
   isAuthenticated?: boolean;
 }
 
-function daysAgo(date: string | Date): string {
+type CardsT = ReturnType<typeof useTranslations<"cards">>;
+
+function daysAgo(t: CardsT, date: string | Date): string {
   const ms = Date.now() - new Date(date).getTime();
   const days = Math.floor(ms / (1000 * 60 * 60 * 24));
-  if (days === 0) return "Today";
-  if (days === 1) return "1 day ago";
-  return `${days} days ago`;
+  if (days <= 0) return t("today");
+  return t("dayAgo", { n: days });
 }
 
 const LOGO_COLORS = [
@@ -80,10 +82,10 @@ function CompanyLogo({ name }: { name: string }) {
   );
 }
 
-const REMOTE_LABELS: Record<string, string> = {
-  ONSITE: "Onsite",
-  HYBRID: "Hybrid",
-  REMOTE: "Remote",
+const REMOTE_LABELS: Record<string, "onsite" | "hybrid" | "remote"> = {
+  ONSITE: "onsite",
+  HYBRID: "hybrid",
+  REMOTE: "remote",
 };
 
 const REMOTE_CHIP_STYLE: Record<string, React.CSSProperties> = {
@@ -93,17 +95,22 @@ const REMOTE_CHIP_STYLE: Record<string, React.CSSProperties> = {
 };
 
 export default function JobCard({ job, matchScore, skills, applied, favourited, isAuthenticated }: JobCardProps) {
+  const t = useTranslations("cards");
   const hasSalary = job.salaryMin != null || job.salaryMax != null;
 
   const salaryLabel = hasSalary
-    ? `₨ ${((job.salaryMin ?? 0) / 100000).toFixed(0)} – ${((job.salaryMax ?? 0) / 100000).toFixed(0)} L /month`
+    ? t("salaryLakh", {
+        min: ((job.salaryMin ?? 0) / 100000).toFixed(0),
+        max: ((job.salaryMax ?? 0) / 100000).toFixed(0),
+      })
     : null;
 
   const remoteStyle = REMOTE_CHIP_STYLE[job.remoteType] ?? {
     background: "var(--paper-2)",
     color: "var(--ink-soft)",
   };
-  const remoteLabel = REMOTE_LABELS[job.remoteType] ?? job.remoteType;
+  const remoteKey = REMOTE_LABELS[job.remoteType];
+  const remoteLabel = remoteKey ? t(remoteKey) : job.remoteType;
 
   return (
     <Link href={`/jobs/${job.id}`} className="group block">
@@ -274,7 +281,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
               />
             </div>
             <span style={{ fontFamily: "var(--body)", fontSize: 11, color: "var(--ink-faint)" }}>
-              {matchScore}/12 skills matched
+              {t("skillsMatched", { n: matchScore })}
             </span>
           </div>
         )}
@@ -290,7 +297,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
           }}
         >
           <span style={{ fontFamily: "var(--body)", fontSize: 12, color: "var(--ink-faint)" }}>
-            {daysAgo(job.createdAt)}{job._count != null ? ` · ${job._count.applications} applicant${job._count.applications !== 1 ? "s" : ""}` : ""}
+            {daysAgo(t, job.createdAt)}{job._count != null ? ` · ${t("applicants", { n: job._count.applications })}` : ""}
           </span>
 
           {applied ? (
@@ -305,7 +312,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
                 borderRadius: 99,
               }}
             >
-              Applied
+              {t("applied")}
             </span>
           ) : (
             <span
@@ -320,7 +327,7 @@ export default function JobCard({ job, matchScore, skills, applied, favourited, 
               }}
               className="group-hover:opacity-90 transition-opacity"
             >
-              Apply
+              {t("apply")}
             </span>
           )}
         </div>

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import ListingCard from "@/components/shared/ListingCard";
 import { getPublicUrl } from "@/core/adapters/storage";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!categoryLabel) return { title: "Category | Xplosale" };
 
   const title = `${categoryLabel} in ${region.city} | Xplosale`;
-  const description = `Browse verified ${categoryLabel.toLowerCase()} listings in ${region.city}. Identity-verified sellers and dispute support.`;
+  const description = `Browse ${categoryLabel.toLowerCase()} listings in ${region.city}. Message the seller and deal with them directly.`;
 
   return {
     title,
@@ -118,10 +119,10 @@ export default async function CityCategoryPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://xplosale.com" },
-      { "@type": "ListItem", position: 2, name: "Marketplace", item: "https://xplosale.com/m" },
-      { "@type": "ListItem", position: 3, name: region.city, item: `https://xplosale.com/${city}` },
-      { "@type": "ListItem", position: 4, name: categoryLabel, item: `https://xplosale.com/${city}/${category}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl() },
+      { "@type": "ListItem", position: 2, name: "Marketplace", item: `${siteUrl()}/m` },
+      { "@type": "ListItem", position: 3, name: region.city, item: `${siteUrl()}/${city}` },
+      { "@type": "ListItem", position: 4, name: categoryLabel, item: `${siteUrl()}/${city}/${category}` },
     ],
   };
 

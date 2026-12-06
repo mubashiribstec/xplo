@@ -12,6 +12,7 @@ import ShopReviews from "@/components/shared/shops/ShopReviews";
 import ShopContactActions from "@/components/shared/shops/ShopContactActions";
 import FavouriteButton from "@/components/shared/shops/FavouriteButton";
 import ShareButton from "@/components/shared/ShareButton";
+import { siteUrl } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -130,7 +131,7 @@ export default async function ShopPublicPage({ params }: PageProps) {
     }).catch(() => { /* non-fatal */ });
   }
 
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.xplosale.com";
+  const base = siteUrl();
   const shopUrl = `${base}/shops/${shop.slug}`;
 
   const jsonLd = {

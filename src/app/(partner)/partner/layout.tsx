@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getSession } from "@/core/auth/session";
 import Navbar from "@/components/layout/Navbar";
 import PartnerNav from "@/components/layout/PartnerNav";
+import EnglishOnly from "@/components/shared/EnglishOnly";
 
 export default async function PartnerLayout({ children }: { children: React.ReactNode }) {
   const headersList = await headers();
@@ -13,7 +14,7 @@ export default async function PartnerLayout({ children }: { children: React.Reac
     return (
       <>
         <Navbar />
-        <div style={{ paddingTop: 62 }}>{children}</div>
+        <div style={{ paddingTop: 62 }}><EnglishOnly>{children}</EnglishOnly></div>
       </>
     );
   }
@@ -27,6 +28,7 @@ export default async function PartnerLayout({ children }: { children: React.Reac
   return (
     <>
     <Navbar />
+    <EnglishOnly>
     <div
       className="x-grid-sidebar"
       style={{
@@ -70,6 +72,7 @@ export default async function PartnerLayout({ children }: { children: React.Reac
         {children}
       </div>
     </div>
+    </EnglishOnly>
     </>
   );
 }

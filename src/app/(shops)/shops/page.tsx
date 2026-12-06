@@ -5,17 +5,17 @@ import { getSession, getUserId } from "@/core/auth/session";
 import ShopCard from "@/components/shared/shops/ShopCard";
 import ShopsFilterBar from "@/components/shared/shops/ShopsFilterBar";
 import CategorySidebar from "@/components/shared/shops/CategorySidebar";
+import { getTranslations } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Shops Directory — Local Shops Near You | Xplosale",
-  description: "Discover local shops in your city across Pakistan. Browse clothing, electronics, groceries and more — order online, pay cash, JazzCash or EasyPaisa.",
-  alternates: { canonical: "/shops" },
-  openGraph: {
-    title: "Shops Directory — Local Shops Near You | Xplosale",
-    description: "Discover local shops in your city across Pakistan. Order online, pay cash, JazzCash or EasyPaisa.",
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("shops");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    alternates: { canonical: "/shops" },
+    openGraph: { title: t("metaTitle"), description: t("metaDescription"), type: "website" },
+  };
+}
 
 const PAGE_SIZE = 20;
 
@@ -24,7 +24,7 @@ interface PageProps {
 }
 
 export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
-  const [sp, session] = await Promise.all([searchParams, getSession()]);
+  const [sp, session, t] = await Promise.all([searchParams, getSession(), getTranslations("shops")]);
   const q = sp.q?.trim() ?? "";
   const category = sp.category ?? "";
   const country = sp.country ?? "";
@@ -54,19 +54,15 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
       : {}),
   };
 
-  // Category counts for the sidebar nav
-  const categoryCountsRaw = await prisma.shop.groupBy({
-    by: ["category"],
-    where: { status: "ACTIVE" },
-    _count: { _all: true },
-  });
-  const categoryCounts: Record<string, number> = Object.fromEntries(
-    categoryCountsRaw.map((g) => [g.category, g._count._all])
-  );
-
   const userId = session ? getUserId(session) : null;
 
-  const [shops, total, favourites] = await Promise.all([
+  const [categoryCountsRaw, shops, total, favourites] = await Promise.all([
+    // Category counts for the sidebar nav
+    prisma.shop.groupBy({
+      by: ["category"],
+      where: { status: "ACTIVE" },
+      _count: { _all: true },
+    }),
     prisma.shop.findMany({
       where,
       include: {
@@ -89,7 +85,11 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
       : Promise.resolve([]),
   ]);
 
+  const categoryCounts: Record<string, number> = Object.fromEntries(
+    categoryCountsRaw.map((g) => [g.category, g._count._all])
+  );
   const favouriteIds = new Set(favourites.map((f) => f.shopId));
+  const filtered = !!(q || category || country || city || regionId);
 
   const pages = Math.ceil(total / PAGE_SIZE) || 1;
 
@@ -123,30 +123,30 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
           }}>
             <div>
               <p style={{ fontSize: 12, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--ink-faint)", margin: "0 0 6px" }}>
-                Shops
+                {t("eyebrow")}
               </p>
               <h1 style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "clamp(22px,3.2vw,32px)", color: "var(--ink)", margin: "0 0 6px", lineHeight: 1.1 }}>
-                Discover local shops near you
+                {t("title")}
               </h1>
               <p style={{ fontSize: 15, color: "var(--ink-faint)", margin: 0, fontFamily: "var(--body)" }}>
-                {total > 0 ? `${total.toLocaleString()} shop${total !== 1 ? "s" : ""}` : "No shops"} {q || category || country || city || regionId ? "match your search" : "open for business"} · order online, pay your way
+                {filtered ? t("countMatch", { count: total }) : t("count", { count: total })} · {t("payNote")}
               </p>
             </div>
             <Link
-              href={session ? "/shops/manage/new" : "/login?redirect=/shops/manage/new"}
+              href={session ? "/shops/manage/new" : "/login?callbackUrl=/shops/manage/new"}
               style={{
                 padding: "11px 22px", background: "var(--clay)", color: "var(--on-accent)",
                 borderRadius: 11, fontSize: 14, fontWeight: 700, textDecoration: "none",
                 fontFamily: "var(--body)", whiteSpace: "nowrap", flexShrink: 0,
               }}
             >
-              List your shop free →
+              {t("listShop")}
             </Link>
           </div>
 
           {/* Filters */}
           <div style={{ marginBottom: 24 }}>
-            <ShopsFilterBar initialParams={{ q, category, country, city, regionId }} />
+            <ShopsFilterBar key={`${q}|${category}|${country}|${city}|${regionId}`} initialParams={{ q, category, country, city, regionId }} />
           </div>
 
           {/* Grid */}
@@ -155,8 +155,8 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
               background: "var(--white)", border: "1.5px dashed var(--line)", borderRadius: 18,
               padding: "56px 32px", textAlign: "center", fontFamily: "var(--body)",
             }}>
-              <p style={{ fontSize: 16, color: "var(--ink-soft)", marginBottom: 6 }}>No shops found.</p>
-              <p style={{ fontSize: 14, color: "var(--ink-faint)" }}>Try adjusting your filters or search term.</p>
+              <p style={{ fontSize: 16, color: "var(--ink-soft)", marginBottom: 6 }}>{t("emptyTitle")}</p>
+              <p style={{ fontSize: 14, color: "var(--ink-faint)" }}>{t("emptyBody")}</p>
             </div>
           ) : (
             <div className="stagger" style={{
@@ -181,13 +181,13 @@ export default async function ShopsDirectoryPage({ searchParams }: PageProps) {
           {pages > 1 && (
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, fontFamily: "var(--body)" }}>
               {page > 1 && (
-                <Link href={buildPageUrl(page - 1)} style={pageLinkStyle}>← Previous</Link>
+                <Link href={buildPageUrl(page - 1)} style={pageLinkStyle}>{t("previous")}</Link>
               )}
               <span style={{ fontSize: 13, color: "var(--ink-faint)" }}>
-                Page {page} of {pages}
+                {t("page", { current: page, total: pages })}
               </span>
               {page < pages && (
-                <Link href={buildPageUrl(page + 1)} style={pageLinkStyle}>Next →</Link>
+                <Link href={buildPageUrl(page + 1)} style={pageLinkStyle}>{t("next")}</Link>
               )}
             </div>
           )}

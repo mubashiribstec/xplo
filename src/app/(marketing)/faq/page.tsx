@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { serializeJsonLd } from "@/lib/json-ld";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "FAQ — Frequently Asked Questions | Xplosale",
@@ -27,7 +28,7 @@ export const FAQS: Faq[] = [
   {
     section: "For buyers",
     q: "What is Xplosale?",
-    a: "Xplosale is Pakistan's platform for local shops, jobs, and a classifieds marketplace. You can discover shops in your city, order their products online, find verified jobs, and buy or sell second-hand goods — all in one place.",
+    a: "Xplosale is Pakistan's platform for local shops, jobs, and a classifieds marketplace. You can discover shops in your city, order their products online, find jobs, and buy or sell new and second-hand goods. You deal with each other directly: Xplosale never takes payment for a deal.",
   },
   {
     section: "For buyers",
@@ -74,7 +75,7 @@ export const FAQS: Faq[] = [
   {
     section: "For shopkeepers",
     q: "What's the difference between Free, Premium, and Promotion plans?",
-    a: "Free: 1 shop, 2 products, 2 photos per product. Premium (PKR 1,500/month): up to 5 shops, 30 products, 5 photos per product, analytics dashboard, and featured placement. Promotion (PKR 2,500/month): everything in Premium plus 50 products, 8 photos per product, and top placement in the directory.",
+    a: "Every shop is on the Free plan: 1 shop, 2 products and 2 photos per product. Premium and Promotion plans (more shops, products and photos, an analytics dashboard and featured placement) are planned but not on sale yet, so you can't be charged for them.",
   },
   {
     section: "For shopkeepers",
@@ -138,7 +139,7 @@ export const FAQS: Faq[] = [
   {
     section: "For employers",
     q: "How many jobs can I post, and what are credits?",
-    a: "The Free plan allows up to 3 active postings. The Monthly plan raises your limit and unlocks analytics. If you hit your limit, an admin can grant extra post credits, which are consumed one at a time when you publish beyond your plan's allowance.",
+    a: "The Free plan allows up to 3 active postings. A paid plan with a higher limit and analytics isn't on sale yet. If you hit your limit, ask us: an admin can grant extra post credits, which are used one at a time when you publish beyond your plan's allowance.",
   },
   {
     section: "For employers",
@@ -153,7 +154,7 @@ export const FAQS: Faq[] = [
   {
     section: "For employers",
     q: "What does the job analytics dashboard show?",
-    a: "On the Monthly plan, each posting gets an analytics dashboard: daily views, apply clicks, contact clicks, shares, and an applicant funnel showing how candidates move from Applied through to Hired. Open it from the Analytics link next to any of your postings.",
+    a: "With the paid plan (not on sale yet), each posting gets an analytics dashboard: daily views, apply clicks, contact clicks, shares, and an applicant funnel showing how candidates move from Applied through to Hired. Open it from the Analytics link next to any of your postings.",
   },
   {
     section: "For employers",
@@ -187,7 +188,7 @@ export const FAQS: Faq[] = [
   {
     section: "Account & safety",
     q: "How do I delete my account or data?",
-    a: "Contact us through the support chat or the email listed in our Privacy Policy and we will remove your account and personal data, except records we are legally required to keep.",
+    a: `Signed in? Go to Account & settings → Delete account, or ask in the support chat. Otherwise email ${SUPPORT_EMAIL}. We remove your account and personal data, except records we are legally required to keep.`,
   },
 ];
 
@@ -261,7 +262,8 @@ export default function FaqPage() {
               Still have a question?
             </p>
             <p style={{ fontSize: 13, color: "var(--ink-faint)", margin: 0 }}>
-              Use the support chat in the corner of any page — we reply as fast as we can.
+              Signed in? Use the chat button in the bottom corner. Otherwise email{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: "var(--clay-text)", fontWeight: 600 }}>{SUPPORT_EMAIL}</a>.
             </p>
           </div>
         </div>
