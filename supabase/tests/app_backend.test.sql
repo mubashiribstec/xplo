@@ -294,6 +294,43 @@ select pg_temp.expect_error('suspended: cannot post a listing',
   $q$select public.create_listing('{"title":"Valid title","description":"long enough description here","price":10,"regionId":"app-test-region"}')$q$,
   'account_suspended');
 
+-- ─── 5b. Account deletion ─────────────────────────────────────────────────────
+
+select pg_temp.act_as(null);
+select pg_temp.expect_error('anon: cannot call delete_my_account',
+  $q$select public.delete_my_account('DELETE')$q$, '42501');
+
+select pg_temp.act_as('postgres');
+update public."User" set "isSuperAdmin" = true where id = 'apptestcarol000000000000';
+select pg_temp.act_as('carol@app-test.invalid');
+select pg_temp.expect_error('delete: the Super Admin is refused',
+  $q$select public.delete_my_account('DELETE')$q$, 'forbidden');
+select pg_temp.act_as('postgres');
+update public."User" set "isSuperAdmin" = false where id = 'apptestcarol000000000000';
+
+select pg_temp.act_as('bob@app-test.invalid');
+select pg_temp.expect_error('delete: needs the word DELETE',
+  $q$select public.delete_my_account('yes')$q$, 'invalid_input');
+select pg_temp.check('delete: dry run says it can go ahead and deletes nothing',
+  (public.delete_my_account('DELETE', true) ->> 'canDelete')::boolean
+  and pg_temp.count_of(format($q$select 1 from public."User" where id = %L$q$, pg_temp.v('bob'))) = 1);
+select pg_temp.check('delete: bob deletes his own account',
+  (public.delete_my_account('DELETE') ->> 'deleted')::boolean);
+
+select pg_temp.act_as('postgres');
+select pg_temp.check('delete: bob''s profile is gone',
+  not exists (select 1 from public."User" where id = pg_temp.v('bob')));
+select pg_temp.check('delete: bob''s sign-in is gone',
+  not exists (select 1 from auth.users where email = 'bob@app-test.invalid'));
+select pg_temp.check('delete: bob''s reports, saves and devices are gone',
+  not exists (select 1 from public."ListingReport" where "reporterId" = pg_temp.v('bob'))
+  and not exists (select 1 from public."SavedListing" where "userId" = pg_temp.v('bob'))
+  and not exists (select 1 from public.push_tokens where user_id = pg_temp.v('bob')));
+select pg_temp.check('delete: alice and her listing are untouched',
+  exists (select 1 from public."User" where id = pg_temp.v('alice'))
+  and exists (select 1 from public."Listing" where id = pg_temp.v('l1'))
+  and exists (select 1 from auth.users where email = 'alice@app-test.invalid'));
+
 -- ─── 6. Whole-database guarantees ─────────────────────────────────────────────
 
 select pg_temp.act_as('postgres');

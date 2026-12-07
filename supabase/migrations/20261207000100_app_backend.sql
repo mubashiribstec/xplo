@@ -1151,6 +1151,70 @@ begin
   delete from public.push_tokens where token = p_token and user_id = private.app_user_id();
 end $$;
 
+-- 5.6 Account deletion (Play requires in-app deletion) -------------------------
+-- Mirrors DELETE /api/account on the website. Storage files cannot be removed from
+-- SQL on Supabase, so the app calls this with p_dry_run => true first, then deletes
+-- the person's own files through the Storage API, then calls it for real.
+
+create or replace function public.delete_my_account(p_confirm text, p_dry_run boolean default false)
+returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_me    text := private.app_user_id();
+  v_auth  uuid := auth.uid();
+  v_user  public."User";
+  v_shops text[];
+begin
+  if v_me is null then
+    perform private.fail('not_signed_in', 'Sign in first.');
+  end if;
+  if p_confirm is distinct from 'DELETE' then
+    perform private.fail('invalid_input', 'Type DELETE to confirm.');
+  end if;
+  select * into v_user from public."User" where id = v_me;
+  if v_user."isSuperAdmin" then
+    perform private.fail('forbidden', 'The Super Admin account cannot be deleted.');
+  end if;
+  if v_user.role = 'ADMIN' then
+    perform private.fail('forbidden', 'Admin accounts are removed from the admin panel, not the app.');
+  end if;
+
+  select coalesce(array_agg(s.id), '{}') into v_shops from public."Shop" s where s."ownerUserId" = v_me;
+  if exists (select 1 from public."ShopOrder" o
+             where o.status in ('PENDING', 'PAYMENT_SUBMITTED', 'CONFIRMED', 'PREPARING', 'READY')
+               and (o."customerId" = v_me or o."shopId" = any (v_shops))) then
+    perform private.fail('open_orders', 'You have open shop orders. Complete or cancel them before deleting your account.');
+  end if;
+  if exists (select 1 from public."EscrowTransaction" e
+             where e.status in ('HELD', 'DISPUTED') and v_me in (e."buyerId", e."sellerId")) then
+    perform private.fail('open_reservation', 'You have an active reservation or dispute. Resolve it before deleting your account.');
+  end if;
+
+  if p_dry_run then
+    return jsonb_build_object('deleted', false, 'canDelete', true);
+  end if;
+
+  -- Rows that point at this person with ON DELETE RESTRICT.
+  delete from public."ChatRoom" where v_me in ("participantAId", "participantBId");   -- messages cascade
+  delete from public."Message" where "senderId" = v_me;
+  delete from public."ListingReport" where "reporterId" = v_me;
+  delete from public."ListingQuestion" where "askerId" = v_me;
+  delete from public."ListingReview" where "authorId" = v_me;
+  delete from public."SellerReview" where "authorId" = v_me;
+  delete from public."InviteToApply" where v_me in ("candidateUserId", "senderUserId");
+  delete from public."CandidateNote" where "authorId" = v_me;
+  delete from public."TestAssignment" where "assignedByUserId" = v_me;
+  delete from public."EscrowTransaction" where v_me in ("buyerId", "sellerId");       -- closed ones only remain
+  delete from public."JobPosting" where "postedByUserId" = v_me;
+  delete from public."Company" where "ownerId" = v_me;
+  -- Closed orders of this person's shops reference shop products (RESTRICT).
+  delete from public."ShopOrder" where "shopId" = any (v_shops);
+
+  delete from public."User" where id = v_me;   -- everything else cascades
+  delete from auth.users where id = v_auth;    -- sessions and identities cascade
+  return jsonb_build_object('deleted', true);
+end $$;
+
 -- ─── 6. Triggers: approvals and push ─────────────────────────────────────────
 
 -- Listing approved (by the website admin panel or admin_set_listing_status).
@@ -1335,6 +1399,18 @@ create policy "app: read own resume" on storage.objects
   for select to authenticated
   using (bucket_id = 'xplosale-private' and split_part(name, '/', 1) = 'resumes'
          and split_part(name, '/', 2) = private.app_user_id());
+create policy "app: delete own resume" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'xplosale-private' and split_part(name, '/', 1) = 'resumes'
+         and split_part(name, '/', 2) = private.app_user_id());
+create policy "app: delete own chat attachments" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'xplosale-private' and split_part(name, '/', 1) = 'chat'
+         and owner_id = auth.uid()::text);
+create policy "app: delete shop images" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'xplosale-public' and split_part(name, '/', 1) = 'shops'
+         and private.owns_shop(split_part(name, '/', 2)));
 
 -- ─── 8. Function privileges ────────────────────────────────────────────────────
 
@@ -1353,7 +1429,8 @@ revoke execute on function
   public.admin_set_listing_status(text, text),
   public.start_chat(text, text), public.send_message(text, text, text), public.mark_notifications_read(text[]),
   public.set_my_resume(text), public.apply_to_job(text, text), public.create_job(jsonb), public.set_job_status(text, text),
-  public.register_push_token(text, text), public.unregister_push_token(text)
+  public.register_push_token(text, text), public.unregister_push_token(text),
+  public.delete_my_account(text, boolean)
   from public, anon;
 
 grant execute on function
@@ -1365,7 +1442,8 @@ grant execute on function
   public.admin_set_listing_status(text, text),
   public.start_chat(text, text), public.send_message(text, text, text), public.mark_notifications_read(text[]),
   public.set_my_resume(text), public.apply_to_job(text, text), public.create_job(jsonb), public.set_job_status(text, text),
-  public.register_push_token(text, text), public.unregister_push_token(text)
+  public.register_push_token(text, text), public.unregister_push_token(text),
+  public.delete_my_account(text, boolean)
   to authenticated;
 
 -- ─── 9. Version gate rows (no ads, no demo data: just the app version) ──────────

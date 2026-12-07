@@ -9,7 +9,7 @@ the same database, the same storage buckets and the same accounts.
 | `../prisma/migrations/20261207000000_mobile_app_tables` | `User.authUserId`, `app_config`, `push_tokens`, `push_outbox` (Prisma owns tables) |
 | `migrations/20261207000100_app_backend.sql` | RLS policies, column grants, write functions, auth link, storage policies, push triggers |
 | `functions/push/` | Edge Function that sends queued pushes through Firebase Cloud Messaging |
-| `tests/` | Security tests (90 checks) and a runner for plain Postgres |
+| `tests/` | Security tests (99 checks) and a runner for plain Postgres |
 
 ## How access works
 
@@ -28,12 +28,19 @@ the same database, the same storage buckets and the same accounts.
   `send_message`, `mark_notifications_read`, `set_my_resume`, `apply_to_job`,
   `create_job`, `set_job_status`, `register_push_token`,
   `unregister_push_token`, `get_my_profile`, `update_my_profile`,
-  `admin_set_listing_status`. Errors come back with a short code in `message`
+  `admin_set_listing_status`, `delete_my_account`. Errors come back with a short code in `message`
   (`listing_limit`, `forbidden`, `invalid_input`, ...) and readable text in
   `details`.
 - **Accounts:** a Supabase Auth user is linked to a `User` row by confirmed
   email (trigger on `auth.users`). An existing website account keeps its ID;
   a new person gets a new `User` row. Unconfirmed sign-ups link nothing.
+- **Account deletion** (Play requires it in the app): `delete_my_account('DELETE')`
+  mirrors the website's rules. It refuses the Super Admin, admins, open shop
+  orders and held or disputed reservations, then removes the person's rows
+  and their Supabase Auth user. Supabase does not allow deleting storage
+  files from SQL, so the app calls `delete_my_account('DELETE', true)` first
+  (checks only), deletes the person's own files through the Storage API,
+  then calls `delete_my_account('DELETE')`.
 - **Storage:** same buckets as the website. Uploads only into the caller's own
   folders; nothing can be overwritten; visitors cannot upload.
   `xplosale-public/listings/<listingId>/<uuid>.webp`,
