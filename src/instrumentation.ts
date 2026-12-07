@@ -16,8 +16,20 @@ export async function register() {
   }
 
   const { logError } = await import("@/lib/log-error");
+  const { isClientDisconnect } = await import("@/lib/client-disconnect");
 
   process.on("uncaughtException", (err: Error) => {
+    // A visitor's connection closing mid-request (closed tab, cancelled
+    // fetch) surfaces here as `Error: aborted` / ECONNRESET. It is not a
+    // server fault: exiting on it let any visitor restart the server.
+    // A reset on one of our own outbound sockets (database, cache) shows the
+    // same codes; keep a WARN of those, but never exit for them.
+    if (isClientDisconnect(err)) {
+      if (err.message !== "aborted") {
+        logError({ source: "SERVER", level: "WARN", message: err.message, stack: err.stack, route: "process:uncaughtException" });
+      }
+      return;
+    }
     logError({
       source:  "SERVER",
       level:   "ERROR",
@@ -32,6 +44,7 @@ export async function register() {
   });
 
   process.on("unhandledRejection", (reason: unknown) => {
+    if (isClientDisconnect(reason)) return;
     const err = reason instanceof Error ? reason : new Error(String(reason));
     logError({
       source:  "SERVER",

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/lib/format-date";
 
 interface LedgerEntry {
   id: string;
@@ -155,7 +156,7 @@ export default function BillingModeSwitch({ shopId, hasActivePaidSub }: Props) {
                     <span>
                       {ENTRY_LABEL[e.type]}
                       {e.orderTotal != null && <span style={{ color: "var(--ink-faint)" }}> · order {fmt(e.orderTotal)}</span>}
-                      <span style={{ color: "var(--ink-faint)" }}> · {new Date(e.createdAt).toLocaleDateString("en-PK")}</span>
+                      <span style={{ color: "var(--ink-faint)" }}> · {formatDate(e.createdAt)}</span>
                     </span>
                     <span style={{ fontWeight: 600, color: e.amount >= 0 ? "var(--clay-text)" : "var(--green-text)" }}>
                       {e.amount >= 0 ? "+" : "−"}{fmt(Math.abs(e.amount))}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/lib/format-date";
 
 interface ShopkeeperUser {
   id: string;
@@ -63,7 +64,7 @@ export default function AdminShopkeepersTable({ shopkeepers }: AdminShopkeepersT
                 <td className="py-3 pr-4 font-medium text-gray-900">{u.name ?? "—"}</td>
                 <td className="py-3 pr-4 text-gray-600">{u.email ?? u.phone ?? "—"}</td>
                 <td className="py-3 pr-4 text-gray-400 whitespace-nowrap">
-                  {new Date(u.createdAt).toLocaleDateString("en-PK")}
+                  {formatDate(u.createdAt)}
                 </td>
                 <td className="py-3">
                   <button

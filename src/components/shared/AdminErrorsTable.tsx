@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { formatDate, formatDateTime } from "@/lib/format-date";
 
 interface ErrorRow {
   id: string;
@@ -63,7 +64,7 @@ function relTime(iso: string): string {
   if (h < 24)    return `${h}h ago`;
   const d = Math.floor(h / 24);
   if (d < 30)    return `${d}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatDate(iso);
 }
 
 function breadcrumbTrail(bc: unknown): string {
@@ -115,7 +116,7 @@ function ExpandedRow({ row }: { row: ErrorRow }) {
         )}
         <div>
           <div className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">First seen</div>
-          <div className="text-gray-700">{new Date(row.firstSeenAt).toLocaleString()}</div>
+          <div className="text-gray-700">{formatDateTime(row.firstSeenAt)}</div>
         </div>
         <div>
           <div className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Fingerprint</div>
@@ -340,7 +341,7 @@ export default function AdminErrorsTable({ errors, total, page, pages }: Props) 
 
                       {/* Count */}
                       <td className="px-4 py-3 text-right font-mono font-semibold text-gray-700">
-                        {row.count.toLocaleString()}
+                        {row.count.toLocaleString("en-PK")}
                       </td>
 
                       {/* Last seen */}

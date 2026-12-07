@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { formatDate } from "@/lib/format-date";
 
 interface Review {
   id: string;
@@ -39,8 +40,8 @@ function Stars({ rating, interactive = false, onRate }: { rating: number; intera
   );
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" });
+function reviewDate(iso: string) {
+  return formatDate(iso, { day: "numeric", month: "short", year: "numeric" });
 }
 
 function shortName(name: string | null): string {
@@ -193,7 +194,7 @@ export default function ShopReviews({ shopId, currentUserId }: ShopReviewsProps)
                     {shortName(r.author.name)}
                   </span>
                 </div>
-                <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>{formatDate(r.createdAt)}</span>
+                <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>{reviewDate(r.createdAt)}</span>
               </div>
               {r.body && (
                 <p style={{ fontSize: 13, color: "var(--ink-soft)", margin: 0, lineHeight: 1.5 }}>{r.body}</p>

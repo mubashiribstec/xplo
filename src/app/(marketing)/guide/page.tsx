@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { signInSummary, type SignInSummary } from "@/core/auth/sign-in-methods";
+
+// The shopkeeper steps name the sign-in methods that are switched on right now
+// (the same check as /login), so read them per request, not at build time.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "How to Use Xplosale — Buyer, Shopkeeper, Job Seeker & Employer Guide",
@@ -30,8 +35,15 @@ const BUYER_STEPS: Step[] = [
   { title: "Leave a review", body: "After your order completes, rate the shop. Honest reviews help the whole community shop with confidence." },
 ];
 
-const SHOPKEEPER_STEPS: Step[] = [
-  { title: "Create your free account", body: "Sign in with Google or an email link. Listing a shop is free — no card needed." },
+const ACCOUNT_STEP: Record<SignInSummary, Step> = {
+  both: { title: "Create your free account", body: "Sign in with Google or an email link. Listing a shop is free — no card needed." },
+  google: { title: "Create your free account", body: "Sign in with your Google account. Listing a shop is free — no card needed." },
+  email: { title: "Create your free account", body: "Sign in with a link we email you. Listing a shop is free — no card needed." },
+  // Matches the login page while no sign-in method is set up.
+  none: { title: "Browse now, sign in later", body: "You can look around without an account. Sign-in isn't switched on yet; once it is, you sign in and list your shop free — no card needed." },
+};
+
+const SHOPKEEPER_STEPS_AFTER_ACCOUNT: Step[] = [
   { title: "Open your shop in 4 steps", body: "Go to Shops → Open a Shop. The wizard walks you through basics, location, and details. It takes about 3 minutes, and your progress saves automatically." },
   { title: "Upload your storefront photo", body: "A clear photo of your shop board builds instant trust — it's required before your shop can go live." },
   { title: "Add your products", body: "Add names, prices, photos, and stock for your best-selling items. You can start with 2 products free and upgrade any time for more." },
@@ -142,7 +154,7 @@ export default function GuidePage() {
             <p style={{ fontSize: 14, color: "var(--ink-faint)", margin: "0 0 16px" }}>
               Put your shop online for free and start taking orders.
             </p>
-            <StepList steps={SHOPKEEPER_STEPS} accent="var(--clay)" />
+            <StepList steps={[ACCOUNT_STEP[signInSummary()], ...SHOPKEEPER_STEPS_AFTER_ACCOUNT]} accent="var(--clay)" />
             <Link
               href="/shops/manage/new"
               style={{

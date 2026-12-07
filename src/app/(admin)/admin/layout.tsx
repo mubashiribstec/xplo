@@ -1,16 +1,15 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
+import AdminNav, { type AdminNavLink } from "@/components/admin/AdminNav";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 // Admin data must always be current — never prerender admin pages at build time.
 export const dynamic = "force-dynamic";
 
-const navLinks = [
+const navLinks: AdminNavLink[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/support", label: "Support" },
   { href: "/admin/verifications", label: "Verifications" },
@@ -45,43 +44,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const dbUser = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (!dbUser || dbUser.role !== "ADMIN") redirect("/admin/login");
 
-  const pathname = (await headers()).get("x-pathname") ?? "/admin";
-  const isActive = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
-
   return (
-    <div className="flex min-h-screen" lang="en" dir="ltr">
-      <aside
-        className="glass-chrome fixed top-0 left-0 h-full w-[220px] flex flex-col"
-        style={{ borderWidth: "0 1px 0 0", zIndex: 40 }}
-      >
-        <div className="px-5 py-5" style={{ borderBottom: "1px solid var(--glass-border)" }}>
-          <span className="text-sm font-semibold tracking-wide uppercase" style={{ color: "var(--ink-faint)" }}>
-            Admin
-          </span>
-        </div>
-        <nav className="flex-1 py-3 overflow-y-auto" aria-label="Admin">
-          {navLinks.map((link) => {
-            const active = isActive(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className="flex items-center mx-2 my-0.5 px-3 py-2 text-sm rounded-lg transition-colors"
-                style={{
-                  color: active ? "var(--clay-text)" : "var(--ink-soft)",
-                  background: active ? "color-mix(in srgb, var(--clay) 12%, transparent)" : "transparent",
-                  fontWeight: active ? 700 : 500,
-                }}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </aside>
-      <main className="ml-[220px] flex-1 p-8 min-h-screen">{children}</main>
+    <div className="min-h-screen md:flex" lang="en" dir="ltr">
+      <AdminNav links={navLinks} />
+      <main className="flex-1 min-w-0 min-h-screen p-4 md:p-8 md:ml-[220px]">{children}</main>
     </div>
   );
 }

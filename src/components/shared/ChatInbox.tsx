@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ChatRoom, Message } from "@prisma/client";
+import { formatDate } from "@/lib/format-date";
 
 type RoomWithParticipants = ChatRoom & {
   messages: Message[];
@@ -47,7 +48,7 @@ export function ChatInbox({ rooms, userId }: ChatInboxProps) {
               </div>
               {lastMessage && (
                 <span className="text-xs text-gray-400 shrink-0">
-                  {new Date(lastMessage.createdAt).toLocaleDateString()}
+                  {formatDate(lastMessage.createdAt)}
                 </span>
               )}
             </Link>

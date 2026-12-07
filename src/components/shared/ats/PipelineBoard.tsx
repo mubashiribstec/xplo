@@ -4,6 +4,7 @@ import { useState, useCallback } from "react";
 import Link from "next/link";
 import CandidateDrawer from "./CandidateDrawer";
 import InviteButton from "@/components/shared/InviteButton";
+import { formatDate } from "@/lib/format-date";
 
 type Stage = {
   id: string;
@@ -481,7 +482,7 @@ export default function PipelineBoard({
 
                         <div className="flex items-center justify-between mt-1.5">
                           <p className="text-xs" style={{ color: "var(--ink-faint)" }}>
-                            {new Date(app.createdAt).toLocaleDateString()}
+                            {formatDate(app.createdAt)}
                           </p>
                           <InviteButton
                             jobPostingId={jobId}

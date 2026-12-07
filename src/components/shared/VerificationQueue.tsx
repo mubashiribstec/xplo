@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { formatDate } from "@/lib/format-date";
 
 type PendingUser = {
   id: string;
@@ -108,7 +109,7 @@ export function VerificationQueue() {
                 </span>
               </div>
               <p className="text-xs text-gray-400">{u.phone ?? u.email ?? ""}</p>
-              <p className="text-xs text-gray-300">{new Date(u.createdAt).toLocaleDateString()}</p>
+              <p className="text-xs text-gray-300">{formatDate(u.createdAt)}</p>
             </button>
           ))
         )}

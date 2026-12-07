@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { formatDate } from "@/lib/format-date";
 
 interface AdminShop {
   id: string;
@@ -245,7 +246,7 @@ export default function AdminShopsTable({ shops, total, page, pages }: Props) {
                     <td className="px-4 py-3 text-gray-600">{shop._count.products}</td>
                     <td className="px-4 py-3 text-gray-600">{shop._count.orders}</td>
                     <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
-                      {new Date(shop.createdAt).toLocaleDateString("en-PK")}
+                      {formatDate(shop.createdAt)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 flex-wrap">

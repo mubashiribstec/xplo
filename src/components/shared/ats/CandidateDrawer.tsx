@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import NoteThread from "./NoteThread";
+import { formatDate } from "@/lib/format-date";
 
 type Tag = { id: string; name: string; color: string };
 type Stage = { id: string; name: string; color: string };
@@ -209,7 +210,7 @@ export default function CandidateDrawer({ applicationId, companyId, onClose }: P
                     {app.currentStage.name}
                   </span>
                 )}
-                <span className="text-xs" style={{ color: "var(--ink-faint)" }}>Applied {new Date(app.createdAt).toLocaleDateString()}</span>
+                <span className="text-xs" style={{ color: "var(--ink-faint)" }}>Applied {formatDate(app.createdAt)}</span>
               </div>
 
               {/* Candidate info */}
@@ -227,8 +228,8 @@ export default function CandidateDrawer({ applicationId, companyId, onClose }: P
                 {(app.jobSeeker.expectedSalaryMin ?? app.jobSeeker.expectedSalaryMax) && (
                   <p style={{ color: "var(--ink-faint)" }}>
                     Expected: {app.jobSeeker.currency ?? "PKR"}{" "}
-                    {app.jobSeeker.expectedSalaryMin?.toLocaleString() ?? "?"} –{" "}
-                    {app.jobSeeker.expectedSalaryMax?.toLocaleString() ?? "?"}
+                    {app.jobSeeker.expectedSalaryMin?.toLocaleString("en-PK") ?? "?"} –{" "}
+                    {app.jobSeeker.expectedSalaryMax?.toLocaleString("en-PK") ?? "?"}
                   </p>
                 )}
               </div>
@@ -529,7 +530,7 @@ function TestsTab({ applicationId, companyId }: { applicationId: string; company
               </span>
             </div>
             <p className="text-xs" style={{ color: "var(--ink-faint)" }}>
-              Due: {new Date(a.dueAt).toLocaleDateString()}
+              Due: {formatDate(a.dueAt)}
               {a.scorePercent != null && (
                 <> · Score: <strong style={{ color: a.scorePercent >= 70 ? "var(--green-text)" : "#C83C28" }}>{a.scorePercent.toFixed(0)}%</strong></>
               )}

@@ -281,8 +281,8 @@ function ProductCard({
   const priceLabel =
     product.priceMin != null
       ? product.priceMax != null && product.priceMax !== product.priceMin
-        ? `PKR ${product.priceMin.toLocaleString()} – ${product.priceMax.toLocaleString()}`
-        : `PKR ${product.priceMin.toLocaleString()}`
+        ? `PKR ${product.priceMin.toLocaleString("en-PK")} – ${product.priceMax.toLocaleString("en-PK")}`
+        : `PKR ${product.priceMin.toLocaleString("en-PK")}`
       : null;
 
   return (

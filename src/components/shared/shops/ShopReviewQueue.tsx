@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatDate } from "@/lib/format-date";
 
 interface ShopItem {
   id: string;
@@ -126,7 +127,7 @@ export default function ShopReviewQueue({ initialShops }: Props) {
                   <p className="text-sm text-gray-700">{shop.addressLine}, {shop.region.name}, {shop.region.city}, {shop.region.country}</p>
                 </div>
                 <p className="text-xs text-gray-400">
-                  Submitted {new Date(shop.createdAt).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" })}
+                  Submitted {formatDate(shop.createdAt, { day: "numeric", month: "short", year: "numeric" })}
                 </p>
 
                 {/* Actions */}

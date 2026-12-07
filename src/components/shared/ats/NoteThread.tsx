@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { formatDateTime } from "@/lib/format-date";
 
 type TeamMember = {
   id: string;
@@ -114,7 +115,7 @@ export default function NoteThread({ applicationId, team }: NoteThreadProps) {
                     {note.author.name ?? "Unknown"}
                   </span>
                   <span className="text-xs" style={{ color: "var(--ink-faint)" }}>
-                    {new Date(note.createdAt).toLocaleString()}
+                    {formatDateTime(note.createdAt)}
                   </span>
                 </div>
                 <p className="text-sm mt-0.5 whitespace-pre-wrap" style={{ color: "var(--ink-soft)" }}>{note.body}</p>

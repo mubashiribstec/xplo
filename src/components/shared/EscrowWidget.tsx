@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { formatDateTime } from "@/lib/format-date";
 
 interface EscrowWidgetProps {
   listingId: string;
@@ -42,7 +43,7 @@ export default function EscrowWidget({
 
   const isSeller = currentUserId === sellerId;
   const until = existingEscrow?.expiresAt
-    ? ` until ${new Date(existingEscrow.expiresAt).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}`
+    ? ` until ${formatDateTime(existingEscrow.expiresAt, { dateStyle: "medium", timeStyle: "short" })}`
     : "";
 
   async function handleBuyWithEscrow() {

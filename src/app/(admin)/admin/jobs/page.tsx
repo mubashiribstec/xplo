@@ -124,7 +124,7 @@ export default async function AdminJobsPage({ searchParams }: Props) {
                     </Link>
                   </td>
                   <td className="px-4 py-3 text-gray-600">
-                    <Link href={`/admin/companies/${job.company.id}`} className="hover:underline text-blue-600">
+                    <Link href={`/admin/companies/${job.company.id}/pipeline`} className="hover:underline text-blue-600">
                       {job.company.name}
                     </Link>
                   </td>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/lib/format-date";
 
 type Invite = {
   id: string;
@@ -116,7 +117,7 @@ export default function InvitesPage() {
 
             {inv.status === "PENDING" && (
               <p className="text-xs" style={{ color: "var(--ink-faint)" }}>
-                Expires {new Date(inv.expiresAt).toLocaleDateString()}
+                Expires {formatDate(inv.expiresAt)}
               </p>
             )}
 

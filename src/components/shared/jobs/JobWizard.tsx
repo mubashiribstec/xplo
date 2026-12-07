@@ -204,7 +204,7 @@ export default function JobWizard() {
     ? "Remote / Worldwide"
     : [location.city, location.country].filter(Boolean).join(", ") || "—";
   const salaryLabel = salaryMin || salaryMax
-    ? `${currency} ${salaryMin ? Number(salaryMin).toLocaleString() : "?"} – ${salaryMax ? Number(salaryMax).toLocaleString() : "?"}`
+    ? `${currency} ${salaryMin ? Number(salaryMin).toLocaleString("en-PK") : "?"} – ${salaryMax ? Number(salaryMax).toLocaleString("en-PK") : "?"}`
     : "Not disclosed";
 
   const summaryRow = (label: string, val: string, editStep: number) => (

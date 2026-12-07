@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { formatDate } from "@/lib/format-date";
 
 interface AdminUser {
   id: string;
@@ -621,7 +622,7 @@ export default function AdminUsersTable({ users, total, page, pages }: AdminUser
                       </span>
                     </td>
                     <td className="px-4 py-3 text-gray-400 whitespace-nowrap">
-                      {new Date(user.createdAt).toLocaleDateString("en-PK")}
+                      {formatDate(user.createdAt)}
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2 flex-wrap">

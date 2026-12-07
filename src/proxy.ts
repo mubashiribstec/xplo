@@ -37,6 +37,19 @@ function isUploadPath(pathname: string): boolean {
   );
 }
 
+/* Retired URLs. Nothing links to them any more, but a single-segment path
+   like /network would otherwise be caught by the (marketing)/[city] route,
+   whose notFound() Next answers with an empty-body shell (the 404 page only
+   appears once the JavaScript has loaded). Rewriting to a path that no route
+   matches serves the site's normal not-found page instead: status 404,
+   rendered on the server with the header and footer. */
+const RETIRED_PREFIXES = ["/network"];
+const NO_ROUTE_PATH = "/_retired/page/gone";
+
+function isRetiredPath(pathname: string): boolean {
+  return RETIRED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 /** Pages an admin may open before passing the second factor. */
 const ADMIN_2FA_OPEN = new Set(["/admin/login", "/admin/2fa"]);
 
@@ -155,7 +168,9 @@ export default auth(async function middleware(req) {
   const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = isRetiredPath(pathname)
+    ? NextResponse.rewrite(new URL(NO_ROUTE_PATH, req.nextUrl), { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   return response;
 });
