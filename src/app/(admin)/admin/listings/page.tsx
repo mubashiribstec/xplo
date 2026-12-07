@@ -100,10 +100,10 @@ function Tabs({ tab }: { tab: string }) {
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-3">Listings</h1>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Link
           href="/admin/listings?tab=pending"
-          className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
+          className={`inline-flex items-center min-h-[40px] px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
             tab === "pending" ? "bg-gray-900 text-white border-gray-900" : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
           }`}
         >
@@ -111,7 +111,7 @@ function Tabs({ tab }: { tab: string }) {
         </Link>
         <Link
           href="/admin/listings?tab=all"
-          className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
+          className={`inline-flex items-center min-h-[40px] px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
             tab === "all" ? "bg-gray-900 text-white border-gray-900" : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
           }`}
         >
