@@ -11,6 +11,7 @@ import ShopPaymentSettings from "@/components/shared/shops/ShopPaymentSettings";
 import ShopSetupChecklist from "@/components/shared/shops/ShopSetupChecklist";
 import WorkingHoursEditor from "@/components/shared/shops/WorkingHoursEditor";
 import ShopOverviewDashboard from "@/components/shared/shops/ShopOverviewDashboard";
+import { formatDate } from "@/lib/format-date";
 
 interface ShopImage {
   id: string;
@@ -417,7 +418,7 @@ export default function EditShopPage() {
             return (
               <div style={{ background: isPromotion ? "rgba(124,58,237,.05)" : "rgba(15,184,126,.05)", border: `1px solid ${isPromotion ? "rgba(124,58,237,.3)" : "var(--green)"}`, borderRadius: 14, padding: "14px 18px", marginBottom: 16, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
                 <p style={{ fontSize: 13, color: isPromotion ? "#7c3aed" : "var(--green-text)", fontWeight: 600, margin: 0 }}>
-                  {isPromotion ? "🔥" : "✓"} {isPromotion ? "Promotion" : "Premium"} plan active{end ? ` · renews ${new Date(end).toLocaleDateString()}` : ""}
+                  {isPromotion ? "🔥" : "✓"} {isPromotion ? "Promotion" : "Premium"} plan active{end ? ` · renews ${formatDate(end)}` : ""}
                 </p>
                 <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none" }}>Manage →</Link>
               </div>

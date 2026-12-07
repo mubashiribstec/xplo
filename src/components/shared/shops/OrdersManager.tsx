@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { formatDateTime } from "@/lib/format-date";
 
 interface OrderItem {
   id: string;
@@ -118,7 +119,7 @@ export default function OrdersManager({ shopId }: OrdersManagerProps) {
   }
 
   function formatDate(iso: string) {
-    return new Date(iso).toLocaleString("en-PK", {
+    return formatDateTime(iso, {
       day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
     });
   }
@@ -189,7 +190,7 @@ export default function OrdersManager({ shopId }: OrdersManagerProps) {
                       </span>
                     </div>
                     <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>
-                      {order.deliveryType === "DELIVERY" ? "🚚 Delivery" : "🏪 Pickup"} · {PM_LABEL[order.paymentMethod] ?? order.paymentMethod} · PKR {Number(order.totalAmount).toLocaleString()}
+                      {order.deliveryType === "DELIVERY" ? "🚚 Delivery" : "🏪 Pickup"} · {PM_LABEL[order.paymentMethod] ?? order.paymentMethod} · PKR {Number(order.totalAmount).toLocaleString("en-PK")}
                     </p>
                     <p style={{ fontSize: 11, color: "var(--ink-faint)", margin: "2px 0 0" }}>
                       {order.items.length} item{order.items.length !== 1 ? "s" : ""} · {formatDate(order.createdAt)}
@@ -209,12 +210,12 @@ export default function OrdersManager({ shopId }: OrdersManagerProps) {
                       {order.items.map((item) => (
                         <div key={item.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink)", marginBottom: 4 }}>
                           <span>{item.name} × {item.quantity}</span>
-                          <span style={{ color: "var(--ink-soft)" }}>PKR {(Number(item.priceSnapshot) * item.quantity).toLocaleString()}</span>
+                          <span style={{ color: "var(--ink-soft)" }}>PKR {(Number(item.priceSnapshot) * item.quantity).toLocaleString("en-PK")}</span>
                         </div>
                       ))}
                       <div style={{ borderTop: "1px solid var(--line)", marginTop: 8, paddingTop: 8, display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, color: "var(--ink)" }}>
                         <span>Total</span>
-                        <span>PKR {Number(order.totalAmount).toLocaleString()}</span>
+                        <span>PKR {Number(order.totalAmount).toLocaleString("en-PK")}</span>
                       </div>
                     </div>
 

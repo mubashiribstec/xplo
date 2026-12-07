@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatDate } from "@/lib/format-date";
 
 interface PartnerUser {
   id: string;
@@ -159,7 +160,7 @@ export default function AdminPartnersTable({ partners }: AdminPartnersTableProps
                     )}
                   </td>
                   <td className="py-3 pr-4 text-gray-400 whitespace-nowrap">
-                    {new Date(p.createdAt).toLocaleDateString("en-PK")}
+                    {formatDate(p.createdAt)}
                   </td>
                   <td className="py-3">
                     <div className="flex items-center gap-2 flex-wrap">

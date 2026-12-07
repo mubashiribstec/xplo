@@ -189,7 +189,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
             <p style={{ fontWeight: 600, fontSize: 14, color: "var(--ink)", margin: "0 0 4px" }}>{product.name}</p>
             {priceEach > 0 && (
               <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>
-                PKR {priceEach.toLocaleString()} × {quantity} = <strong>PKR {total.toLocaleString()}</strong>
+                PKR {priceEach.toLocaleString("en-PK")} × {quantity} = <strong>PKR {total.toLocaleString("en-PK")}</strong>
               </p>
             )}
           </div>
@@ -292,7 +292,7 @@ export default function OrderForm({ shopId, product, capabilities, onClose, onSu
           {isDigitalPayment && (
             <div style={{ background: "var(--paper-2)", borderRadius: 10, padding: "12px 14px" }}>
               <p style={{ fontWeight: 600, fontSize: 13, color: "var(--ink)", margin: "0 0 8px" }}>
-                Transfer PKR {total > 0 ? total.toLocaleString() : "—"} to:
+                Transfer PKR {total > 0 ? total.toLocaleString("en-PK") : "—"} to:
               </p>
               {getPaymentDetails()}
               <div style={{ marginTop: 14 }}>

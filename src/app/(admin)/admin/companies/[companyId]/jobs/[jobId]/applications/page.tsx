@@ -71,7 +71,7 @@ export default async function AdminJobApplicationsPage({
     <div className="space-y-6">
       <div>
         <Link
-          href={`/admin/companies/${companyId}`}
+          href={`/admin/companies/${companyId}/pipeline`}
           className="text-sm text-gray-400 hover:text-gray-600"
         >
           ← Back to company

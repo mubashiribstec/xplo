@@ -1,8 +1,9 @@
 /**
  * Client-side error capture.
  * - Installs window.onerror, unhandledrejection, console.error patch
- * - Dead-click heuristic (1 s watch after interactive-element click)
+ * - Dead-click heuristic (1.5 s watch after a click that does not navigate)
  * - Fetch monkey-patch captures non-2xx responses + network failures
+ *   (cancelled requests and Next.js router requests are not logged)
  * - Breadcrumb ring-buffer (last 10 events)
  * - Batch queue flushed every 3 s or on visibilitychange (sendBeacon)
  * Never throws; degrades silently on any error.
@@ -40,7 +41,9 @@ const MAX_QUEUE = 50;
 
 const breadcrumbs: Breadcrumb[] = [];
 const queue: ClientEvent[] = [];
-let activeFetches = 0;
+/** Fetches started since load; the dead-click check compares this, so a click
+ *  that starts a request which finishes within the window still counts. */
+let fetchesStarted = 0;
 let initialized = false;
 
 function pushBreadcrumb(b: Breadcrumb) {
@@ -87,6 +90,42 @@ function flush() {
 
 // ── Fetch patch ──────────────────────────────────────────────────────────────
 
+function headerValue(headers: HeadersInit | undefined, name: string): string | null {
+  if (!headers) return null;
+  if (typeof Headers !== "undefined" && headers instanceof Headers) return headers.get(name);
+  if (Array.isArray(headers)) {
+    const hit = headers.find(([k]) => k.toLowerCase() === name.toLowerCase());
+    return hit ? hit[1] : null;
+  }
+  const rec = headers as Record<string, string>;
+  const key = Object.keys(rec).find((k) => k.toLowerCase() === name.toLowerCase());
+  return key ? rec[key] : null;
+}
+
+/**
+ * A rejected fetch that is not worth an ERROR entry:
+ * - it was cancelled on purpose (AbortError, or its signal was aborted) — the
+ *   browser does this when someone navigates away mid-request;
+ * - it is one of Next.js's own router requests (`?_rsc=` or the `RSC` header).
+ *   Next cancels prefetches all the time and, when a navigation request fails,
+ *   falls back to a full page load by itself, so these are noise.
+ */
+export function isIgnorableFetchFailure(
+  url: string,
+  init: RequestInit | undefined,
+  input: RequestInfo | URL | undefined,
+  err: unknown,
+): boolean {
+  const name = (err as { name?: string } | null)?.name;
+  if (name === "AbortError") return true;
+  if (init?.signal?.aborted) return true;
+  if (typeof Request !== "undefined" && input instanceof Request && input.signal?.aborted) return true;
+  if (/[?&]_rsc=/.test(url)) return true;
+  if (headerValue(init?.headers, "RSC") === "1") return true;
+  if (typeof Request !== "undefined" && input instanceof Request && input.headers.get("RSC") === "1") return true;
+  return false;
+}
+
 function patchFetch() {
   const _fetch = window.fetch.bind(window);
   window.fetch = async function patchedFetch(input, init) {
@@ -101,12 +140,11 @@ function patchFetch() {
     // Don't intercept our own log endpoint (infinite loop guard)
     if (url.includes("/api/log")) return _fetch(input, init);
 
-    activeFetches++;
+    fetchesStarted++;
     pushBreadcrumb({ type: "fetch", url: url.slice(0, 200), status: 0, time: Date.now() });
 
     try {
       const res = await _fetch(input, init);
-      activeFetches--;
       pushBreadcrumb({ type: "fetch", url: url.slice(0, 200), status: res.status, time: Date.now() });
 
       if (!res.ok) {
@@ -120,7 +158,7 @@ function patchFetch() {
       }
       return res;
     } catch (err) {
-      activeFetches--;
+      if (isIgnorableFetchFailure(url, init, input, err)) throw err;
       capture({
         level: "ERROR",
         message: `Network failure: ${method} ${url}`,
@@ -143,17 +181,64 @@ function elementSelector(el: Element): string {
   return parts.join("").slice(0, 200);
 }
 
+/**
+ * A click that leads somewhere by itself: a link to another URL (a slow page is
+ * not a dead click), one that opens a new tab or downloads, or a click with a
+ * modifier key. These are not watched.
+ */
+export function isNavigatingClick(
+  el: Element,
+  currentHref: string,
+  modifiers: { meta?: boolean; ctrl?: boolean; shift?: boolean; alt?: boolean } = {},
+): boolean {
+  if (modifiers.meta || modifiers.ctrl || modifiers.shift || modifiers.alt) return true;
+  if (el.tagName.toLowerCase() !== "a") return false;
+  const href = el.getAttribute("href");
+  if (!href || href.startsWith("#")) return false;
+  if (el.hasAttribute("download")) return true;
+  const target = el.getAttribute("target");
+  if (target && target !== "_self") return true;
+  try {
+    const to = new URL(href, currentHref);
+    const from = new URL(currentHref);
+    if (to.origin !== from.origin) return true;
+    return to.pathname !== from.pathname || to.search !== from.search;
+  } catch {
+    return false;
+  }
+}
+
+const DEAD_CLICK_WINDOW_MS = 1500;
+
 function watchDeadClick(el: Element, label: string) {
   const urlBefore = window.location.href;
-  const domMarker = document.body.childElementCount;
-  const fetchsBefore = activeFetches;
+  const startedBefore = fetchesStarted;
+  let changed = false;
+
+  // Anything on the page changing counts as a response: menus, toggles, theme
+  // and language switches all change attributes or text, not body children.
+  const observer = new MutationObserver(() => {
+    changed = true;
+    observer.disconnect();
+  });
+  try {
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true,
+    });
+  } catch {
+    return;
+  }
 
   setTimeout(() => {
+    observer.disconnect();
     try {
+      if (!el.isConnected) return; // the element went away: something happened
       const urlChanged = window.location.href !== urlBefore;
-      const domChanged = document.body.childElementCount !== domMarker;
-      const fetchHappened = activeFetches !== fetchsBefore;
-      if (!urlChanged && !domChanged && !fetchHappened) {
+      const fetchHappened = fetchesStarted !== startedBefore;
+      if (!changed && !urlChanged && !fetchHappened) {
         capture({
           level: "DEAD_CLICK",
           message: `Dead click: "${label.slice(0, 100)}"`,
@@ -162,7 +247,7 @@ function watchDeadClick(el: Element, label: string) {
         });
       }
     } catch {}
-  }, 1000);
+  }, DEAD_CLICK_WINDOW_MS);
 }
 
 function installDeadClickWatcher() {
@@ -175,6 +260,17 @@ function installDeadClickWatcher() {
         (target as HTMLElement).innerText?.trim().slice(0, 100) ||
         target.tagName;
       pushBreadcrumb({ type: "click", label: label.slice(0, 100), time: Date.now() });
+      if (target.matches(":disabled, [aria-disabled='true']")) return;
+      if (
+        isNavigatingClick(target, window.location.href, {
+          meta: e.metaKey,
+          ctrl: e.ctrlKey,
+          shift: e.shiftKey,
+          alt: e.altKey,
+        })
+      ) {
+        return;
+      }
       watchDeadClick(target, label);
     } catch {}
   }, { capture: true, passive: true });

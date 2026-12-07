@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, use } from "react";
 import { useRouter } from "next/navigation";
 import { confirmAction } from "@/components/ui/feedback";
+import { formatDate } from "@/lib/format-date";
 
 interface Option { id: string; text: string }
 interface Question {
@@ -240,7 +241,7 @@ export default function TestTakerPage({ params }: { params: Promise<{ assignment
           <div className="text-sm space-y-1" style={{ color: "var(--ink-faint)" }}>
             <p>⏱ Time limit: <strong>{assignment?.template.durationMin} minutes</strong></p>
             <p>📝 Questions: <strong>{assignment?.questions.length}</strong></p>
-            <p>📅 Due: <strong>{assignment ? new Date(assignment.dueAt).toLocaleDateString() : "—"}</strong></p>
+            <p>📅 Due: <strong>{assignment ? formatDate(assignment.dueAt) : "—"}</strong></p>
           </div>
 
           <div className="rounded-lg p-3 text-xs border" style={{ background: "rgba(160,78,55,.12)", borderColor: "rgba(160,78,55,.3)", color: "var(--clay-deep)" }}>

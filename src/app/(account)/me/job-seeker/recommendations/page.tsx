@@ -89,8 +89,8 @@ export default function RecommendationsPage() {
               <span className="px-2 py-1 rounded-full" style={{ background: "var(--paper-2)", color: "var(--ink-soft)" }}>{rec.jobPosting.remoteType}</span>
               {rec.jobPosting.salaryMin != null && (
                 <span className="px-2 py-1 rounded-full" style={{ background: "var(--paper-2)", color: "var(--ink-soft)" }}>
-                  {rec.jobPosting.currency ?? "PKR"} {rec.jobPosting.salaryMin.toLocaleString()}
-                  {rec.jobPosting.salaryMax ? `–${rec.jobPosting.salaryMax.toLocaleString()}` : "+"}
+                  {rec.jobPosting.currency ?? "PKR"} {rec.jobPosting.salaryMin.toLocaleString("en-PK")}
+                  {rec.jobPosting.salaryMax ? `–${rec.jobPosting.salaryMax.toLocaleString("en-PK")}` : "+"}
                 </span>
               )}
               {(rec.reasons as string[]).map((r) => (

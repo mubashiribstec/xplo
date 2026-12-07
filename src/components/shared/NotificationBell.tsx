@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Notification } from "@prisma/client";
+import { formatDateTime } from "@/lib/format-date";
 
 interface NotificationsResponse {
   ok: boolean;
@@ -142,7 +143,7 @@ export function NotificationBell() {
                   );
                 })()}
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {new Date(n.createdAt).toLocaleString()}
+                  {formatDateTime(n.createdAt)}
                 </p>
               </li>
             ))}

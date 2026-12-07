@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { formatDate } from "@/lib/format-date";
 
 type PartnerApp = {
   id: string;
@@ -75,7 +76,7 @@ export function PartnerQueue() {
                 </span>
               </div>
               {a.businessName && <p className="text-xs text-gray-500">{a.businessName}</p>}
-              <p className="text-xs text-gray-300">{new Date(a.createdAt).toLocaleDateString()}</p>
+              <p className="text-xs text-gray-300">{formatDate(a.createdAt)}</p>
             </button>
           ))
         )}
