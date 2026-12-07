@@ -350,6 +350,9 @@ model User {
   mfaSessionId                String?
   mfaVerifiedAt               DateTime?
   passwordHash                String?
+  /// Supabase Auth user (auth.users.id) this profile belongs to. Set by a
+  /// database trigger when someone signs in through Supabase Auth (the app).
+  authUserId                  String?            @unique @db.Uuid
   lastSeenAt                  DateTime?
   defaultRegionId             String?
   languagePref                String             @default("en")
@@ -372,6 +375,7 @@ model User {
   chatRoomsAsB          ChatRoom[]             @relation("ChatParticipantB")
   accounts              Account[]
   sessions              Session[]
+  pushTokens            PushToken[]
   partnerApplication    PartnerApplication?
   shopApplication       ShopApplication?
   hiringTeamMemberships HiringTeam[]
@@ -1538,4 +1542,50 @@ model ErrorLog {
   @@index([status, level, lastSeenAt(sort: Desc)])
   @@index([route])
   @@index([lastSeenAt(sort: Desc)])
+}
+
+// ─── Mobile app (Supabase direct) ────────────────────────────────────────────
+// Row Level Security, policies and write functions for these tables live in
+// supabase/migrations (they are Supabase-specific and Prisma does not manage them).
+
+/// Version gate for the mobile apps: below minSupportedVersionCode the app
+/// forces an update; below latestVersionCode it offers one.
+model AppConfig {
+  platform                String   @id
+  minSupportedVersionCode Int      @map("min_supported_version_code")
+  latestVersionCode       Int      @map("latest_version_code")
+  latestVersionName       String   @map("latest_version_name")
+  updatedAt               DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("app_config")
+}
+
+/// FCM registration tokens, one row per device.
+model PushToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  platform  String   @default("android")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_tokens")
+}
+
+/// Push notifications waiting to be sent by the `push` Edge Function.
+model PushOutbox {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  title     String
+  body      String
+  data      Json      @default("{}")
+  attempts  Int       @default(0)
+  sentAt    DateTime? @map("sent_at")
+  lastError String?   @map("last_error")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([sentAt, createdAt])
+  @@map("push_outbox")
 }
