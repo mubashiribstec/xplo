@@ -58,8 +58,10 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_USER: rls_test
-          POSTGRES_PASSWORD: rls_test
+          # Supabase's owner role is `postgres`; the migration sets default
+          # privileges for it, so the stand-in database must use it too.
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
           POSTGRES_DB: rls_test
         ports: ['5432:5432']
         options: >-
@@ -84,7 +86,7 @@ jobs:
       # supabase/tests/app_backend.test.sql (anonymous and cross-account access).
       - run: supabase/tests/run.sh
         env:
-          TEST_DATABASE_URL: postgresql://rls_test:rls_test@localhost:5432/rls_test
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rls_test
 
   e2e:
     name: End to end
