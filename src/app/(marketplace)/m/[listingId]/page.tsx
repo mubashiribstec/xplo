@@ -307,9 +307,9 @@ export default async function ListingDetailPage({ params }: PageProps) {
                 </details>
               )}
 
-              {userId && !isOwner && (
+              {!isOwner && (
                 <div style={{ display: "flex", justifyContent: "flex-end", borderTop: "1px solid var(--line)", paddingTop: 12 }}>
-                  <ReportListingButton listingId={listing.id} />
+                  <ReportListingButton listingId={listing.id} listingTitle={listing.title} />
                 </div>
               )}
             </div>
