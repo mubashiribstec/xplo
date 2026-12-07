@@ -17,3 +17,13 @@ export function signInMethods(env: NodeJS.ProcessEnv = process.env): SignInMetho
     email: Boolean(env.RESEND_API_KEY?.trim()),
   };
 }
+
+/** Which sign-in copy to show: "both", "google", "email" or "none". */
+export type SignInSummary = "both" | "google" | "email" | "none";
+
+export function signInSummary(methods: SignInMethods = signInMethods()): SignInSummary {
+  if (methods.google && methods.email) return "both";
+  if (methods.google) return "google";
+  if (methods.email) return "email";
+  return "none";
+}

@@ -13,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { siteUrl } from "@/lib/site";
 import { getTranslations } from "next-intl/server";
+import { signInSummary, type SignInSummary } from "@/core/auth/sign-in-methods";
 
 // Live counts + latest listings/jobs — render per request so stats never go stale.
 export const dynamic = "force-dynamic";
@@ -29,8 +30,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Step 1 names only the sign-in methods this deployment has switched on.
+const V1_DESC: Record<SignInSummary, "v1DescBoth" | "v1DescGoogle" | "v1DescEmail" | "v1DescNone"> = {
+  both: "v1DescBoth",
+  google: "v1DescGoogle",
+  email: "v1DescEmail",
+  none: "v1DescNone",
+};
+
 export default async function MarketingHome() {
   const t = await getTranslations("home");
+  const signIn = signInSummary();
   const [verifiedCount, activeListings, activeJobs, activeShops] = await Promise.all([
     prisma.user.count({ where: { hasVerifiedBadge: true } }),
     prisma.listing.count({ where: { status: "ACTIVE" } }),
@@ -654,7 +664,7 @@ export default async function MarketingHome() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 {[
-                  { num: "01", title: t("v1Title"), desc: t("v1Desc") },
+                  { num: "01", title: t("v1Title"), desc: t(V1_DESC[signIn]) },
                   { num: "02", title: t("v2Title"), desc: t("v2Desc") },
                   { num: "03", title: t("v3Title"), desc: t("v3Desc") },
                 ].map(({ num, title, desc }) => (
@@ -802,7 +812,7 @@ export default async function MarketingHome() {
               {t("ctaTitle")}
             </h2>
             <p style={{ fontSize: 17, color: "rgba(251,250,245,.75)", maxWidth: 480, margin: 0, lineHeight: 1.6 }}>
-              {t("ctaBody")}
+              {signIn === "none" ? t("ctaBodyNone") : t("ctaBody")}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", marginTop: 10 }}>
               <Link
