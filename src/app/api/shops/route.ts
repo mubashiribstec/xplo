@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
     if (shopCount >= plan.maxShops) {
       return err(
         plan.key === "FREE"
-          ? "Free accounts can only have 1 shop. Upgrade to Premium for up to 5 shops."
+          ? "Free accounts can only have 1 shop."
           : `Your plan allows a maximum of ${plan.maxShops} shops.`,
         402,
         { limit: plan.maxShops, current: shopCount, planKey: plan.key }

@@ -206,16 +206,6 @@ export async function DELETE(
     if (!listing) return err("Listing not found", 404);
     if (!listing.sellerProfile || (listing.sellerProfile.userId !== userId && !isAdmin)) return err("Forbidden", 403);
 
-    // Deleting cascades to escrow records — never allow that while money is
-    // held or a dispute is open (it would erase the dispute trail).
-    const openEscrow = await prisma.escrowTransaction.findFirst({
-      where: { listingId, status: { in: ["HELD", "DISPUTED"] } },
-      select: { id: true },
-    });
-    if (openEscrow) {
-      return err("This listing has an escrow in progress or under dispute and can't be deleted yet.", 409);
-    }
-
     await prisma.listing.delete({ where: { id: listingId } });
 
     return ok({ deleted: true });

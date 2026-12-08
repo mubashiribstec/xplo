@@ -43,8 +43,6 @@ interface ShopData {
   acceptsDelivery: boolean;
   deliveryNotes: string | null;
   workingHours: Record<string, string> | null;
-  billingMode: "SUBSCRIPTION" | "COMMISSION";
-  commissionRate: string | number | null;
   _count?: { products: number };
 }
 
@@ -75,7 +73,6 @@ export default function EditShopPage() {
   const [deleteError, setDeleteError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [tab, setTab] = useState<"overview" | "products" | "settings" | "subscription">("overview");
-  const [pendingCount, setPendingCount] = useState(0);
 
   const fetchShop = useCallback(async () => {
     setLoading(true);
@@ -172,7 +169,6 @@ export default function EditShopPage() {
   const canSubmit = !isAdmin && (shop.status === "DRAFT" || shop.status === "REJECTED");
   const isActive = shop.status === "ACTIVE";
   const hasStorefront = !!storefrontImage;
-  const isCommission = shop.billingMode === "COMMISSION";
   const isPremium = shop.subscription?.status === "ACTIVE" &&
     (shop.subscription?.planKey === "PREMIUM" || shop.subscription?.planKey === "PROMOTION");
   const isPromotion = shop.subscription?.status === "ACTIVE" && shop.subscription?.planKey === "PROMOTION";
@@ -209,13 +205,13 @@ export default function EditShopPage() {
           </span>
         </div>
         <p style={{ fontSize: 14, color: "var(--ink-faint)", margin: "0 0 36px", fontFamily: "var(--body)" }}>
-          {isActive ? "Your shop is live. Manage products, orders, and payment settings below." : canEdit ? "Edit your shop details below." : "This shop cannot be edited in its current status."}
+          {isActive ? "Your shop is live. Manage products and shop details below." : canEdit ? "Edit your shop details below." : "This shop cannot be edited in its current status."}
         </p>
 
         {/* Tab navigation (active shops only) */}
         {isActive && (
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 24, borderBottom: "1px solid var(--line)" }}>
-            {([["overview", "Overview"], ["products", "Products & Details"], ["settings", "Settings"], ["subscription", "Subscription"]] as const).map(([key, label]) => (
+            {([["overview", "Overview"], ["products", "Products & Details"], ["settings", "Settings"], ["subscription", "Plan"]] as const).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
@@ -227,7 +223,7 @@ export default function EditShopPage() {
                   color: tab === key ? "var(--clay-text)" : "var(--ink-faint)",
                 }}
               >
-                {label}{key === "overview" && pendingCount > 0 ? ` (${pendingCount})` : ""}
+                {label}
               </button>
             ))}
           </div>
@@ -235,30 +231,21 @@ export default function EditShopPage() {
 
         {/* Overview dashboard (active shops, overview tab) */}
         {isActive && tab === "overview" && (
-          <ShopOverviewDashboard shopId={shop.id} onStats={(s) => setPendingCount(s.pending)} />
+          <ShopOverviewDashboard shopId={shop.id} />
         )}
 
         {/* Quick links for active shops */}
         {isActive && tab === "overview" && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
             <Link
-              href={`/shops/manage/${shop.id}/orders`}
+              href="/chat"
               style={{
-                position: "relative",
                 padding: "9px 18px", background: "var(--clay)", color: "var(--on-accent)",
                 borderRadius: 10, fontSize: 13, fontWeight: 600, textDecoration: "none",
                 display: "inline-flex", alignItems: "center", gap: 6,
               }}
             >
-              📦 Manage Orders
-              {pendingCount > 0 && (
-                <span style={{
-                  background: "var(--white)", color: "var(--clay-text)", borderRadius: 99,
-                  fontSize: 11, fontWeight: 800, padding: "1px 7px", marginLeft: 2,
-                }}>
-                  {pendingCount}
-                </span>
-              )}
+              💬 Customer messages
             </Link>
             <Link
               href={`/shops/manage/${shop.id}/analytics`}
@@ -400,27 +387,15 @@ export default function EditShopPage() {
         </div>
         )}
 
-        {/* Subscription / billing banner */}
+        {/* Plan banner */}
         {(!isActive || tab === "subscription") && (() => {
-          if (isCommission) {
-            const rate = shop.commissionRate != null ? Number(shop.commissionRate) : null;
-            return (
-              <div style={{ background: "rgba(37,99,235,.05)", border: "1px solid rgba(37,99,235,.3)", borderRadius: 14, padding: "14px 18px", marginBottom: 16, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
-                <p style={{ fontSize: 13, color: "#1d4ed8", fontWeight: 600, margin: 0 }}>
-                  💼 Commission billing{rate != null ? ` · ${rate}% per sale` : ""} · Premium features unlocked
-                </p>
-                <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none" }}>View balance →</Link>
-              </div>
-            );
-          }
           if (isPremium) {
             const end = shop.subscription?.currentPeriodEnd;
             return (
               <div style={{ background: isPromotion ? "rgba(124,58,237,.05)" : "rgba(15,184,126,.05)", border: `1px solid ${isPromotion ? "rgba(124,58,237,.3)" : "var(--green)"}`, borderRadius: 14, padding: "14px 18px", marginBottom: 16, fontFamily: "var(--body)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
                 <p style={{ fontSize: 13, color: isPromotion ? "#7c3aed" : "var(--green-text)", fontWeight: 600, margin: 0 }}>
-                  {isPromotion ? "🔥" : "✓"} {isPromotion ? "Promotion" : "Premium"} plan active{end ? ` · renews ${formatDate(end)}` : ""}
+                  {isPromotion ? "🔥" : "✓"} {isPromotion ? "Promotion" : "Premium"} plan active{end ? ` · until ${formatDate(end)}` : ""}
                 </p>
-                <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, color: "var(--ink-faint)", textDecoration: "none" }}>Manage →</Link>
               </div>
             );
           }
@@ -429,7 +404,7 @@ export default function EditShopPage() {
               <p style={{ fontSize: 13, color: "var(--clay-text)", margin: 0 }}>
                 Free plan · {plan.maxProducts} products max · {plan.maxImagesPerProduct} images per product
               </p>
-              <Link href={`/shops/manage/${shop.id}/upgrade`} style={{ fontSize: 13, fontWeight: 600, color: "var(--clay-text)", textDecoration: "none" }}>Upgrade →</Link>
+              <span style={{ fontSize: 12, color: "var(--ink-faint)" }}>Paid plans are not on sale yet.</span>
             </div>
           );
         })()}

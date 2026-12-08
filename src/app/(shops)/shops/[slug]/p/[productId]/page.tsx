@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { getSession, getUserId } from "@/core/auth/session";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { waShareUrl } from "@/lib/whatsapp";
-import BuyButton from "@/components/shared/shops/BuyButton";
+import MessageShopButton from "@/components/shared/shops/MessageShopButton";
+import SafetyNotice from "@/components/shared/SafetyNotice";
 import ProductGallery from "@/components/shared/shops/ProductGallery";
 import ShareButton from "@/components/shared/ShareButton";
 import { siteUrl } from "@/lib/site";
@@ -96,17 +97,6 @@ export default async function ProductPage({ params }: PageProps) {
   const price = priceLabel(product.priceMin, product.priceMax);
   const lowStock = product.inStock && product.stockCount != null && product.stockCount > 0 && product.stockCount <= 5;
 
-  const capabilities = {
-    acceptsCash: shop.acceptsCash,
-    acceptsDelivery: shop.acceptsDelivery,
-    bankName: shop.bankName,
-    bankAccountTitle: shop.bankAccountTitle,
-    bankAccountNumber: shop.bankAccountNumber,
-    jazzcashNumber: shop.jazzcashNumber,
-    easipaisaNumber: shop.easipaisaNumber,
-    deliveryNotes: shop.deliveryNotes,
-  };
-  const hasPayment = shop.acceptsCash || !!shop.bankAccountNumber || !!shop.jazzcashNumber || !!shop.easipaisaNumber;
 
   // Fire-and-forget PRODUCT_CLICK analytics for premium shops
   if (isPremium) {
@@ -213,18 +203,14 @@ export default async function ProductPage({ params }: PageProps) {
               </p>
             )}
 
-            {hasPayment && !isOwner && product.inStock && (
-              <div style={{ marginBottom: 14 }}>
-                <BuyButton
+            {!isOwner && (
+              <div style={{ marginBottom: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <MessageShopButton
                   shopId={shop.id}
-                  product={{
-                    id: product.id,
-                    name: product.name,
-                    priceMin: product.priceMin ? Number(product.priceMin) : null,
-                  }}
-                  capabilities={capabilities}
+                  ownerUserId={shop.ownerUserId}
                   isAuthenticated={isAuthenticated}
                 />
+                <SafetyNotice />
               </div>
             )}
 

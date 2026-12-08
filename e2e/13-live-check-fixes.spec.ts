@@ -105,7 +105,7 @@ test.describe("Admin on a phone (540px)", () => {
   test.use({ storageState: ADMIN_AUTH, viewport: { width: 540, height: 900 } });
 
   const PAGES = [
-    "/admin", "/admin/audit", "/admin/companies", "/admin/errors", "/admin/escrow",
+    "/admin", "/admin/audit", "/admin/companies", "/admin/errors",
     "/admin/jobs", "/admin/listings", "/admin/notifications", "/admin/partners",
     "/admin/plans", "/admin/platform", "/admin/reports", "/admin/security",
     "/admin/shops", "/admin/shops/applications", "/admin/shops/reports",

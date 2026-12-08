@@ -64,7 +64,7 @@ export default async function JobAnalyticsPage({ params }: PageProps) {
                 See how many people view this posting every day, how many tap Apply, and how candidates move through your pipeline — so you know what&rsquo;s working.
               </p>
               <p style={{ fontSize: 13, color: "var(--ink-faint)", margin: 0 }}>
-                Upgrade your company to the Monthly plan to unlock analytics.
+                The Monthly plan is not on sale yet. An admin can switch a company to it.
               </p>
             </div>
           </div>

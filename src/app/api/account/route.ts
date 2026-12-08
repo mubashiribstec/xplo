@@ -6,8 +6,6 @@ import { requireSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { deletePrefix, type StorageBucket } from "@/core/adapters/storage";
 
-const OPEN_ORDER_STATUSES = ["PENDING", "PAYMENT_SUBMITTED", "CONFIRMED", "PREPARING", "READY"] as const;
-
 const schema = z.object({
   // The settings page asks the person to type DELETE; the server checks it too,
   // so a stray or forged request cannot erase an account.
@@ -17,8 +15,8 @@ const schema = z.object({
 /**
  * DELETE /api/account — permanently delete the signed-in user's account.
  *
- * Refused while the person still owes or is owed something: an open order (as
- * customer or as shop owner) or an active reservation (as buyer or seller).
+ * Xplosale handles no payments, so nothing open blocks deletion: shop orders
+ * are only enquiries now, and the person's shops' orders are removed with them.
  * Rows cascade through the schema's onDelete rules; stored files — identity
  * documents, CVs, photos, listing and shop images — are deleted after the
  * response, so they do not outlive the account. The Super Admin cannot be
@@ -46,23 +44,6 @@ export async function DELETE(req: NextRequest) {
     if (user.isSuperAdmin) return err("The Super Admin account cannot be deleted.", 409);
 
     const shopIds = user.shops.map((s) => s.id);
-    const [openOrders, openReservations] = await Promise.all([
-      prisma.shopOrder.count({
-        where: {
-          status: { in: [...OPEN_ORDER_STATUSES] },
-          OR: [{ customerId: userId }, ...(shopIds.length ? [{ shopId: { in: shopIds } }] : [])],
-        },
-      }),
-      prisma.escrowTransaction.count({
-        where: { status: { in: ["HELD", "DISPUTED"] }, OR: [{ buyerId: userId }, { sellerId: userId }] },
-      }),
-    ]);
-    if (openOrders > 0) {
-      return err("You have open shop orders. Complete or cancel them before deleting your account.", 409);
-    }
-    if (openReservations > 0) {
-      return err("You have an active reservation or dispute. Resolve it before deleting your account.", 409);
-    }
 
     const folders: Array<[StorageBucket, string]> = [
       ["public", `photos/${userId}`],
@@ -74,7 +55,12 @@ export async function DELETE(req: NextRequest) {
       ...shopIds.map((id): [StorageBucket, string] => ["public", `shops/${id}`]),
     ];
 
-    await prisma.user.delete({ where: { id: userId } });
+    await prisma.$transaction([
+      // Order items point at shop products with ON DELETE RESTRICT, so the
+      // shops' old orders go first; the rest cascades from the user row.
+      prisma.shopOrder.deleteMany({ where: { shopId: { in: shopIds } } }),
+      prisma.user.delete({ where: { id: userId } }),
+    ]);
 
     after(async () => {
       for (const [bucket, folder] of folders) {

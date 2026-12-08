@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GlobalSearchBar from "@/components/shared/GlobalSearchBar";
-import { KhatamPattern, VerificationSeal, TrustGauge } from "@/components/ui/XplosaleUI";
+import { KhatamPattern, VerificationSeal } from "@/components/ui/XplosaleUI";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -371,9 +371,6 @@ export default async function MarketingHome() {
                   <VerifiedBadge size="sm" />
                 </div>
                 <span style={{ fontSize: 12, color: "var(--on-dark-faint)" }}>{t("exampleSub")}</span>
-              </div>
-              <div style={{ flexShrink: 0 }}>
-                <TrustGauge value={92} size={56} stroke={5} />
               </div>
             </div>
 

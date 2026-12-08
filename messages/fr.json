@@ -148,5 +148,9 @@
       "VERIFIED": "Vérifié",
       "REJECTED": "Rejeté"
     }
+  },
+  "safety": {
+    "title": "Xplosale n'encaisse aucun paiement, ne détient aucun argent et ne garantit pas la transaction.",
+    "body": "Rencontrez-vous dans un lieu public, inspectez d'abord l'article ou le bien, et ne payez qu'après l'inspection. Ne payez jamais à l'avance, ne partagez jamais votre code OTP ni vos coordonnées bancaires, et n'envoyez jamais d'argent avant d'avoir vu l'article."
   }
 }

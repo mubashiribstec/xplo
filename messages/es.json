@@ -148,5 +148,9 @@
       "VERIFIED": "Verificado",
       "REJECTED": "Rechazado"
     }
+  },
+  "safety": {
+    "title": "Xplosale no cobra pagos, no retiene dinero y no garantiza el trato.",
+    "body": "Reúnete en un lugar público, inspecciona primero el artículo o la propiedad y paga solo después de la inspección. Nunca pagues por adelantado, nunca compartas tu código OTP ni tus datos bancarios y nunca envíes dinero antes de haber visto el artículo."
   }
 }

@@ -10,8 +10,8 @@ const TILES = [
   },
   {
     icon: ShieldCheck,
-    title: "Reservations and disputes",
-    desc: "Reserve a listing while you arrange payment, and get our team's help if a deal goes wrong.",
+    title: "No money through Xplosale",
+    desc: "Xplosale takes no payment and holds no money. Meet, inspect the item, then pay the seller yourself. Report a listing if something looks wrong.",
   },
   {
     icon: BadgeCheck,

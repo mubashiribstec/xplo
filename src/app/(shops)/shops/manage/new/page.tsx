@@ -73,7 +73,7 @@ export default async function NewShopPage() {
           <UpgradePrompt
             message={
               plan.key === "FREE"
-                ? "Free accounts can only have 1 shop. Upgrade to Premium to create up to 5 shops."
+                ? "Free accounts can only have 1 shop."
                 : `Your plan allows a maximum of ${plan.maxShops} shops.`
             }
           />

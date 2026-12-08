@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
       } else {
         return err(
           effectivePlan.key === "FREE"
-            ? `Free plan allows ${effectivePlan.limit} active posts. Upgrade to Monthly plan or contact admin to purchase extra credits.`
+            ? `Free plan allows ${effectivePlan.limit} active posts. Ask Xplosale support if you need extra post credits.`
             : `Monthly plan limit (${effectivePlan.limit} posts) reached. Contact admin to add extra post credits.`,
           422,
           { activeCount, limit: effectivePlan.limit, planKey: effectivePlan.key }

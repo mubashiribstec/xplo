@@ -4,29 +4,29 @@ Pakistan's trust-first multi-vertical marketplace — real estate listings, jobs
 
 ## About
 
-Xplosale is a multi-vertical platform built around verified, trustworthy
-transactions:
+Pakistan's trust-first multi-vertical marketplace — real estate listings,
+jobs, shops, and professional networking. Listings and contact only —
+Xplosale does not handle payments.
 
-- **Marketplace** (`/m`) — property, vehicle, and goods listings with
-  48-hour reservations, dispute mediation and FBR valuation guidance.
-  Xplosale does not hold buyers' money: there is no licensed payment partner
-  yet, so nothing in the product may call this escrow.
+- **Marketplace** (`/m`) — property, vehicle, and goods listings with FBR
+  valuation guidance. Buyers and sellers meet, inspect and pay each other
+  directly; Xplosale takes no payment and holds no money.
 - **Jobs** (`/jobs`) — job postings, an ATS-style application/hiring
   pipeline, and company profiles for employers.
 - **Shops** (`/shops`) — storefronts for partners and sellers to list
-  products and manage orders.
+  products and get messages from customers.
 
 Trust and safety features run across all verticals: CNIC-based identity
-verification, listing reservations with dispute mediation, a partner
-program for verified businesses, and an admin moderation suite (listing
+verification, reviews tied to real conversations, a report button on
+every listing, a partner program for verified businesses, and an admin moderation suite (listing
 review queue, user/partner management, audit log, reports, and bulk
 actions).
 
 ## Verticals
 
-- **Marketplace** `/m` — property listings with FBR valuation, offer flow, reservations
+- **Marketplace** `/m` — property listings with FBR valuation and offer flow
 - **Jobs** `/jobs` — job postings, applications, company profiles
-- **Shops** `/shops` — partner/seller storefronts, products, and orders
+- **Shops** `/shops` — partner/seller storefronts and products; customers message the shop
 
 
 ## Stack
@@ -57,7 +57,7 @@ Prerequisites: Node.js 22, pnpm 10, PostgreSQL 16 (Redis optional).
 ```bash
 pnpm install
 cp .env.example .env      # point DATABASE_URL/DIRECT_URL at your local Postgres,
-                          # set NEXTAUTH_URL=http://localhost:3000, PAYMENT_MOCK=true
+                          # set NEXTAUTH_URL=http://localhost:3000
 pnpm db:deploy            # migrations + reference data
 pnpm prisma:seed          # optional demo users and listings (never in production)
 pnpm dev
@@ -89,7 +89,7 @@ applied; from then on `pnpm db:deploy` is the way.
 ## Scheduled maintenance
 
 `/api/cron/daily` runs every job in `src/core/maintenance/jobs.ts` (expire
-listings, invites and reservations; expiry reminders; saved-search digests;
+listings and invites; expiry reminders; saved-search digests;
 job recommendations). Vercel Cron calls it (`vercel.json`); on Docker the
 `cron` container does. Both authenticate with `CRON_SECRET`.
 

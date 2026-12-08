@@ -34,9 +34,12 @@ the same database, the same storage buckets and the same accounts.
 - **Accounts:** a Supabase Auth user is linked to a `User` row by confirmed
   email (trigger on `auth.users`). An existing website account keeps its ID;
   a new person gets a new `User` row. Unconfirmed sign-ups link nothing.
+  An admin's email is never linked: admins sign in to the website with
+  password + TOTP, so signing in to the app with one fails (`admin_account`),
+  and a linked profile promoted to admin is unlinked.
 - **Account deletion** (Play requires it in the app): `delete_my_account('DELETE')`
-  mirrors the website's rules. It refuses the Super Admin, admins, open shop
-  orders and held or disputed reservations, then removes the person's rows
+  mirrors the website's rules. It refuses the Super Admin and admins (open
+  shop orders do not block it: they are only enquiries now), then removes the person's rows
   and their Supabase Auth user. Supabase does not allow deleting storage
   files from SQL, so the app calls `delete_my_account('DELETE', true)` first
   (checks only), deletes the person's own files through the Storage API,

@@ -73,19 +73,6 @@ const envSchema = z.object({
   // Remove this variable from the environment after the first admin is created.
   ADMIN_BOOTSTRAP_TOKEN: z.string().min(16).optional(),
 
-  // Billing / subscriptions
-  PAYMENT_PROVIDER: z.enum(["mock", "stripe", "jazzcash", "easypaisa"]).default("mock"),
-  // Mock checkout activates Premium without taking money. Off unless asked
-  // for, and never honoured in production (src/core/adapters/payment.ts).
-  PAYMENT_MOCK: envBool(false),
-  PREMIUM_PRICE_PKR: z.coerce.number().int().positive().default(1500),
-  // Default platform commission rate (%) applied to a shop that opts into
-  // commission billing until an admin sets a per-shop rate.
-  DEFAULT_COMMISSION_RATE_PCT: z.coerce.number().min(0).max(100).default(5),
-  BILLING_CURRENCY: z.string().default("PKR"),
-  // Required (≥32 chars) once a real provider is configured in production.
-  BILLING_WEBHOOK_SECRET: z.string().optional(),
-
   // Analytics
   NEXT_PUBLIC_ANALYTICS_ENABLED: envBool(false),
 
@@ -122,14 +109,6 @@ function loadEnv(): Env {
     throw new Error("Invalid environment variables. Check .env and .env.example.");
   }
   const data = result.data;
-  if (
-    !IS_BUILD_PHASE &&
-    data.NODE_ENV === "production" &&
-    data.PAYMENT_PROVIDER !== "mock" &&
-    (data.BILLING_WEBHOOK_SECRET ?? "").length < 32
-  ) {
-    throw new Error("BILLING_WEBHOOK_SECRET (at least 32 characters) is required for a real payment provider");
-  }
   if (!IS_BUILD_PHASE && process.env.VERCEL && data.STORAGE_MODE === "local") {
     // Vercel functions have no persistent disk: uploads would vanish.
     throw new Error('STORAGE_MODE=local cannot work on Vercel — use "blob" or "s3"');

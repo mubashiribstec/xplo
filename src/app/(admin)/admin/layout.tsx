@@ -16,7 +16,6 @@ const navLinks: AdminNavLink[] = [
   { href: "/admin/partners", label: "Partners" },
   { href: "/admin/listings", label: "Listings" },
   { href: "/admin/jobs", label: "Jobs" },
-  { href: "/admin/escrow", label: "Reservations" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/security", label: "Security" },
   { href: "/admin/reports", label: "Reports" },

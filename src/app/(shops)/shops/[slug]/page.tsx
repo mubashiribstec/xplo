@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { prisma } from "@/lib/prisma";
 import { getSession, getUserId } from "@/core/auth/session";
 import { serializeJsonLd } from "@/lib/json-ld";
-import BuyButton from "@/components/shared/shops/BuyButton";
+import SafetyNotice from "@/components/shared/SafetyNotice";
 import MessageShopButton from "@/components/shared/shops/MessageShopButton";
 import ReportShopButton from "@/components/shared/shops/ReportShopButton";
 import ShopReviews from "@/components/shared/shops/ShopReviews";
@@ -101,16 +101,6 @@ export default async function ShopPublicPage({ params }: PageProps) {
     }),
   ]);
 
-  const capabilities = {
-    acceptsCash: shop.acceptsCash,
-    acceptsDelivery: shop.acceptsDelivery,
-    bankName: shop.bankName,
-    bankAccountTitle: shop.bankAccountTitle,
-    bankAccountNumber: shop.bankAccountNumber,
-    jazzcashNumber: shop.jazzcashNumber,
-    easipaisaNumber: shop.easipaisaNumber,
-    deliveryNotes: shop.deliveryNotes,
-  };
 
   const hasPayment = shop.acceptsCash || !!shop.bankAccountNumber || !!shop.jazzcashNumber || !!shop.easipaisaNumber;
 
@@ -324,7 +314,7 @@ export default async function ShopPublicPage({ params }: PageProps) {
             borderRadius: 14, padding: "12px 16px", marginBottom: 20,
             display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center",
           }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--green-text)" }}>✓ Accepts orders</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: "var(--green-text)" }}>Pay the shop directly:</span>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {shop.acceptsCash && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>Cash</span>}
               {shop.bankAccountNumber && <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "rgba(15,184,126,.1)", color: "var(--green-text)" }}>Bank Transfer</span>}
@@ -334,6 +324,8 @@ export default async function ShopPublicPage({ params }: PageProps) {
             </div>
           </div>
         )}
+
+        {!isOwner && <SafetyNotice style={{ marginBottom: 20 }} />}
 
         {/* Products */}
         {shop.products.length === 0 && (
@@ -405,18 +397,6 @@ export default async function ShopPublicPage({ params }: PageProps) {
                       </div>
                     </Link>
                     <div style={{ padding: "0 12px 10px" }}>
-                      {hasPayment && !isOwner && product.inStock && (
-                        <BuyButton
-                          shopId={shop.id}
-                          product={{
-                            id: product.id,
-                            name: product.name,
-                            priceMin: product.priceMin ? Number(product.priceMin) : null,
-                          }}
-                          capabilities={capabilities}
-                          isAuthenticated={isAuthenticated}
-                        />
-                      )}
                     </div>
                   </div>
                 );

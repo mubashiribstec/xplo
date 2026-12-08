@@ -8,11 +8,11 @@ import { SUPPORT_EMAIL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "FAQ — Frequently Asked Questions | Xplosale",
   description:
-    "Answers to common questions about buying from local shops, listing your shop, payments (cash, JazzCash, EasyPaisa), orders, jobs, and the marketplace on Xplosale.",
+    "Answers to common questions about buying from local shops, listing your shop, paying sellers directly, jobs, and the marketplace on Xplosale.",
   alternates: { canonical: "/faq" },
   openGraph: {
     title: "FAQ — Xplosale",
-    description: "Answers to common questions about shops, orders, payments, jobs and the marketplace.",
+    description: "Answers to common questions about shops, paying sellers, jobs and the marketplace.",
     type: "website",
   },
 };
@@ -28,27 +28,22 @@ export const FAQS: Faq[] = [
   {
     section: "For buyers",
     q: "What is Xplosale?",
-    a: "Xplosale is Pakistan's platform for local shops, jobs, and a classifieds marketplace. You can discover shops in your city, order their products online, find jobs, and buy or sell new and second-hand goods. You deal with each other directly: Xplosale never takes payment for a deal.",
+    a: "Xplosale is Pakistan's platform for local shops, jobs, and a classifieds marketplace. You can discover shops in your city and message them about their products, find jobs, and buy or sell new and second-hand goods. You deal with each other directly: Xplosale never takes payment for a deal.",
   },
   {
     section: "For buyers",
-    q: "How do I order from a local shop?",
-    a: "Open any shop page, tap a product, and press Buy. Choose pickup or delivery, pick a payment method, and confirm. The shopkeeper receives your order instantly and updates its status as it's prepared.",
+    q: "How do I buy from a local shop?",
+    a: "Open any shop page and press Message shop. Ask about the product, then agree the price, pickup or delivery, and payment with the shopkeeper in the chat. There is no checkout on Xplosale.",
   },
   {
     section: "For buyers",
-    q: "How can I pay?",
-    a: "Each shop chooses its own payment methods: cash (on pickup or delivery), bank transfer, JazzCash, or EasyPaisa. The available options are shown at checkout. Payment goes directly to the shop — Xplosale does not handle your money.",
-  },
-  {
-    section: "For buyers",
-    q: "What is the payment screenshot for and is it safe?",
-    a: "When you pay by bank transfer, JazzCash, or EasyPaisa, you upload a screenshot of the payment confirmation so the shopkeeper can verify it. The screenshot is visible only to the shop owner and Xplosale moderators, and is used solely as proof of payment.",
+    q: "How do I pay?",
+    a: "You pay the seller or shop directly, outside Xplosale. Xplosale does not take payment, does not hold money, and does not guarantee the deal. Meet in a public place, inspect the item first, and pay only after inspection. Never pay in advance.",
   },
   {
     section: "For buyers",
     q: "How do reviews work?",
-    a: "You can review a shop after your order is completed — one review per shop per customer. This keeps ratings honest: every review comes from a real buyer.",
+    a: "You can review a shop after you have messaged it and the shop has replied — one review per shop per person. This ties every review to a real conversation.",
   },
   {
     section: "For buyers",
@@ -60,12 +55,12 @@ export const FAQS: Faq[] = [
   {
     section: "For shopkeepers",
     q: "Is listing my shop free?",
-    a: "Yes. Creating a shop, adding products, and receiving orders is completely free. The free plan includes 1 shop with 2 products. Paid plans add more products, analytics, and featured placement.",
+    a: "Yes. Creating a shop, adding products, and getting messages from customers is completely free. The free plan includes 1 shop with 2 products. Paid plans add more products, analytics, and featured placement.",
   },
   {
     section: "For shopkeepers",
     q: "How do I add my shop?",
-    a: "Sign up, go to Shops → Open a Shop, and follow the 4-step wizard: shop basics, location, details, and review. It takes about 3 minutes. Then upload a storefront photo, add products, set payment methods, and submit for review. See the full guide at /guide.",
+    a: "Sign up, go to Shops → Open a Shop, and follow the 4-step wizard: shop basics, location, details, and review. It takes about 3 minutes. Then upload a storefront photo, add products, and submit for review. See the full guide at /guide.",
   },
   {
     section: "For shopkeepers",
@@ -84,13 +79,8 @@ export const FAQS: Faq[] = [
   },
   {
     section: "For shopkeepers",
-    q: "How do orders work?",
-    a: "When a customer orders, you get a notification. Confirm the order, mark it as Preparing, then Ready, and finally Completed when handed over or delivered. If a customer pays digitally, check their payment screenshot before confirming.",
-  },
-  {
-    section: "For shopkeepers",
     q: "What is the QR poster?",
-    a: "Every active shop gets a free printable poster with a QR code linking to its Xplosale page. Print it and place it at your counter — customers scan it to browse your products and order online. Find it under Manage Shop → QR Poster.",
+    a: "Every active shop gets a free printable poster with a QR code linking to its Xplosale page. Print it and place it at your counter — customers scan it to browse your products and message you. Find it under Manage Shop → QR Poster.",
   },
 
   // ── For job seekers ──
@@ -217,7 +207,7 @@ export default function FaqPage() {
             Frequently Asked Questions
           </h1>
           <p style={{ fontSize: 15, color: "var(--ink-faint)", margin: "0 0 36px", lineHeight: 1.6 }}>
-            Quick answers about shops, orders, payments, jobs, and your account.
+            Quick answers about shops, paying sellers, jobs, and your account.
             New here? Start with the <Link href="/guide" style={{ color: "var(--clay-text)", fontWeight: 600 }}>step-by-step guide</Link>.
           </p>
 

@@ -130,7 +130,6 @@ export default async function AdminReportsPage() {
             { href: "/admin/listings", label: "Listing Review" },
             { href: "/admin/verifications", label: "Identity Verifications" },
             { href: "/admin/partners", label: "Partner Applications" },
-            { href: "/admin/escrow", label: "Disputed Escrow" },
             { href: "/admin/shops/reports", label: "Shop Reports" },
           ].map((link) => (
             <Link

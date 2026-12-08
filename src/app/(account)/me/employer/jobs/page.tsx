@@ -100,23 +100,19 @@ export default async function EmployerJobsPage() {
             </p>
             <ul className="text-sm list-disc list-inside space-y-1" style={{ color: "var(--clay-text)" }}>
               <li>
-                <strong>Upgrade to Monthly Plan</strong> — 10 active posts/month. Contact us to
-                arrange payment (JazzCash / EasyPaisa / bank transfer).
-              </li>
-              <li>
-                <strong>Buy extra post credits</strong> — each credit allows one additional post
-                beyond your plan limit. Contact admin to purchase.
+                <strong>Ask for extra post credits</strong> — an admin can grant credits; each
+                one allows one more post beyond your plan limit.
               </li>
               <li>
                 Close or delete an existing posting to free up a slot.
               </li>
             </ul>
             <p className="text-sm" style={{ color: "var(--clay-text)" }}>
-              To upgrade, visit your{" "}
+              To ask for credits, visit your{" "}
               <Link href="/me/employer" className="underline font-medium">
                 employer profile
               </Link>{" "}
-              and contact admin via support chat.
+              and contact admin via support chat. Paid plans are not on sale yet.
             </p>
           </div>
         )}

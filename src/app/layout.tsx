@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: "Xplosale — buy, sell, hire and shop local",
   description:
-    "Xplosale is a marketplace, jobs board and local shops directory for Pakistan. Post free listings, apply to jobs and order from shops near you. Sellers can verify their identity.",
+    "Xplosale is a marketplace, jobs board and local shops directory for Pakistan. Post free listings, apply to jobs and message shops near you. Sellers can verify their identity.",
   openGraph: {
     title: "Xplosale — buy, sell, hire and shop local",
     description:

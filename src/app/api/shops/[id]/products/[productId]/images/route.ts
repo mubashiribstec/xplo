@@ -37,7 +37,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     if (imageCount >= plan.maxImagesPerProduct) {
       return err(
         plan.key === "FREE"
-          ? `Free shops allow up to ${plan.maxImagesPerProduct} images per product. Upgrade to Premium for more.`
+          ? `Free shops allow up to ${plan.maxImagesPerProduct} images per product.`
           : `Your plan allows a maximum of ${plan.maxImagesPerProduct} images per product.`,
         402,
         { limit: plan.maxImagesPerProduct, current: imageCount, planKey: plan.key }
