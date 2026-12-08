@@ -48,9 +48,10 @@ export default function PrivacyPage() {
               features.
             </li>
             <li>
-              <strong>Shop order data:</strong> orders you place with shops, including delivery
-              details and payment-proof screenshots you upload. Screenshots are visible only to the
-              shop owner fulfilling your order and to authorised moderators.
+              <strong>Old shop order data:</strong> orders placed with shops before Xplosale stopped
+              taking orders, including delivery details and any payment-proof screenshots. They are
+              visible only to that shop&rsquo;s owner and authorised moderators. Xplosale no longer
+              takes orders or payment proofs.
             </li>
             <li>
               <strong>Shop analytics:</strong> aggregated daily counters (page views, product
@@ -88,7 +89,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-semibold mb-2">5. Data sharing</h2>
           <p>
             We do not sell your personal data. We share information only with: cloud infrastructure
-            providers (hosting, storage), payment processors (for subscriptions), and law
+            providers (hosting, storage), and law
             enforcement when legally required.
           </p>
         </div>

@@ -1,4 +1,5 @@
--- Security tests for supabase/migrations/20261207000100_app_backend.sql.
+-- Security tests for supabase/migrations/20261207000100_app_backend.sql and the
+-- migrations after it (20261207000200_remove_escrow_checks.sql).
 --
 -- Runs inside one transaction that is always rolled back, so it is safe on the
 -- live database: supabase/tests/run.sh (local/CI) and the live check both
@@ -10,6 +11,7 @@
 --   carol@app-test.invalid  existing website profile, signs in through the app later
 --   dave@app-test.invalid   existing website profile; mallory signs up with
 --                           this address but never confirms it
+--   erin@app-test.invalid   website admin: must never get a Supabase Auth login
 
 create temp table t_results (n serial, name text, ok boolean, info text);
 create temp table t_vars (k text primary key, v text);
@@ -75,6 +77,8 @@ values ('app-test-region', 'App Test', 'ایپ ٹیسٹ', 'Test', 'app-test-regi
 insert into public."User" (id, email, name, phone, "cnHash", "passwordHash", "updatedAt") values
   ('apptestcarol000000000000', 'carol@app-test.invalid', 'Carol', '+920000000001', 'apptest-cn-hash', 'scrypt:x:y', now()),
   ('apptestdave0000000000000', 'dave@app-test.invalid',  'Dave',  '+920000000002', null, null, now());
+insert into public."User" (id, email, name, role, "updatedAt") values
+  ('apptesterin0000000000000', 'erin@app-test.invalid', 'Erin', 'ADMIN', now());
 
 -- Sign-ups through Supabase Auth.
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
@@ -100,6 +104,12 @@ select pg_temp.check('link: unconfirmed sign-up cannot claim an existing profile
 update auth.users set email_confirmed_at = now() where id = '00000000-0000-4000-8000-00000000000d';
 select pg_temp.check('link: profile is linked once the email is confirmed',
   (select "authUserId" from public."User" where id = 'apptestdave0000000000000') = '00000000-0000-4000-8000-00000000000d');
+select pg_temp.expect_error('link: an admin email cannot sign in to the app',
+  $q$insert into auth.users (id, email, email_confirmed_at) values
+     ('00000000-0000-4000-8000-00000000000e', 'ERIN@app-test.invalid', now())$q$, 'admin_account');
+select pg_temp.check('link: the admin profile stays unlinked',
+  (select "authUserId" from public."User" where id = 'apptesterin0000000000000') is null
+  and not exists (select 1 from auth.users where id = '00000000-0000-4000-8000-00000000000e'));
 
 -- ─── 2. Anonymous visitor ─────────────────────────────────────────────────────
 
@@ -123,7 +133,7 @@ select pg_temp.expect_error('anon: cannot read applications', 'select * from pub
 select pg_temp.expect_error('anon: cannot read push tokens', 'select * from public.push_tokens', '42501');
 select pg_temp.expect_error('anon: cannot read push outbox', 'select * from public.push_outbox', '42501');
 select pg_temp.expect_error('anon: cannot read accounts/sessions', 'select * from public."Account"', '42501');
-select pg_temp.expect_error('anon: cannot read escrow', 'select * from public."EscrowTransaction"', '42501');
+select pg_temp.expect_error('anon: cannot read shop orders', 'select * from public."ShopOrder"', '42501');
 select pg_temp.expect_error('anon: cannot read admin log', 'select * from public."AdminActionLog"', '42501');
 select pg_temp.expect_error('anon: cannot insert a listing', $q$insert into public."Listing" (id) values ('x')$q$, '42501');
 select pg_temp.expect_error('anon: cannot update listings', $q$update public."Listing" set title = 'x'$q$, '42501');
@@ -308,6 +318,22 @@ select pg_temp.expect_error('delete: the Super Admin is refused',
 select pg_temp.act_as('postgres');
 update public."User" set "isSuperAdmin" = false where id = 'apptestcarol000000000000';
 
+-- Shop orders are only enquiries now: open ones, as customer or as shop owner,
+-- must not block deletion.
+select pg_temp.act_as('postgres');
+insert into public."Shop" (id, "ownerUserId", name, slug, category, type, description, "addressLine", "regionId", status, "updatedAt") values
+  ('apptest-shop-alice', pg_temp.v('alice'), 'Alice Shop', 'apptest-shop-alice', 'grocery', 'store', 'x', 'x', 'app-test-region', 'ACTIVE', now()),
+  ('apptest-shop-bob',   pg_temp.v('bob'),   'Bob Shop',   'apptest-shop-bob',   'grocery', 'store', 'x', 'x', 'app-test-region', 'ACTIVE', now());
+insert into public."ShopProduct" (id, "shopId", name, "updatedAt") values
+  ('apptest-prod-alice', 'apptest-shop-alice', 'Tea', now()),
+  ('apptest-prod-bob',   'apptest-shop-bob',   'Rice', now());
+insert into public."ShopOrder" (id, "shopId", "customerId", "deliveryType", "paymentMethod", status, "totalAmount", "updatedAt") values
+  ('apptest-order-1', 'apptest-shop-alice', pg_temp.v('bob'),   'PICKUP', 'CASH', 'PENDING',   0, now()),
+  ('apptest-order-2', 'apptest-shop-bob',   pg_temp.v('alice'), 'PICKUP', 'CASH', 'CONFIRMED', 0, now());
+insert into public."ShopOrderItem" (id, "orderId", "productId", name, "priceSnapshot") values
+  ('apptest-item-1', 'apptest-order-1', 'apptest-prod-alice', 'Tea', 0),
+  ('apptest-item-2', 'apptest-order-2', 'apptest-prod-bob',   'Rice', 0);
+
 select pg_temp.act_as('bob@app-test.invalid');
 select pg_temp.expect_error('delete: needs the word DELETE',
   $q$select public.delete_my_account('yes')$q$, 'invalid_input');
@@ -330,10 +356,29 @@ select pg_temp.check('delete: alice and her listing are untouched',
   exists (select 1 from public."User" where id = pg_temp.v('alice'))
   and exists (select 1 from public."Listing" where id = pg_temp.v('l1'))
   and exists (select 1 from auth.users where email = 'alice@app-test.invalid'));
+select pg_temp.check('delete: open shop orders did not block it, and bob''s shop and orders are gone',
+  not exists (select 1 from public."Shop" where id = 'apptest-shop-bob')
+  and not exists (select 1 from public."ShopOrder" where id in ('apptest-order-1', 'apptest-order-2')));
+select pg_temp.check('delete: alice''s shop and product are untouched',
+  exists (select 1 from public."ShopProduct" where id = 'apptest-prod-alice'));
+
+-- A linked profile promoted to admin loses its app login (no admin rights
+-- without the website's TOTP).
+update public."User" set role = 'ADMIN' where id = 'apptestdave0000000000000';
+select pg_temp.check('admin: promoting a linked profile unlinks its app login',
+  (select "authUserId" from public."User" where id = 'apptestdave0000000000000') is null);
+select pg_temp.act_as('dave@app-test.invalid');
+select pg_temp.check('admin: the old app session has no admin rights', not private.is_admin());
+select pg_temp.act_as('postgres');
 
 -- ─── 6. Whole-database guarantees ─────────────────────────────────────────────
 
 select pg_temp.act_as('postgres');
+select pg_temp.check('db: no app function reads EscrowTransaction',
+  not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+              where n.nspname in ('public', 'private') and p.prosrc ilike '%EscrowTransaction%'),
+  (select string_agg(p.proname, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname in ('public', 'private') and p.prosrc ilike '%EscrowTransaction%'));
 select pg_temp.check('db: RLS is on for every table in public',
   not exists (select 1 from pg_tables where schemaname = 'public' and not rowsecurity),
   (select string_agg(tablename, ', ') from pg_tables where schemaname = 'public' and not rowsecurity));

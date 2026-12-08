@@ -90,7 +90,7 @@ test.describe("Admin pages", () => {
   test.use({ storageState: ADMIN_AUTH });
 
   const PAGES = [
-    "/admin", "/admin/audit", "/admin/companies", "/admin/errors", "/admin/escrow",
+    "/admin", "/admin/audit", "/admin/companies", "/admin/errors",
     "/admin/jobs", "/admin/listings", "/admin/notifications", "/admin/partners",
     "/admin/plans", "/admin/platform", "/admin/reports", "/admin/security",
     "/admin/shops", "/admin/shops/applications", "/admin/shops/reports",

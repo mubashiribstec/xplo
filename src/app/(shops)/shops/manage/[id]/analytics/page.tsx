@@ -55,15 +55,9 @@ export default async function ShopAnalyticsPage({ params }: PageProps) {
               <p style={{ fontSize: 14, color: "var(--ink-faint)", margin: "0 0 22px", lineHeight: 1.6, maxWidth: 420, marginLeft: "auto", marginRight: "auto" }}>
                 See how many people view your shop every day, which products they tap, and how often they call or visit your website — so you know what&rsquo;s working.
               </p>
-              <Link
-                href={`/shops/manage/${id}/upgrade`}
-                style={{
-                  display: "inline-block", padding: "12px 28px", background: "var(--clay)", color: "var(--on-accent)",
-                  borderRadius: 12, fontSize: 14, fontWeight: 700, textDecoration: "none",
-                }}
-              >
-                Upgrade to Premium →
-              </Link>
+              <p style={{ fontSize: 13, color: "var(--ink-faint)", margin: 0 }}>
+                Premium is not on sale yet.
+              </p>
             </div>
           </div>
         </div>

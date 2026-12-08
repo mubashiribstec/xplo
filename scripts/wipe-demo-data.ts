@@ -80,9 +80,6 @@ async function main() {
       await tx.message.deleteMany({ where: { senderId: byUser } });
       await tx.chatRoom.deleteMany({ where: roomWhere });
       await tx.adminActionLog.deleteMany({ where: { adminId: byUser } });
-      await tx.escrowTransaction.deleteMany({
-        where: { OR: [{ buyerId: byUser }, { sellerId: byUser }, { listingId: { in: listingIds } }] },
-      });
       await tx.listingReview.deleteMany({ where: { authorId: byUser } });
       await tx.sellerReview.deleteMany({ where: { authorId: byUser } });
       await tx.listingQuestion.deleteMany({ where: { askerId: byUser } });

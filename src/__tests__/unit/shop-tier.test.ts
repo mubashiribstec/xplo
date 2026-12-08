@@ -50,24 +50,13 @@ describe("generateSlug", () => {
 });
 
 describe("getEffectivePlan", () => {
-  it("grants PREMIUM-equivalent limits to a commission-billed shop", async () => {
-    shopFindUnique.mockResolvedValue({ billingMode: "COMMISSION" });
-    subFindUnique.mockResolvedValue(null);
-    const plan = await getEffectivePlan("s1");
-    expect(plan.key).toBe("PREMIUM");
-    expect(plan.maxProducts).toBe(30);
-    expect(plan.isPromotion).toBe(false);
-  });
-
   it("returns FREE for a subscription shop with no active paid sub", async () => {
-    shopFindUnique.mockResolvedValue({ billingMode: "SUBSCRIPTION" });
     subFindUnique.mockResolvedValue(null);
     const plan = await getEffectivePlan("s2");
     expect(plan.key).toBe("FREE");
   });
 
   it("returns PREMIUM for an active PREMIUM subscription", async () => {
-    shopFindUnique.mockResolvedValue({ billingMode: "SUBSCRIPTION" });
     subFindUnique.mockResolvedValue({ planKey: "PREMIUM", status: "ACTIVE", currentPeriodEnd: new Date(Date.now() + 1e9) });
     const plan = await getEffectivePlan("s3");
     expect(plan.key).toBe("PREMIUM");
@@ -75,7 +64,6 @@ describe("getEffectivePlan", () => {
   });
 
   it("downgrades an expired subscription to FREE", async () => {
-    shopFindUnique.mockResolvedValue({ billingMode: "SUBSCRIPTION" });
     subFindUnique.mockResolvedValue({ planKey: "PREMIUM", status: "ACTIVE", currentPeriodEnd: new Date(Date.now() - 1e9) });
     const plan = await getEffectivePlan("s4");
     expect(plan.key).toBe("FREE");
@@ -83,23 +71,14 @@ describe("getEffectivePlan", () => {
 });
 
 describe("getEffectivePlanForUser", () => {
-  it("returns FREE when the user has neither a paid sub nor a commission shop", async () => {
+  it("returns FREE when the user has no paid sub", async () => {
     subFindFirst.mockResolvedValue(null);
-    shopFindFirst.mockResolvedValue(null);
     const plan = await getEffectivePlanForUser("u1");
     expect(plan.key).toBe("FREE");
   });
 
-  it("grants PREMIUM when the user owns a commission shop", async () => {
-    subFindFirst.mockResolvedValue(null);
-    shopFindFirst.mockResolvedValue({ id: "s1" });
-    const plan = await getEffectivePlanForUser("u2");
-    expect(plan.key).toBe("PREMIUM");
-  });
-
   it("reflects an active promotion subscription", async () => {
     subFindFirst.mockResolvedValue({ planKey: "PROMOTION" });
-    shopFindFirst.mockResolvedValue(null);
     const plan = await getEffectivePlanForUser("u3");
     expect(plan.key).toBe("PROMOTION");
     expect(plan.isPromotion).toBe(true);

@@ -45,7 +45,7 @@ export default async function NewJobPage() {
           <UpgradePrompt
             message={
               plan.key === "FREE"
-                ? `Free plan allows ${plan.limit} active posts. Upgrade to Monthly plan or contact admin to purchase extra credits.`
+                ? `Free plan allows ${plan.limit} active posts. Ask Xplosale support if you need extra post credits.`
                 : `Monthly plan limit (${plan.limit} posts) reached. Contact admin to add extra post credits.`
             }
           />

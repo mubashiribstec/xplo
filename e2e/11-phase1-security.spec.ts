@@ -7,22 +7,23 @@ import { ADMIN_AUTH, ADMIN_PENDING_2FA_AUTH, BASIC_AUTH } from "./helpers/auth";
 test.describe("Payments", () => {
   test.use({ storageState: BASIC_AUTH });
 
-  test("mock checkout confirmation is closed unless explicitly enabled", async ({ request }) => {
-    const res = await request.get(
-      "/api/billing/mock-confirm?session=mock_x_1&shopId=x&success=%2F",
-      { maxRedirects: 0 },
-    );
-    expect(res.status()).toBe(404);
+  test("the removed payment routes are gone", async ({ request }) => {
+    // Xplosale takes no payments: mock checkout, the billing webhook and shop
+    // checkout were deleted, not just switched off.
+    for (const [method, path] of [
+      ["GET", "/api/billing/mock-confirm?session=mock_x_1&shopId=x&success=%2F"],
+      ["POST", "/api/billing/webhook"],
+      ["POST", "/api/shops/any-shop/checkout"],
+      ["POST", "/api/escrow"],
+    ] as const) {
+      const res = await request.fetch(path, { method, maxRedirects: 0 });
+      expect(res.status(), `${method} ${path}`).toBe(404);
+    }
   });
 
   test("account deletion needs the typed confirmation", async ({ request }) => {
     const res = await request.delete("/api/account", { data: {} });
     expect(res.status()).toBe(422);
-  });
-
-  test("checkout says upgrades are not available rather than activating Premium", async ({ request }) => {
-    const res = await request.post("/api/shops/any-shop/checkout");
-    expect(res.status()).toBe(503);
   });
 });
 

@@ -72,7 +72,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     if (productCount >= plan.maxProducts) {
       return err(
         plan.key === "FREE"
-          ? `Free shops can list up to ${plan.maxProducts} products. Upgrade to Premium for more.`
+          ? `Free shops can list up to ${plan.maxProducts} products.`
           : `Your plan allows a maximum of ${plan.maxProducts} products.`,
         402,
         { limit: plan.maxProducts, current: productCount, planKey: plan.key }

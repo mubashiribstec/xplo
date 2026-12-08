@@ -460,19 +460,6 @@ export async function seedDemoExtras(prisma: PrismaClient, lahore: RegionMap): P
       update: {},
       create: { id, ...fields, regionId: region[regionSlug], countryCode: "PK", status: "ACTIVE", acceptsCash: true },
     });
-    // FREE allows 2 products; the demo shops show the PREMIUM plan.
-    await prisma.subscription.upsert({
-      where: { shopId: id },
-      update: {},
-      create: {
-        shopId: id,
-        planKey: "PREMIUM",
-        status: "ACTIVE",
-        provider: "demo",
-        startedAt: new Date(),
-        currentPeriodEnd: new Date(Date.now() + 365 * DAY),
-      },
-    });
     for (const [i, p] of products.entries()) {
       const productId = `${id}-p${i + 1}`;
       await prisma.shopProduct.upsert({

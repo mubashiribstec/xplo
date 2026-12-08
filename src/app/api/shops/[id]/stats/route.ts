@@ -18,19 +18,10 @@ export async function GET(_req: NextRequest, { params }: Params) {
     if (!shop) return err("Shop not found", 404);
     if (shop.ownerUserId !== userId) return err("Forbidden", 403);
 
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    const [plan, pending, inProgress, todayOrders, todaySales, products] = await Promise.all([
+    const [plan, products] = await Promise.all([
       getEffectivePlan(shopId),
-      prisma.shopOrder.count({ where: { shopId, status: { in: ["PENDING", "PAYMENT_SUBMITTED"] } } }),
-      prisma.shopOrder.count({ where: { shopId, status: { in: ["CONFIRMED", "PREPARING", "READY"] } } }),
-      prisma.shopOrder.count({ where: { shopId, createdAt: { gte: startOfToday }, status: { not: "CANCELLED" } } }),
-      prisma.shopOrder.aggregate({
-        where: { shopId, createdAt: { gte: startOfToday }, status: { not: "CANCELLED" } },
-        _sum: { totalAmount: true },
-      }),
       prisma.shopProduct.count({ where: { shopId, isHidden: false } }),
     ]);
 
@@ -44,10 +35,6 @@ export async function GET(_req: NextRequest, { params }: Params) {
     }
 
     return ok({
-      pending,
-      inProgress,
-      todayOrders,
-      todaySales: Number(todaySales._sum.totalAmount ?? 0),
       products,
       views, // null when analytics aren't on the plan
     });

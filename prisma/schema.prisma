@@ -43,14 +43,6 @@ enum PropertyType {
   OTHER
 }
 
-enum EscrowStatus {
-  HELD
-  RELEASED
-  REFUNDED
-  DISPUTED
-  EXPIRED
-}
-
 enum AgentTier {
   NONE
   BASIC
@@ -133,12 +125,6 @@ enum ShopImageKind {
 enum ShopBillingMode {
   SUBSCRIPTION
   COMMISSION
-}
-
-enum CommissionEntryType {
-  ACCRUAL
-  SETTLEMENT
-  ADJUSTMENT
 }
 
 enum PlanKey {
@@ -366,8 +352,6 @@ model User {
   sentMessages          Message[]              @relation("SentMessages")
   notifications         Notification[]
   adminActions          AdminActionLog[]       @relation("AdminActions")
-  escrowAsBuyer         EscrowTransaction[]    @relation("EscrowBuyer")
-  escrowAsSeller        EscrowTransaction[]    @relation("EscrowSeller")
   listingReviews        ListingReview[]        @relation("ReviewAuthor")
   ownedCompanies        Company[]              @relation("CompanyOwner")
   postedJobPostings     JobPosting[]           @relation("JobPostingPoster")
@@ -551,15 +535,14 @@ model Listing {
   updatedAt         DateTime                 @updatedAt
   searchVector      Unsupported("tsvector")?
 
-  sellerProfile      SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
-  region             Region                @relation(fields: [regionId], references: [id])
-  images             ListingImage[]
-  escrowTransactions EscrowTransaction[]
-  reviews            ListingReview[]
-  savedBy            SavedListing[]
-  questions          ListingQuestion[]
-  reports            ListingReport[]
-  priceHistory       ListingPriceHistory[]
+  sellerProfile SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  region        Region                @relation(fields: [regionId], references: [id])
+  images        ListingImage[]
+  reviews       ListingReview[]
+  savedBy       SavedListing[]
+  questions     ListingQuestion[]
+  reports       ListingReport[]
+  priceHistory  ListingPriceHistory[]
 
   @@index([status, regionId, createdAt])
   @@index([status, featured])
@@ -578,30 +561,6 @@ model ListingImage {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId, order])
-}
-
-model EscrowTransaction {
-  id         String       @id @default(cuid())
-  listingId  String
-  buyerId    String
-  sellerId   String
-  amount     Decimal
-  currency   String       @default("PKR")
-  status     EscrowStatus @default(HELD)
-  createdAt  DateTime     @default(now())
-  // A HELD reservation blocks every other buyer, so it lapses on its own.
-  expiresAt  DateTime?
-  releasedAt DateTime?
-  refundedAt DateTime?
-
-  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  buyer   User    @relation("EscrowBuyer", fields: [buyerId], references: [id])
-  seller  User    @relation("EscrowSeller", fields: [sellerId], references: [id])
-
-  @@index([status, expiresAt])
-  @@index([buyerId, listingId])
-  @@index([sellerId])
-  @@index([listingId])
 }
 
 model ListingReview {
@@ -1263,37 +1222,19 @@ model Shop {
   deliveryNotes     String?
   workingHours      Json?
 
-  owner            User                    @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
-  region           Region                  @relation("ShopRegion", fields: [regionId], references: [id])
-  images           ShopImage[]
-  products         ShopProduct[]
-  subscription     Subscription?
-  analytics        ShopAnalyticsEvent[]
-  orders           ShopOrder[]
-  reports          ShopReport[]
-  reviews          ShopReview[]
-  favourites       ShopFavourite[]
-  commissionLedger CommissionLedgerEntry[]
+  owner        User                 @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  region       Region               @relation("ShopRegion", fields: [regionId], references: [id])
+  images       ShopImage[]
+  products     ShopProduct[]
+  subscription Subscription?
+  analytics    ShopAnalyticsEvent[]
+  orders       ShopOrder[]
+  reports      ShopReport[]
+  reviews      ShopReview[]
+  favourites   ShopFavourite[]
 
   @@index([status, regionId, featured, createdAt])
   @@index([ownerUserId, status])
-}
-
-model CommissionLedgerEntry {
-  id          String              @id @default(cuid())
-  shopId      String
-  orderId     String?             @unique
-  type        CommissionEntryType
-  amount      Decimal             @db.Decimal(12, 2)
-  rate        Decimal?            @db.Decimal(5, 2)
-  orderTotal  Decimal?            @db.Decimal(12, 2)
-  note        String?
-  createdById String?
-  createdAt   DateTime            @default(now())
-
-  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
-
-  @@index([shopId, createdAt])
 }
 
 model ShopImage {
@@ -1374,15 +1315,6 @@ model ShopAnalyticsEvent {
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
 
   @@index([shopId, day])
-}
-
-model ProcessedWebhookEvent {
-  id          String   @id @default(cuid())
-  eventId     String   @unique
-  provider    String
-  processedAt DateTime @default(now())
-
-  @@index([processedAt])
 }
 
 // ─── Shop commerce ────────────────────────────────────────────────────────────

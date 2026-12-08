@@ -7,7 +7,6 @@
 import "server-only";
 import { NotificationKind, type User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { createNotification } from "@/core/messaging/rooms";
 import { computeRecommendations } from "@/verticals/jobs/recommendations/engine";
 
 /** Listings past their expiry date become EXPIRED. */
@@ -146,48 +145,6 @@ export async function sendSearchDigests() {
   }
 
   return { processed };
-}
-
-const RESERVATION_BATCH = 500;
-
-/**
- * Lapse HELD reservations past expiresAt. A HELD reservation blocks every
- * other buyer from the listing, so one nobody completes or disputes must end
- * on its own. EXPIRED is terminal, and the partial unique index only covers
- * HELD, so the listing is free again.
- */
-export async function expireReservations() {
-
-  const now = new Date();
-  const due = await prisma.escrowTransaction.findMany({
-    where: { status: "HELD", expiresAt: { lt: now } },
-    select: { id: true, buyerId: true, sellerId: true, listingId: true },
-    take: RESERVATION_BATCH,
-  });
-
-  let expired = 0;
-  for (const reservation of due) {
-    // Conditional write: a buyer confirming or disputing at the same moment
-    // wins, and this one changes nothing.
-    const result = await prisma.escrowTransaction.updateMany({
-      where: { id: reservation.id, status: "HELD" },
-      data: { status: "EXPIRED" },
-    });
-    if (result.count === 0) continue;
-    expired += 1;
-
-    const payload = {
-      escrowId: reservation.id,
-      listingId: reservation.listingId,
-      body: "The reservation on this listing expired, so it is open to other buyers again.",
-    };
-    await Promise.all([
-      createNotification(reservation.buyerId, "OFFER", payload),
-      createNotification(reservation.sellerId, "OFFER", payload),
-    ]);
-  }
-
-  return { expired, more: due.length === RESERVATION_BATCH };
 }
 
 const RECOMMENDATION_BATCH_SIZE = parseInt(process.env.RECOMMENDATION_BATCH_SIZE ?? "200", 10);

@@ -363,7 +363,6 @@ export default function Navbar() {
                 <Link href="/me" onClick={() => setMobileOpen(false)} style={{ ...drawerLink, color: "var(--ink)" }}>{t("myProfile")}</Link>
                 <Link href="/chat" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("messages")}</Link>
                 <Link href="/me/listings/new" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("sellSomething")}</Link>
-                <Link href="/me/orders" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("myOrders")}</Link>
                 <Link href="/shops/manage" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("myShops")}</Link>
                 <Link href="/me/settings" onClick={() => setMobileOpen(false)} style={drawerLink}>{t("settings")}</Link>
                 {user.role === "PARTNER" && (

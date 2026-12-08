@@ -91,8 +91,8 @@ export default function ProductsManager({
           padding: "12px 16px", background: "rgba(160,78,55,.06)", borderRadius: 10,
           fontSize: 13, color: "var(--clay-text)", marginBottom: 14,
         }}>
-          You&apos;ve reached the {maxProducts}-product limit on the Free plan.{" "}
-          <strong>Upgrade to Premium</strong> to list up to 30 products.
+          You&apos;ve reached the {maxProducts}-product limit on the Free plan. Paid plans with
+          more products are not on sale yet.
         </div>
       )}
 

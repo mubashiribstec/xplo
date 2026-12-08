@@ -1,8 +1,13 @@
 # Marketplace Upgrade: OLX + Gumtree Parity + Premium Features
 
+> **Update 2026-12-01:** Xplosale no longer handles payments. The on-site
+> payment-holding flow described in earlier versions of this plan was removed;
+> buyers and sellers pay each other directly, and reviews are gated on a chat
+> with the seller instead of a completed purchase.
+
 ## Context
 
-The existing marketplace has a solid P2P transaction core (listing → search → offer → escrow → review), but lacks the seller credibility systems, discovery mechanisms, trust/reporting tools, and analytics that make OLX and Gumtree dominant classifieds platforms. This plan brings the marketplace to full parity with both platforms and adds differentiating premium features neither has.
+The existing marketplace has a solid P2P transaction core (listing → search → offer → chat → review), but lacks the seller credibility systems, discovery mechanisms, trust/reporting tools, and analytics that make OLX and Gumtree dominant classifieds platforms. This plan brings the marketplace to full parity with both platforms and adds differentiating premium features neither has.
 
 ---
 
@@ -11,7 +16,6 @@ The existing marketplace has a solid P2P transaction core (listing → search �
 - Listing CRUD (create, edit, delete) + image upload (up to 10)
 - Full-text search + category/region/price/beds filters
 - Offer → chat room flow (`OfferButton`, `MessageSellerButton`)
-- Escrow with dispute resolution
 - `ListingReview` (listing-level, not seller-level)
 - `SavedSearch` with frequency (DAILY/WEEKLY)
 - Share button, ban enforcement, rate limiting
@@ -178,7 +182,7 @@ model User {
 
 **New:** `src/app/api/sellers/[sellerProfileId]/reviews/route.ts`
 - `GET` — paginated reviews (latest 20); include author name, rating, body
-- `POST` — create review; requires completed escrow on `transactionRef` listing
+- `POST` — create review; requires a chat with the seller about the `transactionRef` listing in which the seller replied
   - After create: recalculate `sellerRatingAvg` and `sellerRatingCount` on SellerProfile
 
 ### 2c. Listing Reports

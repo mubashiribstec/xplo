@@ -36,12 +36,6 @@ const SECTIONS = [
     accent: "#3b82f6",
   },
   {
-    title: "Reservation disputes",
-    desc: "Monitor and resolve disputes on listing reservations.",
-    href: "/admin/escrow",
-    accent: "#8b5cf6",
-  },
-  {
     title: "Audit Log",
     desc: "Full searchable record of every admin action.",
     href: "/admin/audit",

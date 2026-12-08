@@ -1,3 +1,4 @@
+import SafetyNotice from "@/components/shared/SafetyNotice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -35,7 +36,7 @@ export default function TermsPage() {
 
           <section>
             <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>3. Accounts and Verification</h2>
-            <p>You are responsible for maintaining the security of your account credentials. Identity verification is required for certain features. Providing false documents will result in permanent suspension.</p>
+            <p>You are responsible for maintaining the security of your account credentials. Identity verification is required for certain features. Xplosale does not verify every user: only accounts whose documents our team has reviewed and approved carry the Verified badge. Providing false documents will result in permanent suspension.</p>
           </section>
 
           <section>
@@ -44,8 +45,9 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>5. Shop Orders and Payments</h2>
-            <p>Xplosale Shops lists local shops so customers can order from them. When you place an order with a shop, the sale is between you and that shop; Xplosale is not a party to it. You pay the shop directly (cash, bank transfer, JazzCash or Easypaisa); Xplosale does not process, hold or guarantee these payments. Payment screenshots you upload serve as evidence shared with the shop owner and our moderators — they are not payment processing. Refunds, exchanges, and delivery disputes must be resolved between the buyer and the shop; you may report misconduct through the platform&rsquo;s reporting tools and we may suspend shops that violate these terms. Shop reviews may only be left by customers with completed orders (one review per shop per customer); we may remove reviews we reasonably believe are fake, incentivised, or abusive.</p>
+            <h2 style={{ fontFamily: "var(--display)", fontSize: 18, fontWeight: 700, color: "var(--ink)", marginBottom: 8 }}>5. Payments</h2>
+            <p>Xplosale is a listings platform only. All payments are made directly between buyer and seller, outside Xplosale. Xplosale is not a party to the sale and is not responsible for payment disputes. This includes shops: messaging a shop opens a chat with that shop, and any purchase, delivery, refund, or exchange is arranged between you and the shop. You may report misconduct through the platform&rsquo;s reporting tools, and we may suspend accounts or shops that violate these terms. Reviews can only be left after a real conversation with the seller or shop in which they replied (one review per listing or shop per person); we may remove reviews we reasonably believe are fake, incentivised, or abusive.</p>
+            <SafetyNotice style={{ marginTop: 12 }} />
           </section>
 
           <section>

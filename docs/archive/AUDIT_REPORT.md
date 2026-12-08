@@ -71,12 +71,12 @@ All critical findings have been addressed in this branch.
 - All admin endpoints use requireSession + role check
 - Upload endpoints validate listingId (CUID), check ownership
 - Search rate-limited at 60 req/min per IP
-- Reviews require completed escrow transaction
+- Reviews require a completed on-site purchase (since 2026-12-01: a chat with the seller — Xplosale no longer handles payments)
 - Path traversal protection in presigned-put route
 - All unbounded findMany queries now have take: limits
 
 ### Admin Centre
-Pages: Dashboard, Users, Verifications, Partners, Listings, Jobs, Escrow,
+Pages: Dashboard, Users, Verifications, Partners, Listings, Jobs, (payments — removed 2026-12-01),
 Companies, Support, Audit Log, Platform, Security (new), Reports (new)
 
 ### SEO

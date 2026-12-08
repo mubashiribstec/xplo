@@ -6,8 +6,8 @@ import { getSession } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getPublicUrl } from "@/core/adapters/storage";
 import OfferButton from "@/components/shared/OfferButton";
-import EscrowWidget from "@/components/shared/EscrowWidget";
 import MessageSellerButton from "@/components/shared/marketplace/MessageSellerButton";
+import SafetyNotice from "@/components/shared/SafetyNotice";
 import ShareButton from "@/components/shared/ShareButton";
 import SaveListingButton from "@/components/shared/marketplace/SaveListingButton";
 import ReportListingButton from "@/components/shared/marketplace/ReportListingButton";
@@ -16,7 +16,6 @@ import SimilarListings from "@/components/shared/marketplace/SimilarListings";
 import ViewTracker from "@/components/shared/marketplace/ViewTracker";
 import ListingGallery from "@/components/shared/marketplace/ListingGallery";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { RESERVATIONS_ENABLED } from "@/lib/features";
 
 interface PageProps {
   params: Promise<{ listingId: string }>;
@@ -99,11 +98,6 @@ export default async function ListingDetailPage({ params }: PageProps) {
           orderBy: { createdAt: "desc" },
           take: 5,
         },
-        escrowTransactions: {
-          where: { status: { in: ["HELD", "DISPUTED"] } },
-          take: 1,
-          select: { id: true, status: true, amount: true, buyerId: true, sellerId: true, expiresAt: true },
-        },
         questions: {
           orderBy: { createdAt: "asc" },
           include: { asker: { select: { id: true, name: true } } },
@@ -133,17 +127,6 @@ export default async function ListingDetailPage({ params }: PageProps) {
   if (listing.status !== "ACTIVE" && !isOwner && !isAdmin) notFound();
 
   const price = Number(listing.price).toLocaleString("en-PK");
-  const activeEscrow = listing.escrowTransactions[0] ?? null;
-  const activeEscrowSerialized = activeEscrow
-    ? {
-        id: activeEscrow.id,
-        status: activeEscrow.status,
-        amount: activeEscrow.amount.toString(),
-        buyerId: activeEscrow.buyerId,
-        sellerId: activeEscrow.sellerId,
-        expiresAt: activeEscrow.expiresAt?.toISOString() ?? null,
-      }
-    : null;
 
   const initialSaved = !!savedEntry;
   const initialSavedCount = listing.savedCount;
@@ -444,17 +427,7 @@ export default async function ListingDetailPage({ params }: PageProps) {
                   <ShareButton url={`/m/${listing.id}`} title={listing.title} text={`${listing.currency} ${price} — ${listing.title}`} />
                 </div>
 
-                {/* Reservations are off unless NEXT_PUBLIC_RESERVATIONS_ENABLED=true (src/lib/features.ts). */}
-                {RESERVATIONS_ENABLED && listing.status === "ACTIVE" && (
-                  <EscrowWidget
-                    listingId={listing.id}
-                    listingPrice={price}
-                    currency={listing.currency}
-                    sellerId={listing.sellerProfile.user.id}
-                    currentUserId={userId}
-                    existingEscrow={activeEscrowSerialized}
-                  />
-                )}
+                {!isOwner && <SafetyNotice />}
 
                 {isOwner && (
                   <Link

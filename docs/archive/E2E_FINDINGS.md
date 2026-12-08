@@ -91,7 +91,7 @@ The following issues were confirmed through static analysis and were fixed durin
 
 ### F-15 — Multiple unbounded findMany queries [FIXED]
 **Severity:** Medium — potential OOM / slow responses under load  
-**Affected:** `/api/ats/tags`, `/api/ats/templates`, `/api/ats/tests`, `/api/network/posts/[postId]/comments`, `/api/escrow/[id]/dispute` (admin list)  
+**Affected:** `/api/ats/tags`, `/api/ats/templates`, `/api/ats/tests`, `/api/network/posts/[postId]/comments`, one further payment-dispute route (removed 2026-12-01 with all payment handling; see git history)  
 **Fix:** Added `take: 200/100/50` caps.
 
 ### F-16 — Invite guard queries sequential [FIXED]

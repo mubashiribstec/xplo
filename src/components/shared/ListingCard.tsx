@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { RESERVATIONS_ENABLED } from "@/lib/features";
 import { MapPin, Clock, Home, Car, Smartphone, Monitor, Sofa, Shirt, Gamepad, Tag, Zap } from "lucide-react";
 import { KhatamPattern } from "@/components/ui/XplosaleUI";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
@@ -175,34 +174,6 @@ export default function ListingCard({ listing }: ListingCardProps) {
           {/* Top-right badges */}
           <div style={{ position: "absolute", top: 10, insetInlineEnd: 10, display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-end" }}>
             {isVerified && <VerifiedBadge size="sm" />}
-            {/* Reservable badge: only while reservations are switched on (src/lib/features.ts) */}
-            {RESERVATIONS_ENABLED && <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                background: "rgba(28,24,21,0.82)",
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 600,
-                padding: "3px 8px 3px 6px",
-                color: "var(--green-bright)",
-                fontFamily: "var(--body)",
-                backdropFilter: "blur(4px)",
-                lineHeight: 1.4,
-              }}
-            >
-              <svg width={10} height={11} viewBox="0 0 16 18" fill="none" aria-hidden="true">
-                <path
-                  d="M8 1L14 3.5V9C14 12.3 11.4 15.3 8 17C4.6 15.3 2 12.3 2 9V3.5L8 1Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                  fill="rgba(22,197,136,.2)"
-                />
-              </svg>
-              {t("reservable")}
-            </span>}
           </div>
         </div>
 

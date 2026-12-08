@@ -1,6 +1,6 @@
 /**
  * GET  /api/shops/[id]/reviews — public paginated reviews
- * POST /api/shops/[id]/reviews — authenticated customer with COMPLETED order
+ * POST /api/shops/[id]/reviews — signed-in user who chatted with the shop and got a reply
  */
 
 import { type NextRequest } from "next/server";
@@ -58,13 +58,22 @@ export async function POST(req: NextRequest, { params }: Params) {
     if (!shop || shop.status !== "ACTIVE") return err("Shop not found", 404);
     if (shop.ownerUserId === authorId) return err("You cannot review your own shop", 422);
 
-    // Gate: must have a COMPLETED order for this shop
-    const completedOrder = await prisma.shopOrder.findFirst({
-      where: { shopId, customerId: authorId, status: "COMPLETED" },
+    // Gate: Xplosale handles no payments, so there is no order to point at.
+    // The reviewer must have messaged this shop and had the owner reply.
+    const contacted = await prisma.chatRoom.findFirst({
+      where: {
+        contextType: "SHOP_INQUIRY",
+        contextId: shopId,
+        OR: [
+          { participantAId: authorId, participantBId: shop.ownerUserId },
+          { participantAId: shop.ownerUserId, participantBId: authorId },
+        ],
+        messages: { some: { senderId: shop.ownerUserId } },
+      },
       select: { id: true },
     });
-    if (!completedOrder)
-      return err("You can only review shops where you have a completed order", 403);
+    if (!contacted)
+      return err("You can review a shop after messaging it and getting a reply", 403);
 
     const body = await req.json() as unknown;
     const parsed = createSchema.safeParse(body);
@@ -75,7 +84,6 @@ export async function POST(req: NextRequest, { params }: Params) {
       update: { rating: parsed.data.rating, body: parsed.data.body ?? null },
       create: {
         shopId, authorId,
-        orderId: completedOrder.id,
         rating:  parsed.data.rating,
         body:    parsed.data.body ?? null,
       },

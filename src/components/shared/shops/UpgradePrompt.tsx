@@ -1,13 +1,10 @@
 "use client";
 
-import Link from "next/link";
-
 interface UpgradePromptProps {
   message: string;
-  shopId?: string;
 }
 
-export default function UpgradePrompt({ message, shopId }: UpgradePromptProps) {
+export default function UpgradePrompt({ message }: UpgradePromptProps) {
   return (
     <div
       style={{
@@ -40,28 +37,9 @@ export default function UpgradePrompt({ message, shopId }: UpgradePromptProps) {
         </svg>
         <p style={{ fontSize: 14, color: "var(--ink-soft)", margin: 0, lineHeight: 1.5 }}>{message}</p>
       </div>
-      {shopId ? (
-        <Link
-          href={`/shops/manage/${shopId}/upgrade`}
-          style={{
-            display: "inline-block",
-            padding: "8px 16px",
-            background: "var(--clay)",
-            color: "var(--on-accent)",
-            borderRadius: 9,
-            fontSize: 13,
-            fontWeight: 600,
-            textDecoration: "none",
-            alignSelf: "flex-start",
-          }}
-        >
-          Upgrade to Premium →
-        </Link>
-      ) : (
-        <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>
-          Create a shop first, then upgrade from the shop dashboard.
-        </p>
-      )}
+      <p style={{ fontSize: 12, color: "var(--ink-faint)", margin: 0 }}>
+        Paid plans with higher limits are not on sale yet. Ask Xplosale support if you need more.
+      </p>
     </div>
   );
 }

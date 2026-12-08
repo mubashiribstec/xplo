@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ok, err, parseError } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
+import { contactedListingIds } from "@/verticals/marketplace/review-eligibility";
 
 const createSchema = z.object({
   rating: z.number().int().min(1).max(5),
@@ -82,35 +83,32 @@ export async function POST(
       return err("You cannot review your own seller profile", 403);
     }
 
-    // Every review is tied to one completed purchase (a RELEASED escrow,
-    // identified by its listingId). Without a concrete ref the unique key
-    // (seller, author, transactionRef) would allow unlimited NULL-ref reviews.
-    const released = await prisma.escrowTransaction.findMany({
-      where: {
-        buyerId: userId,
-        status: "RELEASED",
-        listing: { sellerProfileId },
-        ...(transactionRef ? { listingId: transactionRef } : {}),
-      },
-      select: { listingId: true },
-      orderBy: { releasedAt: "asc" },
-      take: 100,
+    // Every review is tied to one listing the author discussed with this seller
+    // in chat (and the seller replied) — Xplosale handles no payments, so there
+    // is no purchase to point at. The listing id is the review's transactionRef;
+    // without a concrete ref the unique key (seller, author, transactionRef)
+    // would allow unlimited NULL-ref reviews.
+    const sellerListings = await prisma.listing.findMany({
+      where: { sellerProfileId, ...(transactionRef ? { id: transactionRef } : {}) },
+      select: { id: true },
+      take: 500,
     });
-    if (released.length === 0) {
+    const contacted = await contactedListingIds(userId, sellerProfile.userId, sellerListings.map((l) => l.id));
+    if (contacted.length === 0) {
       return err(
         transactionRef
-          ? "No completed purchase found for that listing"
-          : "You must have completed a purchase from this seller to leave a review",
+          ? "You haven't chatted with this seller about that listing"
+          : "You can review a seller after chatting with them about one of their listings",
         422,
       );
     }
     const reviewed = await prisma.sellerReview.findMany({
-      where: { sellerProfileId, authorId: userId, transactionRef: { in: released.map((r) => r.listingId) } },
+      where: { sellerProfileId, authorId: userId, transactionRef: { in: contacted } },
       select: { transactionRef: true },
     });
     const reviewedRefs = new Set(reviewed.map((r) => r.transactionRef));
-    const purchase = released.find((r) => !reviewedRefs.has(r.listingId));
-    if (!purchase) return err("You have already reviewed this purchase", 409);
+    const listingRef = contacted.find((id) => !reviewedRefs.has(id));
+    if (!listingRef) return err("You have already reviewed this seller for that listing", 409);
 
     const review = await prisma.sellerReview.create({
       data: {
@@ -118,7 +116,7 @@ export async function POST(
         authorId: userId,
         rating,
         body: reviewBody ?? null,
-        transactionRef: purchase.listingId,
+        transactionRef: listingRef,
       },
     });
 

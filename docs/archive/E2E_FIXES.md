@@ -25,7 +25,7 @@ All items below were applied and committed to `main`.
 | F-12 | `(partner)/partner/page.tsx` | "Edit profile" → "Network profile" with correct href |
 | F-13 | `api/cron/job-recommendations/route.ts` | Batch applications query outside loop; Map grouping eliminates N+1 |
 | F-14 | `api/ats/bulk/route.ts` | Replace sequential upsert loop with `createMany({ skipDuplicates: true })` |
-| F-15 | `api/ats/tags/route.ts`, `api/ats/templates/route.ts`, `api/ats/tests/route.ts`, `api/network/posts/[postId]/comments/route.ts`, `api/escrow/[id]/dispute/route.ts` | Added `take` caps on unbounded `findMany` |
+| F-15 | `api/ats/tags/route.ts`, `api/ats/templates/route.ts`, `api/ats/tests/route.ts`, `api/network/posts/[postId]/comments/route.ts`, a payment-dispute route (removed 2026-12-01; see git history) | Added `take` caps on unbounded `findMany` |
 | F-16 | `api/invites/route.ts` | Parallelized 5 independent guard lookups with `Promise.all` |
 
 ---

@@ -4,7 +4,6 @@ import { isAuthorizedCron } from "@/lib/cron-auth";
 import {
   expireInvites,
   expireListings,
-  expireReservations,
   notifyExpiringListings,
   refreshJobRecommendations,
   sendSearchDigests,
@@ -17,7 +16,6 @@ export const maxDuration = 300;
 const JOBS = {
   expireListings,
   expireInvites,
-  expireReservations,
   notifyExpiringListings,
   sendSearchDigests,
   refreshJobRecommendations,

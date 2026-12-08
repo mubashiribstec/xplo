@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ok, err, parseError } from "@/lib/http";
 import { getSession, getUserId } from "@/core/auth/session";
 import { prisma } from "@/lib/prisma";
+import { contactedListingIds } from "@/verticals/marketplace/review-eligibility";
 
 const schema = z.object({
   rating: z.number().int().min(1).max(5),
@@ -34,16 +35,11 @@ export async function POST(
       return err("You cannot review your own listing", 422);
     }
 
-    // Only users who completed an escrow transaction on this listing may review
-    const transaction = await prisma.escrowTransaction.findFirst({
-      where: {
-        listingId,
-        buyerId: authorId,
-        status: "RELEASED",
-      },
-    });
-    if (!transaction) {
-      return err("You must have completed a purchase on this listing to leave a review", 422);
+    // Only users who discussed this listing with the seller (and got a reply) may review.
+    const sellerUserId = listing.sellerProfile?.userId;
+    const contacted = sellerUserId ? await contactedListingIds(authorId, sellerUserId, [listingId]) : [];
+    if (contacted.length === 0) {
+      return err("You can review a listing after chatting with the seller about it", 422);
     }
 
     const body = await req.json() as unknown;
